@@ -244,7 +244,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!product) return res.status(404).json({ error: "Product not found" });
 
       // Check stock
-      if (product.stock < quantity) {
+      const currentStock = product.stock ?? 0;
+      if (currentStock < quantity) {
         return res.status(400).json({ error: "Insufficient stock" });
       }
 
@@ -264,7 +265,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Decrement stock
       await storage.updateProduct(productId, {
-        stock: product.stock - quantity,
+        stock: currentStock - quantity,
       });
 
       res.status(201).json(order);

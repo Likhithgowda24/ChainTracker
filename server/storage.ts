@@ -59,14 +59,17 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
     const user: User = {
-      ...insertUser,
       id,
-      avatar: undefined,
-      bio: undefined,
-      phone: undefined,
+      username: insertUser.username,
+      email: insertUser.email,
+      passwordHash: insertUser.passwordHash,
+      role: insertUser.role,
+      phone: insertUser.phone || null,
+      avatar: null,
+      bio: null,
       verified: false,
       createdAt: new Date(),
-    } as User;
+    };
     this.users.set(id, user);
     return user;
   }
