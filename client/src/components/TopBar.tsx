@@ -1,0 +1,88 @@
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ThemeToggle } from "./ThemeToggle";
+import { NotificationBell } from "./NotificationBell";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Link } from "wouter";
+
+interface TopBarProps {
+  user: {
+    name: string;
+    email: string;
+    avatar?: string;
+  };
+  notifications: any[];
+  onSearch?: (query: string) => void;
+  onLogout?: () => void;
+}
+
+export function TopBar({ user, notifications, onSearch, onLogout }: TopBarProps) {
+  return (
+    <header className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b bg-background px-6 py-3">
+      <div className="flex items-center gap-4 flex-1">
+        <SidebarTrigger data-testid="button-sidebar-toggle" />
+        <div className="relative max-w-md flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search by Product ID..."
+            className="pl-10"
+            onChange={(e) => onSearch?.(e.target.value)}
+            data-testid="input-search"
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+        <NotificationBell
+          notifications={notifications}
+          onNotificationClick={(id) => console.log("Notification:", id)}
+        />
+        
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="flex items-center gap-2 hover-elevate rounded-full p-1" data-testid="button-profile">
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={user.avatar} alt={user.name} />
+                <AvatarFallback>{user.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel>
+              <div className="flex flex-col">
+                <span className="text-sm font-medium">{user.name}</span>
+                <span className="text-xs text-muted-foreground">{user.email}</span>
+              </div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/profile" data-testid="link-profile">Profile</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/settings" data-testid="link-settings-menu">Settings</Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={onLogout}
+              data-testid="button-logout"
+              className="text-destructive"
+            >
+              Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </header>
+  );
+}

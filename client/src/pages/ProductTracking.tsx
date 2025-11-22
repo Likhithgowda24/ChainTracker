@@ -1,0 +1,138 @@
+import { useState } from "react";
+import { Search, Package } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { TrackingTimeline } from "@/components/TrackingTimeline";
+import { Badge } from "@/components/ui/badge";
+import { motion } from "framer-motion";
+
+export default function ProductTracking() {
+  const [searchId, setSearchId] = useState("");
+  const [showTracking, setShowTracking] = useState(false);
+
+  const trackingEvents = [
+    {
+      id: "1",
+      status: "ordered",
+      location: "Order placed - Delhi Warehouse",
+      timestamp: "2024-12-20 10:00 AM",
+      txHash: "0x1234567890abcdef1234567890abcdef12345678",
+      metadata: "Order confirmed and processing started",
+    },
+    {
+      id: "2",
+      status: "in-transit",
+      location: "Package dispatched - Mumbai Hub",
+      timestamp: "2024-12-21 02:30 PM",
+      txHash: "0xabcdef1234567890abcdef1234567890abcdef12",
+      metadata: "In transit to destination",
+      isActive: true,
+    },
+    {
+      id: "3",
+      status: "in-transit",
+      location: "Arrival at Bangalore Distribution Center",
+      timestamp: "2024-12-22 09:15 AM",
+      txHash: "0x567890abcdef1234567890abcdef1234567890ab",
+    },
+  ];
+
+  const handleSearch = () => {
+    if (searchId.trim()) {
+      setShowTracking(true);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="space-y-8"
+    >
+      <div>
+        <h1 className="text-4xl font-bold mb-2">Track Product</h1>
+        <p className="text-muted-foreground">Enter a Product ID to track your shipment in real-time</p>
+      </div>
+
+      <Card className="p-6">
+        <div className="flex gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Enter Product ID (e.g., SCT-2024-001)"
+              value={searchId}
+              onChange={(e) => setSearchId(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+              className="pl-10 text-lg"
+              data-testid="input-product-id"
+            />
+          </div>
+          <Button onClick={handleSearch} size="lg" data-testid="button-track">
+            Track Shipment
+          </Button>
+        </div>
+      </Card>
+
+      {showTracking && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+        >
+          <div className="lg:col-span-2">
+            <Card className="p-6">
+              <h2 className="text-2xl font-semibold mb-6">Shipment Timeline</h2>
+              <TrackingTimeline events={trackingEvents} />
+            </Card>
+          </div>
+
+          <div className="space-y-6">
+            <Card className="p-6">
+              <h3 className="font-semibold mb-4">Product Details</h3>
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Package className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-xs text-muted-foreground">Product ID</p>
+                    <p className="font-mono font-medium">SCT-2024-001</p>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Product Name</p>
+                  <p className="font-medium">Wireless Bluetooth Headphones</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Status</p>
+                  <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-400">
+                    In Transit
+                  </Badge>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Current Location</p>
+                  <p className="font-medium">Mumbai Hub</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Destination</p>
+                  <p className="font-medium">Bangalore, Karnataka</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Estimated Delivery</p>
+                  <p className="font-medium">Dec 25, 2024</p>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="p-6 bg-gradient-to-br from-primary/10 to-accent/10">
+              <h3 className="font-semibold mb-2">Blockchain Verified</h3>
+              <p className="text-sm text-muted-foreground">
+                All tracking events are recorded on the blockchain for immutable verification and transparency.
+              </p>
+            </Card>
+          </div>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}
