@@ -16,8 +16,9 @@ import Customers from "@/pages/Customers";
 import Analytics from "@/pages/Analytics";
 import Support from "@/pages/Support";
 import Profile from "@/pages/Profile";
-import Auth from "@/pages/Auth";
+import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
+import { useState, useEffect } from "react";
 
 function Router() {
   return (
@@ -36,9 +37,44 @@ function Router() {
 }
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const username = localStorage.getItem("username");
+    setIsAuthenticated(!!(token && username));
+    setLoading(false);
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center glowing-bg">
+        <div className="text-center">
+          <div className="animate-pulse text-2xl font-bold glowing-text">
+            Supply Chain Tracker
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <TooltipProvider>
+            <Login />
+            <Toaster />
+          </TooltipProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    );
+  }
+
   const mockUser = {
-    name: "likhithgowda581",
-    email: "likhithgowda263@gmail.com",
+    name: localStorage.getItem("username") || "User",
+    email: localStorage.getItem("email") || "user@example.com",
   };
 
   const mockNotifications = [
@@ -65,6 +101,15 @@ function App() {
     "--sidebar-width-icon": "3rem",
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("role");
+    localStorage.removeItem("username");
+    localStorage.removeItem("email");
+    window.location.href = "/";
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
@@ -78,7 +123,7 @@ function App() {
                     user={mockUser}
                     notifications={mockNotifications}
                     onSearch={(query) => console.log("Search:", query)}
-                    onLogout={() => console.log("Logout")}
+                    onLogout={handleLogout}
                   />
                   <main className="flex-1 overflow-auto">
                     <div className="p-8 h-full">
