@@ -10,6 +10,8 @@ type ThemeProviderProps = {
 type ThemeProviderState = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  isAnimatedBg: boolean;
+  setIsAnimatedBg: (value: boolean) => void;
 };
 
 const ThemeProviderContext = createContext<ThemeProviderState | undefined>(undefined);
@@ -21,6 +23,9 @@ export function ThemeProvider({
   const [theme, setTheme] = useState<Theme>(
     () => (localStorage.getItem("theme") as Theme) || defaultTheme
   );
+  const [isAnimatedBg, setIsAnimatedBg] = useState<boolean>(
+    () => localStorage.getItem("animatedBg") !== "false"
+  );
 
   useEffect(() => {
     const root = document.documentElement;
@@ -29,8 +34,18 @@ export function ThemeProvider({
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isAnimatedBg) {
+      root.classList.add("animated-bg");
+    } else {
+      root.classList.remove("animated-bg");
+    }
+    localStorage.setItem("animatedBg", isAnimatedBg.toString());
+  }, [isAnimatedBg]);
+
   return (
-    <ThemeProviderContext.Provider value={{ theme, setTheme }}>
+    <ThemeProviderContext.Provider value={{ theme, setTheme, isAnimatedBg, setIsAnimatedBg }}>
       {children}
     </ThemeProviderContext.Provider>
   );

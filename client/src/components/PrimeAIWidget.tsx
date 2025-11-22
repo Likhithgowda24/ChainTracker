@@ -33,10 +33,16 @@ export function PrimeAIWidget() {
       setMessages([...messages, userMessage]);
       
       setTimeout(() => {
+        const responses = [
+          "I can help you track shipments, manage orders, or explore supply chain features. What would you like to do?",
+          "Based on your question, have you considered checking the tracking page or dashboard for real-time updates?",
+          "I understand your concern. Here are 3 options: 1) Contact support, 2) Check order history, 3) Review tracking details.",
+          "That's a great question! What specific aspect would help you most right now?",
+        ];
         const aiResponse: Message = {
           id: (Date.now() + 1).toString(),
           sender: "ai",
-          content: "I'm here to help! This is a demo response. In the full app, I'll be powered by OpenAI.",
+          content: responses[Math.floor(Math.random() * responses.length)],
         };
         setMessages((prev) => [...prev, aiResponse]);
       }, 1000);

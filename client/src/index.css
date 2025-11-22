@@ -2,6 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+@keyframes gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
 /* LIGHT MODE */
 :root {
   --button-outline: rgba(0,0,0, .10);
@@ -196,6 +223,40 @@
  * need to be distinguished from eachother visually.
  */
 @layer utilities {
+  .animated-bg {
+    background: linear-gradient(-45deg, hsl(var(--primary) / 0.1), hsl(var(--accent) / 0.1), hsl(var(--primary) / 0.05), hsl(var(--accent) / 0.05));
+    background-size: 400% 400%;
+    animation: gradient-shift 15s ease infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  .hover-scale {
+    @apply transition-all duration-[220ms];
+    --tw-scale: 1;
+    @apply cursor-pointer;
+
+    &:hover {
+      --tw-scale: 1.05;
+      @apply -translate-y-1 shadow-lg;
+    }
+
+    &:active {
+      --tw-scale: 0.98;
+    }
+
+    &:focus-visible {
+      --tw-scale: 1.05;
+      @apply outline-none ring-2 ring-primary;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:hover {
+        --tw-scale: 1;
+      }
+    }
+  }
 
   /* Hide ugly search cancel button in Chrome until we can style it properly */
   input[type="search"]::-webkit-search-cancel-button {

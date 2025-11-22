@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "./ThemeToggle";
+import { BackgroundToggle } from "./BackgroundToggle";
 import { NotificationBell } from "./NotificationBell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Link } from "wouter";
+import { useTheme } from "./ThemeProvider";
 
 interface TopBarProps {
   user: {
@@ -26,6 +28,8 @@ interface TopBarProps {
 }
 
 export function TopBar({ user, notifications, onSearch, onLogout }: TopBarProps) {
+  const { isAnimatedBg, setIsAnimatedBg } = useTheme();
+
   return (
     <header className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b bg-background px-6 py-3">
       <div className="flex items-center gap-4 flex-1">
@@ -43,6 +47,7 @@ export function TopBar({ user, notifications, onSearch, onLogout }: TopBarProps)
       </div>
 
       <div className="flex items-center gap-2">
+        <BackgroundToggle isAnimated={isAnimatedBg} onToggle={setIsAnimatedBg} />
         <ThemeToggle />
         <NotificationBell
           notifications={notifications}

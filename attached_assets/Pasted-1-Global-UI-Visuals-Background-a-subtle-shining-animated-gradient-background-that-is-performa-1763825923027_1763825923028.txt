@@ -1,0 +1,186 @@
+1) Global UI / Visuals
+
+Background: a subtle shining / animated gradient background that is performant (GPU-accelerated CSS only; prefer transform and opacity animations). It must not cause jank on mobile. Provide a toggle (in top-right) to enable/disable the animated background for accessibility.
+
+Hover state for selectable options (buttons, menu items, cards): apply a smooth zoom (scale) transition on hover and focus:
+
+Scale from 1 → 1.05 over 220ms, cubic-bezier(.22,.8,.12,1).
+
+Add a subtle shadow transition (e.g., from small to medium) and micro-translate Y of -4px on hover.
+
+Ensure keyboard focus shows same effect (use :focus-visible).
+
+Page transition / reload animation: implement an ultimate transition where leaving and entering pages uses a fade + slide + subtle blur, with no abrupt content flashes. Make transitions interruptible and accessible (respect prefers-reduced-motion).
+
+UI must be responsive, mobile-first, and use clear typography. All interactive elements must have at least 44×44 touch targets and meet color contrast WCAG AA.
+
+2) Authentication & Login UI
+
+Login screen asks Username OR Mobile Number OR Email in a single input field with clear placeholder and validation.
+
+On submit:
+
+Validate format locally (email regex, Indian phone length if numeric).
+
+Send request to backend to generate OTP (6-digit numeric, TTL 5 minutes). Rate-limit OTP requests per device/IP/phone/email.
+
+Show OTP entry modal/step with countdown timer and “Resend OTP” button (with exponential backoff).
+
+On OTP verification success:
+
+Create user session (JWT cookie with HttpOnly, Secure flags) and return user profile including role.
+
+If new user, prompt to complete profile (name, optional avatar).
+
+Add accessible error states for invalid OTP, expired OTP, or rate-limited requests.
+
+3) Role Selection & Routing
+
+After login or first login, ask user role with prominent choice cards:
+
+Customer, Manufacturer, Retailer, Supplier.
+
+Each card has icon, short description, and hover zoom effect described above.
+
+Based on role selection, route to role-specific dashboard and UI. Role must be stored in DB and be editable from profile.
+
+4) Customer Flow & Shop/Product Ordering
+
+Customer dashboard contains a Shop tile leading to Shop listing.
+
+Shop page:
+
+Show list/grid of products added by manufacturers (product card: image, title, short desc, price, manufacturer name, inventory).
+
+Allow search, filter (category, price), and sort.
+
+Product detail:
+
+Show detailed info, manufacturer info, stock, and an Order CTA.
+
+On Order click: request user’s current location with clear UX:
+
+Prompt for geolocation permission and fallback to manual address input if denied.
+
+Validate address and store as shipping address.
+
+On successful order:
+
+Create an order record in backend with status placed and persist shipping location.
+
+Display new order in My Orders with timeline (placed → confirmed → shipped → delivered).
+
+Provide order receipt page with order id, product list, price, shipping address, and expected ETA.
+
+5) Manufacturer / Retailer / Supplier UIs
+
+Manufacturer UI:
+
+Product management: add/edit/delete products, manage inventory, upload images, add metadata.
+
+Orders feed: see incoming orders for manufacturer products and update order status.
+
+Retailer & Supplier UIs:
+
+Similar dashboards tailored to role responsibilities (e.g., retailer can reorder stock, supplier manages supply requests).
+
+All role UIs must use the same polished UI patterns and transitions.
+
+6) Backend: Requirements & Fixes
+
+Provide RESTful APIs for auth, OTP, user profile, roles, products, orders, and address. Use transactional-safe operations for orders (prevent double-spend/out-of-stock race conditions).
+
+Implement:
+
+OTP generation & verification with TTL and secure storage (hashed OTP or one-time token).
+
+Rate limiting for OTP sends and login attempts.
+
+JWT session handling with refresh tokens optional.
+
+Role-based authorization middleware for APIs.
+
+Proper input validation & sanitization, and error handling with standard HTTP status codes.
+
+Add background job or webhook mechanisms to send notifications (email/SMS) for order updates.
+
+Provide simple DB schema outlines (users, products, orders, roles, addresses, manufacturer_products mapping). Ensure indexes on common query fields.
+
+Include unit/integration tests for auth flows, OTP verification, order creation, and product inventory decrement logic.
+
+7) AI Chat Box: Debug and Improve
+
+Fix non-responsive AI chatbox behavior:
+
+Ensure backend/chat worker returns responses within 5s or returns a graceful “thinking” state and progressively streams partial responses.
+
+Add client-side retry/backoff if response fails.
+
+Keep message history per session; allow user to clear context.
+
+Implement explicit “regenerate” and “rate” controls.
+
+Improve prompt engineering for better answers:
+
+Use a system-level instruction that enforces short, helpful answers, ask clarifying questions only when necessary and never redundant.
+
+Provide fallback responses if the model is unsure and offer suggested follow-up buttons.
+
+Add autosave drafts, typing indicator, and small avatar for assistant.
+
+8) Advanced UI/UX Enhancements
+
+Microinteractions on success/failure (toast + confetti for success, accessible ARIA alerts for errors).
+
+Smooth skeleton loaders, lazy loading images with low-quality placeholders.
+
+Persist UI state across page transitions (cart, filters).
+
+Add animation-safe mode respecting prefers-reduced-motion.
+
+9) Security & Privacy
+
+Use HTTPS, secure cookies, sanitize inputs, avoid exposing secrets in client code.
+
+Store minimal PII and provide a privacy toggle for analytics.
+
+OTPs must be ephemeral and not logged in plaintext.
+
+10) Acceptance Criteria / Tests (copy-paste into Replit as checklist)
+
+ Animated shining background present and toggleable; respects reduced-motion.
+
+ Hover zoom transition works on all interactive options and keyboard focus.
+
+ Login accepts username/email/mobile. OTP flow works end-to-end; rate-limited.
+
+ Role selection persists and routes to role dashboard.
+
+ Customer: can view shops → products (from manufacturer), place order, supply location, and view order in My Orders.
+
+ Manufacturer: can add product and see orders for their products.
+
+ Order creation is atomic; inventory decremented and order appears in My Orders.
+
+ AI chat responds reliably, with streaming/timeout handling and regenerate option.
+
+ Backend APIs secured; tests for auth and order flows present.
+
+ Mobile & accessibility checks pass (contrast, touch targets, keyboard nav).
+
+11) Deliverables
+
+Frontend app (single repo) with components, styles, and route guards.
+
+Backend service with APIs, DB migrations/schema, and tests.
+
+README with setup steps (env vars, OTP provider config), and a short developer checklist.
+
+Postman collection or API docs for main endpoints.
+
+Simple CI script to run tests.
+
+12) Extra: Prompts & config for AI chat tuning
+
+System prompt (concise instruction for the assistant):
+You are an expert product assistant. Answer directly and helpfully in 1–4 sentences. If you need clarification to complete a user’s request, ask exactly one concise clarifying question. When giving code examples, label them and keep them short. If unsure, state uncertainty and offer 3 suggested follow-ups.
