@@ -233,9 +233,9 @@
   }
 
   .hover-scale {
-    @apply transition-all duration-[220ms];
+    @apply transition-all cursor-pointer;
+    transition-duration: 220ms;
     --tw-scale: 1;
-    @apply cursor-pointer;
 
     &:hover {
       --tw-scale: 1.05;
