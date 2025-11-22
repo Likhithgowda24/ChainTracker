@@ -71,7 +71,7 @@ function App() {
         <TooltipProvider>
           <SidebarProvider style={style as React.CSSProperties}>
             <TutorialWrapper>
-              <div className="flex h-screen w-full glowing-bg">
+              <div className="flex h-screen w-screen glowing-bg overflow-hidden">
                 <AppSidebar />
                 <div className="flex flex-col flex-1 overflow-hidden">
                   <TopBar
@@ -80,8 +80,10 @@ function App() {
                     onSearch={(query) => console.log("Search:", query)}
                     onLogout={() => console.log("Logout")}
                   />
-                  <main className="flex-1 overflow-auto p-8">
-                    <Router />
+                  <main className="flex-1 overflow-auto">
+                    <div className="p-8 h-full">
+                      <Router />
+                    </div>
                   </main>
                 </div>
               </div>
