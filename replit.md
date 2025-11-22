@@ -1,0 +1,167 @@
+# Supply Chain Tracker - Blockchain-Powered Logistics Platform
+
+## Overview
+
+Supply Chain Tracker is a professional full-stack web application that enables real-time tracking and management of products throughout the supply chain using blockchain technology. The platform serves multiple user roles (customers, manufacturers, retailers, suppliers, and administrators) with role-specific dashboards and features.
+
+The application provides:
+- Product tracking with blockchain-verified event logs
+- Real-time notifications and status updates
+- E-commerce shop for product ordering
+- Customer relationship management
+- Analytics and reporting dashboards
+- AI-powered support assistant (Prime)
+- Live chat support system
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework & Build System**
+- React with Vite for development and production builds
+- TypeScript for type safety across the application
+- Wouter for client-side routing (lightweight React Router alternative)
+
+**UI Component System**
+- shadcn/ui component library built on Radix UI primitives
+- TailwindCSS for styling with custom design system
+- Design follows "New York" style variant from shadcn
+- Custom color system with CSS variables for theming
+- Support for light/dark modes via ThemeProvider context
+
+**State Management**
+- TanStack Query (React Query) for server state management
+- Local React state for UI state
+- Custom context providers for theme and authentication
+
+**Animation & Interactivity**
+- Framer Motion for page transitions and component animations
+- Custom hover effects with scale transforms and shadow transitions
+- Animated gradient background (GPU-accelerated, toggleable)
+- Interactive tutorial system using react-joyride
+
+**Key Design Patterns**
+- Component-based architecture with reusable UI primitives
+- Custom hooks for mobile detection and toast notifications
+- Path aliases (@/, @shared/, @assets/) for clean imports
+- Responsive-first design with mobile breakpoint at 768px
+
+### Backend Architecture
+
+**Server Framework**
+- Express.js with TypeScript
+- Dual entry points for development (Vite middleware) and production (static serving)
+- Session-based architecture with JWT tokens
+
+**Development vs Production**
+- Development: Vite dev server with HMR (Hot Module Replacement)
+- Production: Pre-built static assets served by Express
+- Environment-aware configuration
+
+**Authentication System**
+- OTP-based authentication via email or phone
+- JWT tokens for access (1h expiry) and refresh (7d expiry)
+- bcrypt for password hashing
+- Rate limiting on OTP requests
+- Session storage with attempts tracking
+
+**API Design**
+- RESTful endpoints under `/api` prefix
+- Authentication middleware for protected routes
+- Request/response logging with timing
+- Error handling with appropriate HTTP status codes
+
+**Storage Layer**
+- Abstracted storage interface (IStorage) for flexibility
+- In-memory implementation (MemStorage) for development
+- Prepared for database integration via Drizzle ORM
+- Schema defined for PostgreSQL with Drizzle Kit
+
+### Data Architecture
+
+**Database Schema (PostgreSQL via Drizzle ORM)**
+
+Key tables:
+- `users`: User accounts with role-based access (customer, manufacturer, retailer, supplier, admin)
+- `otps`: Time-limited one-time passwords for authentication
+- `products`: Product catalog with manufacturer relationships
+- `orders`: Customer orders with status tracking
+- `shipments`: Shipment tracking with blockchain integration
+- `addresses`: User delivery addresses
+- `support_tickets`: Customer support system
+- `notifications`: User notification system
+
+**Blockchain Integration**
+- Planned smart contract (ShipmentLedger.sol) for immutable tracking events
+- Hardhat for local blockchain development and deployment
+- ethers.js for blockchain interactions
+- Transaction hashes stored in database alongside tracking events
+
+**ID Generation Patterns**
+- Order IDs: `SCT-{timestamp}-{random}` format
+- Product IDs: `PROD-{5-digit-number}` format
+- Shipment IDs: `SHP-{timestamp}-{random}` format
+- UUIDs for internal database records
+
+### External Dependencies
+
+**UI Component Libraries**
+- Radix UI: Accessible component primitives (17+ components including Dialog, Dropdown, Select, Toast, etc.)
+- shadcn/ui: Pre-styled components built on Radix
+- Recharts: Data visualization for analytics charts
+- cmdk: Command palette component
+- Lucide React: Icon system
+
+**Animation & Interaction**
+- Framer Motion: Declarative animations and transitions
+- react-joyride: Interactive tutorial/onboarding system
+
+**Data Fetching & State**
+- TanStack Query: Server state management with caching
+- Custom query client with credentials support
+
+**Authentication & Security**
+- bcrypt: Password hashing (version 6.0.0)
+- jsonwebtoken: JWT token generation and validation
+- express-session: Session middleware (planned)
+- connect-pg-simple: PostgreSQL session store (planned)
+
+**Database & ORM**
+- Drizzle ORM: Type-safe database toolkit for PostgreSQL
+- @neondatabase/serverless: PostgreSQL driver for Neon/serverless
+- drizzle-kit: Schema migrations and push
+
+**Blockchain (Planned)**
+- ethers.js: Ethereum library for smart contract interaction
+- Hardhat: Development environment for Ethereum
+- Local blockchain for development testing
+
+**Email & Notifications (Planned)**
+- Nodemailer or SendGrid: Email delivery for OTPs and notifications
+- Socket.io: Real-time WebSocket connections for chat and live updates
+
+**External APIs (Planned with Graceful Fallbacks)**
+- Amazon/Flipkart Product APIs: Product catalog integration
+- Ship24 API: Third-party shipment tracking
+- OpenAI API: AI assistant (Prime) capabilities
+- SMTP: Email delivery service
+
+**Development Tools**
+- Vite: Build tool and dev server
+- esbuild: Production backend bundler
+- TypeScript: Type checking across stack
+- @replit/vite-plugin-*: Replit-specific development enhancements
+
+**Styling & Design**
+- TailwindCSS: Utility-first CSS framework
+- PostCSS with Autoprefixer: CSS processing
+- class-variance-authority: Variant-based component styling
+- clsx + tailwind-merge: Conditional class composition
+
+**Form Handling (Available)**
+- @hookform/resolvers: Form validation resolvers
+- drizzle-zod: Schema validation from database models
