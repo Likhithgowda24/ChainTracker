@@ -1,18 +1,159 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, decimal, boolean, enum as pgEnum, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Enums
+export const userRoleEnum = pgEnum("user_role", ["customer", "manufacturer", "retailer", "supplier", "admin"]);
+export const orderStatusEnum = pgEnum("order_status", ["placed", "confirmed", "shipped", "delivered", "cancelled"]);
+export const shipmentStatusEnum = pgEnum("shipment_status", ["pending", "in-transit", "delivered", "delayed"]);
+
+// Users table
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash"),
+  role: userRoleEnum("role").default("customer"),
+  avatar: text("avatar"),
+  bio: text("bio"),
+  phone: text("phone"),
+  verified: boolean("verified").default(false),
+  createdAt: timestamp("created_at").default(sql`now()`),
 });
 
+// OTP table
+export const otps = pgTable("otps", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull(),
+  code: text("code").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  attempts: integer("attempts").default(0),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Products table
+export const products = pgTable("products", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: text("product_id").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  category: text("category"),
+  stock: integer("stock").default(0),
+  image: text("image"),
+  manufacturerId: varchar("manufacturer_id").notNull(),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Orders table
+export const orders = pgTable("orders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: text("order_id").notNull().unique(),
+  customerId: varchar("customer_id").notNull(),
+  productId: varchar("product_id").notNull(),
+  quantity: integer("quantity").notNull(),
+  totalPrice: decimal("total_price", { precision: 10, scale: 2 }).notNull(),
+  status: orderStatusEnum("status").default("placed"),
+  shippingAddress: json("shipping_address"),
+  location: json("location"),
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
+});
+
+// Shipments table
+export const shipments = pgTable("shipments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  shipmentId: text("shipment_id").notNull().unique(),
+  orderId: varchar("order_id").notNull(),
+  status: shipmentStatusEnum("status").default("pending"),
+  currentLocation: text("current_location"),
+  destination: text("destination"),
+  startLocation: text("start_location"),
+  estimatedDelivery: timestamp("estimated_delivery"),
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
+});
+
+// Shipment history (for blockchain tracking)
+export const shipmentHistory = pgTable("shipment_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  shipmentId: varchar("shipment_id").notNull(),
+  status: text("status").notNull(),
+  location: text("location"),
+  txHash: text("tx_hash"),
+  metadata: json("metadata"),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Chat messages
+export const chatMessages = pgTable("chat_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: varchar("conversation_id").notNull(),
+  senderId: varchar("sender_id").notNull(),
+  content: text("content").notNull(),
+  read: boolean("read").default(false),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Notifications
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  type: text("type").notNull(),
+  title: text("title"),
+  message: text("message"),
+  payload: json("payload"),
+  read: boolean("read").default(false),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Addresses
+export const addresses = pgTable("addresses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  street: text("street"),
+  city: text("city"),
+  state: text("state"),
+  zipCode: text("zip_code"),
+  country: text("country"),
+  latitude: decimal("latitude", { precision: 10, scale: 8 }),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }),
+  isDefault: boolean("is_default").default(false),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
-  password: true,
+  email: true,
+  passwordHash: true,
+  role: true,
 });
 
+export const insertProductSchema = createInsertSchema(products).pick({
+  productId: true,
+  name: true,
+  description: true,
+  price: true,
+  category: true,
+  stock: true,
+  manufacturerId: true,
+});
+
+export const insertOrderSchema = createInsertSchema(orders).pick({
+  customerId: true,
+  productId: true,
+  quantity: true,
+  totalPrice: true,
+  shippingAddress: true,
+  location: true,
+});
+
+// Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type Product = typeof products.$inferSelect;
+export type Order = typeof orders.$inferSelect;
+export type Shipment = typeof shipments.$inferSelect;
+export type Address = typeof addresses.$inferSelect;

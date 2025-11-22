@@ -5,21 +5,91 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Logo } from "@/components/Logo";
+import { OTPInput } from "@/components/OTPInput";
+import { RoleSelection } from "@/components/RoleSelection";
 import { motion } from "framer-motion";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Auth() {
-  const [loginForm, setLoginForm] = useState({ email: "", password: "" });
-  const [signupForm, setSignupForm] = useState({ username: "", email: "", password: "" });
+  const { toast } = useToast();
+  const [step, setStep] = useState<"email" | "otp" | "role">("email");
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleSendOTP = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Login:", loginForm);
+    if (!email) return;
+    
+    setIsLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (response.ok) {
+        setStep("otp");
+        toast({ title: "OTP Sent", description: "Check your email for the code" });
+      } else {
+        setError("Failed to send OTP");
+      }
+    } catch (err) {
+      setError("Error sending OTP");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSignup = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Signup:", signupForm);
+  const handleVerifyOTP = async (otp: string) => {
+    setIsLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code: otp, username: username || email.split("@")[0] }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        localStorage.setItem("token", data.accessToken);
+        setStep("role");
+        toast({ title: "Success", description: "OTP verified" });
+      } else {
+        setError(data.error || "Invalid OTP");
+      }
+    } catch (err) {
+      setError("Error verifying OTP");
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const handleResendOTP = async () => {
+    await handleSendOTP({ preventDefault: () => {} } as any);
+  };
+
+  const handleRoleSelect = (role: string) => {
+    localStorage.setItem("role", role);
+    window.location.href = "/";
+  };
+
+  if (step === "role") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 p-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
+          className="w-full max-w-2xl"
+        >
+          <RoleSelection onRoleSelect={handleRoleSelect} />
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 p-4">
@@ -38,86 +108,52 @@ export default function Auth() {
         </div>
 
         <Card className="p-6">
-          <Tabs defaultValue="login">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
-            </TabsList>
+          {step === "email" && (
+            <form onSubmit={handleSendOTP} className="space-y-4">
+              <div>
+                <h3 className="font-semibold mb-1">Welcome Back</h3>
+                <p className="text-sm text-muted-foreground mb-4">Sign in with OTP</p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email or Username</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="your.email@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  data-testid="input-auth-email"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="username">Username (optional)</Label>
+                <Input
+                  id="username"
+                  placeholder="johndoe"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  data-testid="input-auth-username"
+                />
+              </div>
+              {error && <p className="text-xs text-destructive">{error}</p>}
+              <Button type="submit" className="w-full" disabled={!email || isLoading} data-testid="button-send-otp">
+                {isLoading ? "Sending..." : "Send OTP"}
+              </Button>
+            </form>
+          )}
 
-            <TabsContent value="login">
-              <form onSubmit={handleLogin} className="space-y-4 mt-4">
-                <div className="space-y-2">
-                  <Label htmlFor="login-email">Email</Label>
-                  <Input
-                    id="login-email"
-                    type="email"
-                    placeholder="your.email@example.com"
-                    value={loginForm.email}
-                    onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-                    data-testid="input-login-email"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="login-password">Password</Label>
-                  <Input
-                    id="login-password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={loginForm.password}
-                    onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                    data-testid="input-login-password"
-                  />
-                </div>
-                <Button type="submit" className="w-full" data-testid="button-login">
-                  Login
-                </Button>
-              </form>
-            </TabsContent>
-
-            <TabsContent value="signup">
-              <form onSubmit={handleSignup} className="space-y-4 mt-4">
-                <div className="space-y-2">
-                  <Label htmlFor="signup-username">Username</Label>
-                  <Input
-                    id="signup-username"
-                    placeholder="johndoe"
-                    value={signupForm.username}
-                    onChange={(e) => setSignupForm({ ...signupForm, username: e.target.value })}
-                    data-testid="input-signup-username"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
-                  <Input
-                    id="signup-email"
-                    type="email"
-                    placeholder="your.email@example.com"
-                    value={signupForm.email}
-                    onChange={(e) => setSignupForm({ ...signupForm, email: e.target.value })}
-                    data-testid="input-signup-email"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-password">Password</Label>
-                  <Input
-                    id="signup-password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={signupForm.password}
-                    onChange={(e) => setSignupForm({ ...signupForm, password: e.target.value })}
-                    data-testid="input-signup-password"
-                  />
-                </div>
-                <Button type="submit" className="w-full" data-testid="button-signup">
-                  Sign Up
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
+          {step === "otp" && (
+            <OTPInput
+              onOTPSubmit={handleVerifyOTP}
+              onResend={handleResendOTP}
+              isLoading={isLoading}
+              error={error}
+            />
+          )}
         </Card>
 
         <p className="text-center text-sm text-muted-foreground mt-4">
-          Demo credentials: admin@example.com / password
+          Demo: test@example.com (OTP will be logged to console)
         </p>
       </motion.div>
     </div>

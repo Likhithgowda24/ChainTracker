@@ -1,37 +1,196 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type User, type InsertUser, type Product, type Order, type Address } from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import bcrypt from "bcrypt";
 
 export interface IStorage {
+  // Users
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
+  
+  // OTP
+  storeOTP(email: string, code: string, expiresAt: Date): Promise<void>;
+  getOTP(email: string): Promise<{ code: string; expiresAt: Date; attempts: number } | undefined>;
+  incrementOTPAttempts(email: string): Promise<void>;
+  clearOTP(email: string): Promise<void>;
+  
+  // Products
+  getProduct(id: string): Promise<Product | undefined>;
+  getProductByProductId(productId: string): Promise<Product | undefined>;
+  listProducts(manufacturerId?: string): Promise<Product[]>;
+  createProduct(product: any): Promise<Product>;
+  updateProduct(id: string, updates: Partial<Product>): Promise<Product | undefined>;
+  
+  // Orders
+  getOrder(id: string): Promise<Order | undefined>;
+  getOrderByOrderId(orderId: string): Promise<Order | undefined>;
+  listOrdersByCustomer(customerId: string): Promise<Order[]>;
+  createOrder(order: any): Promise<Order>;
+  updateOrderStatus(id: string, status: string): Promise<Order | undefined>;
+  
+  // Addresses
+  getAddress(id: string): Promise<Address | undefined>;
+  listAddressesByUser(userId: string): Promise<Address[]>;
+  createAddress(address: any): Promise<Address>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private users: Map<string, User> = new Map();
+  private otps: Map<string, { code: string; expiresAt: Date; attempts: number }> = new Map();
+  private products: Map<string, Product> = new Map();
+  private orders: Map<string, Order> = new Map();
+  private addresses: Map<string, Address> = new Map();
 
-  constructor() {
-    this.users = new Map();
-  }
-
+  // Users
   async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    return Array.from(this.users.values()).find((u) => u.username === username);
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find((u) => u.email === email);
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
-    const user: User = { ...insertUser, id };
+    const user: User = {
+      ...insertUser,
+      id,
+      avatar: undefined,
+      bio: undefined,
+      phone: undefined,
+      verified: false,
+      createdAt: new Date(),
+    } as User;
     this.users.set(id, user);
     return user;
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    const updated = { ...user, ...updates };
+    this.users.set(id, updated);
+    return updated;
+  }
+
+  // OTP
+  async storeOTP(email: string, code: string, expiresAt: Date): Promise<void> {
+    this.otps.set(email, { code, expiresAt, attempts: 0 });
+  }
+
+  async getOTP(email: string): Promise<{ code: string; expiresAt: Date; attempts: number } | undefined> {
+    const otp = this.otps.get(email);
+    if (!otp || new Date() > otp.expiresAt) {
+      this.otps.delete(email);
+      return undefined;
+    }
+    return otp;
+  }
+
+  async incrementOTPAttempts(email: string): Promise<void> {
+    const otp = this.otps.get(email);
+    if (otp) {
+      otp.attempts += 1;
+    }
+  }
+
+  async clearOTP(email: string): Promise<void> {
+    this.otps.delete(email);
+  }
+
+  // Products
+  async getProduct(id: string): Promise<Product | undefined> {
+    return this.products.get(id);
+  }
+
+  async getProductByProductId(productId: string): Promise<Product | undefined> {
+    return Array.from(this.products.values()).find((p) => p.productId === productId);
+  }
+
+  async listProducts(manufacturerId?: string): Promise<Product[]> {
+    let products = Array.from(this.products.values());
+    if (manufacturerId) {
+      products = products.filter((p) => p.manufacturerId === manufacturerId);
+    }
+    return products;
+  }
+
+  async createProduct(product: any): Promise<Product> {
+    const id = randomUUID();
+    const newProduct: Product = {
+      ...product,
+      id,
+      createdAt: new Date(),
+    } as Product;
+    this.products.set(id, newProduct);
+    return newProduct;
+  }
+
+  async updateProduct(id: string, updates: Partial<Product>): Promise<Product | undefined> {
+    const product = this.products.get(id);
+    if (!product) return undefined;
+    const updated = { ...product, ...updates };
+    this.products.set(id, updated);
+    return updated;
+  }
+
+  // Orders
+  async getOrder(id: string): Promise<Order | undefined> {
+    return this.orders.get(id);
+  }
+
+  async getOrderByOrderId(orderId: string): Promise<Order | undefined> {
+    return Array.from(this.orders.values()).find((o) => o.orderId === orderId);
+  }
+
+  async listOrdersByCustomer(customerId: string): Promise<Order[]> {
+    return Array.from(this.orders.values()).filter((o) => o.customerId === customerId);
+  }
+
+  async createOrder(order: any): Promise<Order> {
+    const id = randomUUID();
+    const newOrder: Order = {
+      ...order,
+      id,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as Order;
+    this.orders.set(id, newOrder);
+    return newOrder;
+  }
+
+  async updateOrderStatus(id: string, status: string): Promise<Order | undefined> {
+    const order = this.orders.get(id);
+    if (!order) return undefined;
+    const updated = { ...order, status, updatedAt: new Date() };
+    this.orders.set(id, updated);
+    return updated;
+  }
+
+  // Addresses
+  async getAddress(id: string): Promise<Address | undefined> {
+    return this.addresses.get(id);
+  }
+
+  async listAddressesByUser(userId: string): Promise<Address[]> {
+    return Array.from(this.addresses.values()).filter((a) => a.userId === userId);
+  }
+
+  async createAddress(address: any): Promise<Address> {
+    const id = randomUUID();
+    const newAddress: Address = {
+      ...address,
+      id,
+      createdAt: new Date(),
+    } as Address;
+    this.addresses.set(id, newAddress);
+    return newAddress;
   }
 }
 

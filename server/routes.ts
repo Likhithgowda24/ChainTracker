@@ -1,15 +1,284 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { generateTokens, verifyToken, generateOTP, hashPassword, verifyPassword, generateOrderId, generateProductId, generateShipmentId } from "./auth";
+import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@shared/schema";
+
+const OTP_EXPIRY_MINUTES = 5;
+const MAX_OTP_ATTEMPTS = 3;
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Auth middleware
+  const authMiddleware = (req: any, res: any, next: any) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader?.startsWith("Bearer ")) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    const token = authHeader.slice(7);
+    const payload = verifyToken(token);
+    if (!payload) {
+      return res.status(401).json({ error: "Invalid token" });
+    }
+    req.user = payload;
+    next();
+  };
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // ============ AUTH ROUTES ============
+  
+  // Send OTP
+  app.post("/api/auth/send-otp", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) return res.status(400).json({ error: "Email required" });
+
+      const otp = generateOTP();
+      const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60000);
+      
+      await storage.storeOTP(email, otp, expiresAt);
+      
+      // TODO: Send via email service
+      console.log(`OTP for ${email}: ${otp}`);
+      
+      res.json({ message: "OTP sent", expiresAt });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to send OTP" });
+    }
+  });
+
+  // Verify OTP & Create Session
+  app.post("/api/auth/verify-otp", async (req, res) => {
+    try {
+      const { email, code, username } = req.body;
+      if (!email || !code) return res.status(400).json({ error: "Email and code required" });
+
+      const storedOTP = await storage.getOTP(email);
+      if (!storedOTP) return res.status(400).json({ error: "OTP expired or not found" });
+      
+      if (storedOTP.attempts >= MAX_OTP_ATTEMPTS) {
+        return res.status(429).json({ error: "Too many attempts" });
+      }
+
+      if (storedOTP.code !== code) {
+        await storage.incrementOTPAttempts(email);
+        return res.status(400).json({ error: "Invalid OTP" });
+      }
+
+      // Clear OTP
+      await storage.clearOTP(email);
+
+      // Get or create user
+      let user = await storage.getUserByEmail(email);
+      if (!user) {
+        const hashedPassword = await hashPassword(Math.random().toString(36).slice(2));
+        user = await storage.createUser({
+          username: username || email.split("@")[0],
+          email,
+          passwordHash: hashedPassword,
+          role: "customer",
+        });
+      }
+
+      const { accessToken, refreshToken } = generateTokens({
+        userId: user.id,
+        email: user.email,
+        role: user.role || "customer",
+      });
+
+      res.json({ accessToken, refreshToken, user });
+    } catch (error) {
+      res.status(500).json({ error: "OTP verification failed" });
+    }
+  });
+
+  // Login with password (optional)
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      if (!email || !password) return res.status(400).json({ error: "Email and password required" });
+
+      const user = await storage.getUserByEmail(email);
+      if (!user || !user.passwordHash) return res.status(401).json({ error: "Invalid credentials" });
+
+      const valid = await verifyPassword(password, user.passwordHash);
+      if (!valid) return res.status(401).json({ error: "Invalid credentials" });
+
+      const { accessToken, refreshToken } = generateTokens({
+        userId: user.id,
+        email: user.email,
+        role: user.role || "customer",
+      });
+
+      res.json({ accessToken, refreshToken, user });
+    } catch (error) {
+      res.status(500).json({ error: "Login failed" });
+    }
+  });
+
+  // Get current user
+  app.get("/api/auth/me", authMiddleware, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.userId);
+      res.json(user);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch user" });
+    }
+  });
+
+  // ============ PRODUCTS ROUTES ============
+
+  // List products
+  app.get("/api/products", async (req, res) => {
+    try {
+      const manufacturerId = req.query.manufacturerId as string | undefined;
+      const products = await storage.listProducts(manufacturerId);
+      res.json(products);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch products" });
+    }
+  });
+
+  // Get product by ID
+  app.get("/api/products/:productId", async (req, res) => {
+    try {
+      const product = await storage.getProductByProductId(req.params.productId);
+      if (!product) return res.status(404).json({ error: "Product not found" });
+      res.json(product);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch product" });
+    }
+  });
+
+  // Create product (manufacturer only)
+  app.post("/api/products", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can create products" });
+      }
+
+      const { name, price, category, stock, description } = req.body;
+      const productId = generateProductId();
+
+      const product = await storage.createProduct({
+        productId,
+        name,
+        price,
+        category,
+        stock,
+        description,
+        manufacturerId: req.user.userId,
+      });
+
+      res.status(201).json(product);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create product" });
+    }
+  });
+
+  // ============ ORDERS ROUTES ============
+
+  // List orders for customer
+  app.get("/api/orders", authMiddleware, async (req: any, res) => {
+    try {
+      const orders = await storage.listOrdersByCustomer(req.user.userId);
+      res.json(orders);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch orders" });
+    }
+  });
+
+  // Get order by ID
+  app.get("/api/orders/:orderId", async (req, res) => {
+    try {
+      const order = await storage.getOrderByOrderId(req.params.orderId);
+      if (!order) return res.status(404).json({ error: "Order not found" });
+      res.json(order);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch order" });
+    }
+  });
+
+  // Create order
+  app.post("/api/orders", authMiddleware, async (req: any, res) => {
+    try {
+      const { productId, quantity, shippingAddress, location } = req.body;
+      if (!productId || !quantity) {
+        return res.status(400).json({ error: "Product ID and quantity required" });
+      }
+
+      // Get product
+      const product = await storage.getProduct(productId);
+      if (!product) return res.status(404).json({ error: "Product not found" });
+
+      // Check stock
+      if (product.stock < quantity) {
+        return res.status(400).json({ error: "Insufficient stock" });
+      }
+
+      // Create order
+      const orderId = generateOrderId();
+      const totalPrice = parseFloat(product.price) * quantity;
+
+      const order = await storage.createOrder({
+        orderId,
+        customerId: req.user.userId,
+        productId,
+        quantity,
+        totalPrice,
+        shippingAddress,
+        location,
+      });
+
+      // Decrement stock
+      await storage.updateProduct(productId, {
+        stock: product.stock - quantity,
+      });
+
+      res.status(201).json(order);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create order" });
+    }
+  });
+
+  // Update order status
+  app.patch("/api/orders/:orderId/status", authMiddleware, async (req: any, res) => {
+    try {
+      const { status } = req.body;
+      if (!status) return res.status(400).json({ error: "Status required" });
+
+      const order = await storage.getOrderByOrderId(req.params.orderId);
+      if (!order) return res.status(404).json({ error: "Order not found" });
+
+      // Only manufacturer or admin can update
+      const product = await storage.getProduct(order.productId);
+      if (req.user.role !== "admin" && product?.manufacturerId !== req.user.userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      const updated = await storage.updateOrderStatus(order.id, status);
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update order" });
+    }
+  });
+
+  // ============ USERS ROUTES ============
+
+  // Update user profile
+  app.patch("/api/users/profile", authMiddleware, async (req: any, res) => {
+    try {
+      const { name, bio, role, phone } = req.body;
+      const user = await storage.updateUser(req.user.userId, {
+        username: name,
+        bio,
+        role,
+        phone,
+      });
+      res.json(user);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update profile" });
+    }
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }

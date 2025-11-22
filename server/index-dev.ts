@@ -5,9 +5,11 @@ import { type Server } from "node:http";
 import { nanoid } from "nanoid";
 import { type Express } from "express";
 import { createServer as createViteServer, createLogger } from "vite";
+import express from "express";
 
 import viteConfig from "../vite.config";
 import runApp from "./app";
+import { registerRoutes } from "./routes";
 
 export async function setupVite(app: Express, server: Server) {
   const viteLogger = createLogger();
@@ -31,6 +33,13 @@ export async function setupVite(app: Express, server: Server) {
     appType: "custom",
   });
 
+  // Middleware
+  app.use(express.json());
+  
+  // Register API routes first
+  await registerRoutes(app as any);
+  
+  // Vite middleware
   app.use(vite.middlewares);
   app.use("*", async (req, res, next) => {
     const url = req.originalUrl;
