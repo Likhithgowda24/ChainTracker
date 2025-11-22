@@ -4,6 +4,12 @@ import { Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
 
+import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
+import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
+import laptopImage from "@assets/generated_images/modern_aluminum_laptop.png";
+import smartwatchImage from "@assets/generated_images/elegant_smartwatch.png";
+import speakerImage from "@assets/generated_images/premium_portable_speaker.png";
+
 export default function Shop() {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -14,6 +20,7 @@ export default function Shop() {
       price: 2499,
       category: "Electronics",
       stock: 45,
+      image: headphonesImage,
     },
     {
       id: "PROD-002",
@@ -21,34 +28,39 @@ export default function Shop() {
       price: 12999,
       category: "Wearables",
       stock: 23,
+      image: smartwatchImage,
     },
     {
       id: "PROD-003",
-      name: "Portable Power Bank 20000mAh",
-      price: 1899,
-      category: "Accessories",
-      stock: 89,
+      name: "Premium Smartphone Pro Max",
+      price: 89999,
+      category: "Electronics",
+      stock: 15,
+      image: smartphoneImage,
     },
     {
       id: "PROD-004",
-      name: "Wireless Gaming Mouse",
-      price: 1499,
-      category: "Electronics",
-      stock: 67,
+      name: "Ultra-thin Aluminum Laptop",
+      price: 84999,
+      category: "Computers",
+      stock: 8,
+      image: laptopImage,
     },
     {
       id: "PROD-005",
-      name: "USB-C Hub 7-in-1",
-      price: 2299,
-      category: "Accessories",
+      name: "Premium Portable Speaker",
+      price: 4999,
+      category: "Audio",
       stock: 34,
+      image: speakerImage,
     },
     {
       id: "PROD-006",
-      name: "Mechanical Keyboard RGB",
-      price: 4999,
-      category: "Electronics",
-      stock: 12,
+      name: "Wireless Gaming Mouse",
+      price: 1499,
+      category: "Accessories",
+      stock: 67,
+      image: headphonesImage,
     },
   ];
 
@@ -66,7 +78,7 @@ export default function Shop() {
     >
       <div>
         <h1 className="text-4xl font-bold mb-2">Shop</h1>
-        <p className="text-muted-foreground">Browse and order products from our inventory</p>
+        <p className="text-muted-foreground">Browse and order premium products from our inventory</p>
       </div>
 
       <div className="relative max-w-md">
