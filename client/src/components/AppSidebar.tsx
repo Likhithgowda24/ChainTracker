@@ -60,8 +60,10 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="p-4">
-        <Logo size="sm" showText={false} />
+      <SidebarHeader className="p-0 bg-transparent border-0">
+        <div className="p-4 flex justify-center">
+          <Logo size="sm" showText={false} />
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -69,7 +71,7 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.title} className="sidebar-menu-item">
                   <SidebarMenuButton asChild isActive={location === item.url}>
                     <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
                       <item.icon className="h-4 w-4" />
@@ -86,7 +88,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Account</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
+              <SidebarMenuItem className="sidebar-menu-item">
                 <SidebarMenuButton asChild isActive={location === "/settings"}>
                   <Link href="/settings" data-testid="link-settings">
                     <Settings className="h-4 w-4" />

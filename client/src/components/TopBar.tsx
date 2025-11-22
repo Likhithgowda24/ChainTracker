@@ -65,17 +65,23 @@ export function TopBar({ user, notifications, onSearch, onLogout }: TopBarProps)
       </div>
 
       <div className="flex items-center gap-2">
-        <BackgroundToggle isAnimated={isAnimatedBg} onToggle={setIsAnimatedBg} />
-        <ThemeToggle />
-        <NotificationBell
-          notifications={notifications}
-          onNotificationClick={(id) => console.log("Notification:", id)}
-        />
+        <div className="nav-item">
+          <BackgroundToggle isAnimated={isAnimatedBg} onToggle={setIsAnimatedBg} />
+        </div>
+        <div className="nav-item">
+          <ThemeToggle />
+        </div>
+        <div className="nav-item">
+          <NotificationBell
+            notifications={notifications}
+            onNotificationClick={(id) => console.log("Notification:", id)}
+          />
+        </div>
         
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button 
-              className={`flex items-center gap-2 rounded-full p-1 transition-all duration-300 ${
+              className={`flex items-center gap-2 rounded-full p-1 transition-all duration-300 nav-item ${
                 isProfilePressed ? "scale-110 brightness-150" : "hover:scale-105"
               }`}
               style={{

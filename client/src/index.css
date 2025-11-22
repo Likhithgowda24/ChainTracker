@@ -361,21 +361,47 @@
   }
 
   .glow-effect {
-    box-shadow: 0 0 40px rgba(147, 51, 234, 0.6), 0 0 80px rgba(245, 158, 11, 0.3);
+    box-shadow: 0 0 50px rgba(147, 51, 234, 0.8), 0 0 100px rgba(245, 158, 11, 0.5), 0 0 150px rgba(147, 51, 234, 0.3);
     animation: glow-pulse 2.5s ease-in-out infinite;
 
     &:hover {
-      box-shadow: 0 0 60px rgba(147, 51, 234, 0.8), 0 0 120px rgba(245, 158, 11, 0.6);
+      box-shadow: 0 0 80px rgba(147, 51, 234, 1), 0 0 160px rgba(245, 158, 11, 0.8), 0 0 240px rgba(147, 51, 234, 0.5);
     }
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;
-      box-shadow: 0 0 40px rgba(147, 51, 234, 0.6), 0 0 80px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 0 50px rgba(147, 51, 234, 0.8), 0 0 100px rgba(245, 158, 11, 0.5), 0 0 150px rgba(147, 51, 234, 0.3);
     }
   }
 
   .interactive-pop {
     @apply zoom-pop glow-effect;
+  }
+
+  .sidebar-menu-item {
+    @apply transition-all duration-300 relative;
+    
+    &:hover {
+      box-shadow: 0 0 50px rgba(147, 51, 234, 0.7), 0 0 100px rgba(245, 158, 11, 0.4), inset 0 0 20px rgba(147, 51, 234, 0.2);
+      transform: scale(1.05);
+    }
+
+    &:active {
+      box-shadow: 0 0 80px rgba(147, 51, 234, 1), 0 0 160px rgba(245, 158, 11, 0.7), inset 0 0 30px rgba(147, 51, 234, 0.4);
+      transform: scale(1.08);
+    }
+  }
+
+  .nav-item {
+    @apply transition-all duration-300;
+    
+    &:hover {
+      box-shadow: 0 0 40px rgba(147, 51, 234, 0.6), 0 0 80px rgba(245, 158, 11, 0.4);
+    }
+
+    &:active {
+      box-shadow: 0 0 70px rgba(147, 51, 234, 1), 0 0 140px rgba(245, 158, 11, 0.7);
+    }
   }
 
   /* Hide ugly search cancel button in Chrome until we can style it properly */
