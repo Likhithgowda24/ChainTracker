@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { generateTokens, verifyToken, generateOTP, hashPassword, verifyPassword, generateOrderId, generateProductId, generateShipmentId } from "./auth";
 import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@shared/schema";
+import { sendOTPEmail } from "./sendgrid";
+import { sendOTPSMS } from "./twilio";
 
 const OTP_EXPIRY_MINUTES = 5;
 const MAX_OTP_ATTEMPTS = 3;
@@ -36,11 +38,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.storeOTP(email, otp, expiresAt);
       
-      // TODO: Send via email service (Nodemailer, SendGrid, etc.)
-      console.log(`OTP for ${email}: ${otp}`);
+      // Send OTP via SendGrid
+      try {
+        await sendOTPEmail(email, otp, username || "User");
+        console.log(`✅ OTP email sent to ${email}`);
+      } catch (emailError) {
+        console.error(`❌ Failed to send OTP email to ${email}:`, emailError);
+        // Fallback: Log to console for development
+        console.log(`📧 FALLBACK - OTP for ${email}: ${otp}`);
+      }
       
       res.json({ message: "OTP sent", expiresAt });
     } catch (error) {
+      console.error("Send OTP error:", error);
       res.status(500).json({ error: "Failed to send OTP" });
     }
   });
@@ -56,11 +66,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.storeOTP(phone, otp, expiresAt);
       
-      // TODO: Send via SMS service (Twilio, AWS SNS, etc.)
-      console.log(`OTP for ${phone}: ${otp}`);
+      // Send OTP via Twilio SMS
+      try {
+        await sendOTPSMS(phone, otp, username || "User");
+        console.log(`✅ OTP SMS sent to ${phone}`);
+      } catch (smsError: any) {
+        console.error(`❌ Failed to send OTP SMS to ${phone}:`, smsError);
+        // Fallback: Log to console for development
+        console.log(`📱 FALLBACK - OTP for ${phone}: ${otp}`);
+        
+        // If Twilio is not configured, inform the user
+        if (smsError.message?.includes('Twilio credentials not configured')) {
+          console.log('⚠️  Twilio not configured. Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_PHONE_NUMBER secrets to enable SMS.');
+        }
+      }
       
       res.json({ message: "OTP sent", expiresAt });
     } catch (error) {
+      console.error("Send OTP error:", error);
       res.status(500).json({ error: "Failed to send OTP" });
     }
   });

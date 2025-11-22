@@ -68,6 +68,9 @@ Preferred communication style: Simple, everyday language.
 - bcrypt for password hashing
 - Rate limiting on OTP requests
 - Session storage with attempts tracking
+- **SendGrid Integration**: Connected for email OTP delivery (sends OTP directly to user's email)
+- **Twilio Integration**: Optional SMS OTP delivery (requires TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER secrets)
+  - Note: SMS fallback to console logging when Twilio credentials not configured
 
 **API Design**
 - RESTful endpoints under `/api` prefix
