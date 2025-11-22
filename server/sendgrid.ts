@@ -19,6 +19,11 @@ export async function sendOTPEmail(to: string, otp: string, username: string) {
   try {
     const {client, fromEmail} = await getUncachableSendGridClient();
     
+    console.log(`📧 Attempting to send OTP email...`);
+    console.log(`   From: ${fromEmail}`);
+    console.log(`   To: ${to}`);
+    console.log(`   OTP: ${otp}`);
+    
     const msg = {
       to,
       from: fromEmail,
@@ -42,11 +47,19 @@ export async function sendOTPEmail(to: string, otp: string, username: string) {
       `,
     };
 
-    await client.send(msg);
-    console.log(`OTP email sent to ${to}`);
+    const response = await client.send(msg);
+    console.log(`✅ OTP email sent successfully to ${to}`);
+    console.log(`   SendGrid response:`, response[0].statusCode, response[0].headers);
     return { success: true };
-  } catch (error) {
-    console.error('Error sending OTP email:', error);
+  } catch (error: any) {
+    console.error('❌ Error sending OTP email:', error);
+    if (error.response) {
+      console.error('   SendGrid error response:', {
+        statusCode: error.response.statusCode,
+        body: error.response.body,
+        headers: error.response.headers
+      });
+    }
     throw error;
   }
 }
