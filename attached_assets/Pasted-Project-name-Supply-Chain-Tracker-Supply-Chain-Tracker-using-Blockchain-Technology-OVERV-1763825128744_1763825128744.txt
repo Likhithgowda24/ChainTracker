@@ -1,0 +1,257 @@
+Project name: Supply Chain Tracker — "Supply Chain Tracker using Blockchain Technology"
+
+=== OVERVIEW ===
+Build a professional, production-like full-stack web application named **Supply Chain Tracker**. Use the exact tech stack and UX requirements below. The application must be feature complete (frontend + backend + blockchain smart contract + real-time chat + notifications + tutorial) and should run locally at:
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:5000
+
+Make the default admin user: username `likhithgowda581` and admin email `likhithgowda263@gmail.com`. Ensure the admin role is created on signup or seeded at server startup.
+
+If certain external API keys are missing (Amazon/Flipkart/Ship24/OpenAI/SMTP), implement graceful fallbacks and clear console/warn messages. Provide a README with how to supply keys and run the app.
+
+=== TECH STACK ===
+Frontend
+- React + Vite
+- TypeScript
+- TailwindCSS + shadcn/ui components
+- Framer Motion for transitions
+- react-joyride (or intro.js) for the step-by-step tutorial highlight
+- Socket.io-client for real-time chat & notifications
+- ethers.js for blockchain interactions (Hardhat local network or connecting to an RPC)
+- Logo: Auto-generate a unique SVG logo at first run (script that combines initials + gradient + simple icon) and show in navbar
+- Responsive design, dark + light theme toggle
+- Use accessible components & keyboard navigation
+
+Backend
+- Node.js + Express
+- TypeScript (preferred) or modern JS with strict lint rules
+- MongoDB (use Mongoose) for DB
+- Socket.io server for real-time chat & notifications
+- JWT based authentication with refresh tokens and secure session handling
+- Nodemailer or SendGrid for e-mail notifications
+- ethers.js + Hardhat for smart contract deployment and ledger writes
+
+Blockchain
+- A compact Solidity smart contract `ShipmentLedger.sol` that:
+  - records shipment events: { shipmentId, timestamp, from, to, status, location, metadataHash }
+  - emits events for frontend to listen to (ShipmentUpdated)
+  - only authorized addresses (admin/manufacturer) can write events
+- Use Hardhat to compile & deploy locally (scripts in `server/blockchain`), and provide `scripts/deploy.js` for local dev
+- Backend writes each tracking step to the smart contract and indexes the receipts in MongoDB for querying
+
+=== MAIN FEATURES & EXACT REQUIREMENTS ===
+Authentication & Profile
+- Signup / Login / Logout (username, email, password). Passwords hashed with bcrypt.
+- Profile page with:
+  - upload & crop profile picture (grid/cropper to resize to DP)
+  - bio field
+  - wishlist, orders, notifications
+- Admin attribute: `likhithgowda581` must be admin.
+- Session handling: JWT + refresh tokens + logout revokes refresh token.
+
+Dashboard
+- After login redirect to Dashboard.
+- Navbar shows auto generated logo + app name + profile + bell (notifications).
+- Dashboard includes:
+  - Product ID search input (search by Product ID)
+  - Quick Stats: Active Products, In Transit, Total Customers, Delivered
+  - Activity Feed (clickable items open full details)
+  - Recent Shipments list (click item → opens shipment detail modal)
+  - Shoplist (product suggestions) with order & quantity buttons
+  - Analytics section with graphs (sales, revenue, active shipments) using Recharts
+  - Right bottom corner: AI chat widget "Prime" (minimizable)
+- Clicking Quick Stats items filters and opens lists with details.
+
+Product Tracking
+- Real-time tracking flow visible to both customers & admin:
+  - Starting Point → Current Location → Destination Location
+  - When tracking updates, backend writes a new block/transaction to ShipmentLedger smart contract and emits a Socket.io event so frontend updates immediately.
+  - When product reaches destination, app triggers an alert/notification for user & admin.
+- Product detail page shows:
+  - full tracking history (timeline)
+  - live map or simplified location list
+  - order history & customer info
+  - feedback + 5-star rating
+- If Product ID corresponds to Amazon or Flipkart shipments, attempt to fetch live tracking via official APIs (see integration details below). If credentials not present, attempt third-party tracking aggregator (e.g., Ship24/17TRACK) or show a "simulate" mode.
+
+Customer Details
+- Admin view: list of customers, with three-dot actions: View Details and Contact.
+- View Details shows customer profile, order history, wishlist, contact info, and order addresses.
+- Contact opens a separate real-time chat box for that customer (Socket.io messaging) and sends notification to customer bell icon.
+- New customers registered appear in customers list in real time.
+
+Shop, Orders & Wishlist
+- Shoplist page with product cards. Each card has Order and Wishlist icons.
+- Quantity selector; ordering places an order and adds to order history.
+- Orders must create a shipment record (with unique Product ID) and appear in Recent Shipments and Analytics.
+- Orders update stats (pending, delivered, revenue).
+- Wishlist & Orders visible in customer profile.
+
+Support & Chat
+- Real-time support chat built with Socket.io (chat stored in MongoDB `Chat` collection).
+- When a user raises a ticket, send an email to `likhithgowda263@gmail.com` and show a notification to admin.
+- Admin can reply in real time; replies are delivered instantly to user and produce notification.
+- Implement an AI assistant "Prime": integrates with OpenAI (if API key provided) for auto-responses until ticket is resolved. If OpenAI key is not provided, Prime uses a simple rule-based fallback bot.
+
+Tutorial
+- A step-by-step interactive tutorial (react-joyride/intro.js). Tutorial bottom option triggers highlights of each feature, with a NEXT button for each step. Tutorial overlay should not blur background; highlight area only.
+- Ensure NEXT appears on every step (fix bug where next disappears at 2nd step).
+
+Notifications
+- Bell icon shows aggregated notifications (support tickets, new orders, feedback, messages).
+- Clicking a notification opens relevant detail.
+- Backend emits notification events for admin & user via Socket.io.
+
+Analytics
+- Real-time charts (sales, revenue, shipments, active vs delivered).
+- When new order/shipment events occur, analytics update in real time.
+
+Admin Panel
+- Admin can view all customers, shipments, tickets, and reply to tickets.
+- Admin receives email notifications for new support tickets.
+
+Additional UI / UX
+- Unique morphing intro animation: show logo + app name with morph transition on first visit.
+- Gold, purple, neon accents; hover effect = zoom/pop with smooth Framer Motion transitions.
+- Smooth page transitions site-wide.
+- Dark/light theme toggle and wallpaper background image for home.
+- Mobile responsive with scrolling and layout fixes.
+
+Error Handling & Robustness
+- No runtime errors when running `npm run dev` in both client and server.
+- Graceful fallback for missing third-party API credentials.
+- Input validation on frontend & backend. Rate limiting for critical endpoints.
+- Provide unit tests for key backend functions (auth, product lookup).
+
+=== API SPEC (routes + behavior) ===
+Server base: `http://localhost:5000/api`
+
+Auth
+- POST /api/auth/signup  { username, email, password } → create user, send verification email (optional)
+- POST /api/auth/login  { email, password } → returns { accessToken, refreshToken, user }
+- POST /api/auth/logout  → invalidate refresh token
+- GET /api/auth/me → protected, returns user profile
+
+Users / Customers
+- GET /api/customers → admin only, list customers (with pagination & search)
+- GET /api/customers/:id → returns customer details including order history & wishlist
+
+Products / Shipments
+- POST /api/products → admin/manufacturer add product
+- GET /api/products/:productId → return product + tracking history + blockchain recorded events
+- GET /api/products/search?q= → search by id, name, sku
+- POST /api/shipments/:productId/track → update shipment location/status (writes to blockchain)
+- GET /api/shipments/:productId/status → current status
+
+Shop & Orders
+- POST /api/orders → create order (customer)
+- GET /api/orders/:orderId → order details
+- GET /api/orders/customer/:customerId → list by customer
+- PATCH /api/orders/:orderId/status → update status (admin)
+
+Chat & Support
+- GET /api/chat/conversations → list chats for user/admin
+- POST /api/chat/:conversationId/message → send message (Socket.io forwarded in real time)
+- POST /api/support/ticket → raise ticket (emails admin & creates notification)
+
+Third-party Tracking Integration
+- POST /api/integrations/track { source: 'amazon'|'flipkart'|'ship24'|'fallback', trackingId }
+  - If Amazon/Flipkart credentials provided: use official APIs (SP-API / Seller APIs / Amazon Shipping APIs).
+  - If no official credentials, call Ship24 or 17TRACK (or another aggregator). If no aggregator, return simulated response and mark as simulated.
+  - Always store the last known status in DB and optionally write to blockchain as a ledger entry.
+
+Blockchain endpoints (internal)
+- POST /api/blockchain/write-event { productId, location, status, meta } → calls Hardhat/Ethers provider to send tx and returns tx receipt
+- GET /api/blockchain/events/:productId → returns indexed events from MongoDB and chain logs
+
+=== DATABASE SCHEMA (Mongoose models) ===
+User: _id, username, email, passwordHash, role (customer|admin|manufacturer|retailer|supplier), avatarUrl, bio, wishlist[], orders[], notifications[]
+Product: productId, name, description, price, images[], supplierId, retailerId, manufacturerId, suggestions[]
+Shipment: shipmentId (same as productId), productId, currentLocation, startLocation, destination, status, history[{location,status,timestamp,meta,txHash}]
+Customer: (can be a User with role=customer)
+Chat: conversationId, participants[], messages[{ senderId, content, timestamp, read }], unreadCounts
+Notification: userId, type, payload, read, createdAt
+
+=== SMART CONTRACT ===
+- `contracts/ShipmentLedger.sol`
+- methods: `recordEvent(bytes32 shipmentId, string status, string location, string metadata)` and `getEvents(bytes32 shipmentId)`
+- events: `ShipmentUpdated(bytes32 shipmentId, string status, string location, uint256 timestamp, string txMeta)`
+- access control: only authorized addresses (owner/admin/manufacturer) can call `recordEvent`
+
+Include Hardhat config & scripts:
+- `npx hardhat node` (local network)
+- `scripts/deploy.js` deploys contract and prints address; server should have `BLOCKCHAIN_CONTRACT_ADDRESS` in `.env`.
+
+=== LOGO & ASSETS ===
+- Auto-generate an SVG logo on first startup: script uses initials `SCT` + small box/chain icon + gradient (gold→purple neon). Save to `/client/public/logo.svg`.
+- Provide a fallback PNG.
+
+=== DEV SCRIPTS & START COMMANDS ===
+Root `package.json` has these scripts (root just orchestrates):
+- `install-all` → runs `cd server && npm install && cd ../client && npm install`
+- `dev` → runs backend (port 5000) and frontend (5173) concurrently
+- `start` → production start
+
+Server `package.json` scripts:
+- `dev` → `nodemon src/index.ts` (or js)
+- `start` → `node dist/index.js`
+- `migrate` → runs DB migrations
+- `deploy-contract` → `node server/blockchain/scripts/deploy.js`
+
+Client `package.json` scripts:
+- `dev` → `vite`
+- `build` → `vite build`
+- `preview` → `vite preview`
+
+=== ENV (.env.example) ===
+MONGODB_URI=mongodb://localhost:27017/supplychain
+JWT_SECRET=your_jwt_secret_here
+JWT_REFRESH_SECRET=your_refresh_secret_here
+PORT=5000
+FRONTEND_URL=http://localhost:5173
+
+# optional keys (only if you want real integrations)
+AMAZON_SP_API_CLIENT_ID=YOUR_AMAZON_SP_CLIENT_ID
+AMAZON_SP_API_CLIENT_SECRET=YOUR_AMAZON_SP_API_SECRET
+AMAZON_SHIPPING_API_KEY=YOUR_AMAZON_SHIPPING_KEY
+FLIPKART_API_KEY=YOUR_FLIPKART_API_KEY
+SHIP24_API_KEY=YOUR_SHIP24_KEY
+OPENAI_API_KEY=YOUR_OPENAI_KEY
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=your_smtp_user
+SMTP_PASS=your_smtp_pass
+
+BLOCKCHAIN_RPC_URL=http://localhost:8545
+BLOCKCHAIN_PRIVATE_KEY=dev_private_key_for_deployer
+BLOCKCHAIN_CONTRACT_ADDRESS= # filled after deploy
+
+ADMIN_EMAIL=likhithgowda263@gmail.com
+ADMIN_USERNAME=likhithgowda581
+ADMIN_PASSWORD=Admin#1234   # recommended to change in production
+
+=== FALLBACKS & NOTES (must be implemented) ===
+1. Amazon/Flipkart: The app must try to use official APIs if keys are provided. If not, it must fallback to a 3rd party tracking aggregator (Ship24/17TRACK) or a simulation mode. In README clearly document how to get SP-API or Flipkart seller credentials.
+2. Email: if SMTP not provided, write emails to local `/server/logs/emails` for dev.
+3. Prime AI assistant: integrate with OpenAI via `/api/ai/ask` if key provided; otherwise use a bot that uses regex/rule based answers and escalates to human support.
+4. Third-party costs: If third-party APIs (Ship24) require payment, provide a dev-mode mock.
+5. Security: sanitize inputs, rate limit ticket endpoints, and protect admin routes.
+6. Real-time: use Socket.io for:
+   - chat messages
+   - notifications (support ticket, new order, tracking updates)
+   - admin alert when new ticket is raised (email + in-app notification)
+
+=== OUTPUT & DELIVERY ===
+- Generate the full project structure with `client/` and `server/` folders.
+- Provide `README.md` with setup, env, how to run Hardhat, how to deploy the smart contract, and where to insert API keys.
+- Seed script to create admin user `likhithgowda581` on first server run.
+- Unit tests for critical backend endpoints (auth + product lookup).
+- Linting & Prettier config.
+
+=== FINAL NOTES FOR THE CODER AGENT ===
+- Prioritize correctness & end-to-end working dev experience (the `dev` command should start both apps).
+- If any external API cannot be called during generation, implement mock endpoints and document them.
+- Keep UI polished: smooth framer-motion transitions, neon/gold/purple accent palette, hover zoom/pop effects, and responsive mobile layouts.
+- Ensure tutorial NEXT button is present in all steps and that the tutorial exits cleanly at the end.
+- When writing code, prefer TypeScript (both server & client) but if time/limitations require JS, keep code modular and typed via JSDoc.
