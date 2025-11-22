@@ -11,10 +11,10 @@ export interface IStorage {
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   
   // OTP
-  storeOTP(email: string, code: string, expiresAt: Date): Promise<void>;
-  getOTP(email: string): Promise<{ code: string; expiresAt: Date; attempts: number } | undefined>;
-  incrementOTPAttempts(email: string): Promise<void>;
-  clearOTP(email: string): Promise<void>;
+  storeOTP(key: string, code: string, expiresAt: Date): Promise<void>;
+  getOTP(key: string): Promise<{ code: string; expiresAt: Date; attempts: number } | undefined>;
+  incrementOTPAttempts(key: string): Promise<void>;
+  clearOTP(key: string): Promise<void>;
   
   // Products
   getProduct(id: string): Promise<Product | undefined>;
@@ -80,28 +80,28 @@ export class MemStorage implements IStorage {
   }
 
   // OTP
-  async storeOTP(email: string, code: string, expiresAt: Date): Promise<void> {
-    this.otps.set(email, { code, expiresAt, attempts: 0 });
+  async storeOTP(key: string, code: string, expiresAt: Date): Promise<void> {
+    this.otps.set(key, { code, expiresAt, attempts: 0 });
   }
 
-  async getOTP(email: string): Promise<{ code: string; expiresAt: Date; attempts: number } | undefined> {
-    const otp = this.otps.get(email);
+  async getOTP(key: string): Promise<{ code: string; expiresAt: Date; attempts: number } | undefined> {
+    const otp = this.otps.get(key);
     if (!otp || new Date() > otp.expiresAt) {
-      this.otps.delete(email);
+      this.otps.delete(key);
       return undefined;
     }
     return otp;
   }
 
-  async incrementOTPAttempts(email: string): Promise<void> {
-    const otp = this.otps.get(email);
+  async incrementOTPAttempts(key: string): Promise<void> {
+    const otp = this.otps.get(key);
     if (otp) {
       otp.attempts += 1;
     }
   }
 
-  async clearOTP(email: string): Promise<void> {
-    this.otps.delete(email);
+  async clearOTP(key: string): Promise<void> {
+    this.otps.delete(key);
   }
 
   // Products

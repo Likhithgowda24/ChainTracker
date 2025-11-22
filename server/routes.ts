@@ -25,10 +25,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ============ AUTH ROUTES ============
   
-  // Send OTP
+  // Send OTP via Email
   app.post("/api/auth/send-otp", async (req, res) => {
     try {
-      const { email } = req.body;
+      const { email, username, role } = req.body;
       if (!email) return res.status(400).json({ error: "Email required" });
 
       const otp = generateOTP();
@@ -36,8 +36,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.storeOTP(email, otp, expiresAt);
       
-      // TODO: Send via email service
+      // TODO: Send via email service (Nodemailer, SendGrid, etc.)
       console.log(`OTP for ${email}: ${otp}`);
+      
+      res.json({ message: "OTP sent", expiresAt });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to send OTP" });
+    }
+  });
+
+  // Send OTP via Phone
+  app.post("/api/auth/send-otp-phone", async (req, res) => {
+    try {
+      const { phone, username, role } = req.body;
+      if (!phone) return res.status(400).json({ error: "Phone required" });
+
+      const otp = generateOTP();
+      const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60000);
+      
+      await storage.storeOTP(phone, otp, expiresAt);
+      
+      // TODO: Send via SMS service (Twilio, AWS SNS, etc.)
+      console.log(`OTP for ${phone}: ${otp}`);
       
       res.json({ message: "OTP sent", expiresAt });
     } catch (error) {
@@ -48,10 +68,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Verify OTP & Create Session
   app.post("/api/auth/verify-otp", async (req, res) => {
     try {
-      const { email, code, username } = req.body;
-      if (!email || !code) return res.status(400).json({ error: "Email and code required" });
+      const { email, phone, code, username, role } = req.body;
+      
+      if (!code || (!email && !phone)) {
+        return res.status(400).json({ error: "Code and contact info required" });
+      }
 
-      const storedOTP = await storage.getOTP(email);
+      const contactKey = email || phone;
+      const storedOTP = await storage.getOTP(contactKey);
+      
       if (!storedOTP) return res.status(400).json({ error: "OTP expired or not found" });
       
       if (storedOTP.attempts >= MAX_OTP_ATTEMPTS) {
@@ -59,22 +84,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       if (storedOTP.code !== code) {
-        await storage.incrementOTPAttempts(email);
+        await storage.incrementOTPAttempts(contactKey);
         return res.status(400).json({ error: "Invalid OTP" });
       }
 
       // Clear OTP
-      await storage.clearOTP(email);
+      await storage.clearOTP(contactKey);
 
       // Get or create user
-      let user = await storage.getUserByEmail(email);
+      let user = await storage.getUserByEmail(email || `${phone}@phone.local`);
       if (!user) {
         const hashedPassword = await hashPassword(Math.random().toString(36).slice(2));
         user = await storage.createUser({
-          username: username || email.split("@")[0],
-          email,
+          username: username || (email ? email.split("@")[0] : phone?.replace(/\D/g, "") || "user"),
+          email: email || `${phone}@phone.local`,
           passwordHash: hashedPassword,
-          role: "customer",
+          phone: phone,
+          role: (role as any) || "customer",
         });
       }
 
@@ -84,8 +110,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         role: user.role || "customer",
       });
 
-      res.json({ accessToken, refreshToken, user });
+      res.json({ 
+        accessToken, 
+        refreshToken, 
+        userId: user.id,
+        username: user.username,
+        role: user.role,
+        user 
+      });
     } catch (error) {
+      console.error("OTP verification error:", error);
       res.status(500).json({ error: "OTP verification failed" });
     }
   });

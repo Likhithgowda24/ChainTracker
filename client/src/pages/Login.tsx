@@ -39,14 +39,21 @@ export default function Login() {
     setError("");
     try {
       const endpoint = contactMethod === "email" ? "/api/auth/send-otp" : "/api/auth/send-otp-phone";
+      const payload: any = {
+        username,
+        role,
+      };
+      
+      if (contactMethod === "email") {
+        payload.email = contact;
+      } else {
+        payload.phone = contact;
+      }
+
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username,
-          [contactMethod]: contact,
-          role,
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (response.ok) {
@@ -60,6 +67,7 @@ export default function Login() {
         setError(data.error || "Failed to send OTP");
       }
     } catch (err) {
+      console.error("Send OTP error:", err);
       setError("Error sending OTP");
     } finally {
       setIsLoading(false);
@@ -70,23 +78,31 @@ export default function Login() {
     setIsLoading(true);
     setError("");
     try {
+      const payload: any = {
+        code: otp,
+        username,
+        role,
+      };
+      
+      if (contactMethod === "email") {
+        payload.email = contact;
+      } else {
+        payload.phone = contact;
+      }
+
       const response = await fetch("/api/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username,
-          code: otp,
-          [contactMethod]: contact,
-          role,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
       if (response.ok) {
         localStorage.setItem("token", data.accessToken);
         localStorage.setItem("userId", data.userId);
-        localStorage.setItem("role", role);
-        localStorage.setItem("username", username);
+        localStorage.setItem("role", data.role);
+        localStorage.setItem("username", data.username);
+        localStorage.setItem("email", contact);
         setStep("success");
         toast({ title: "Success", description: "Login successful!" });
         setTimeout(() => {
@@ -96,6 +112,7 @@ export default function Login() {
         setError(data.error || "Invalid OTP");
       }
     } catch (err) {
+      console.error("Verify OTP error:", err);
       setError("Error verifying OTP");
     } finally {
       setIsLoading(false);
