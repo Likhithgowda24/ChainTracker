@@ -63,8 +63,12 @@ export default function Login() {
           description: `Check your ${contactMethod} for the 6-digit code`,
         });
       } else {
-        const data = await response.json();
-        setError(data.error || "Failed to send OTP");
+        try {
+          const data = await response.json();
+          setError(data.error || "Failed to send OTP");
+        } catch {
+          setError("Failed to send OTP");
+        }
       }
     } catch (err) {
       console.error("Send OTP error:", err);
@@ -96,7 +100,14 @@ export default function Login() {
         body: JSON.stringify(payload),
       });
 
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        setError("Invalid response from server");
+        return;
+      }
+
       if (response.ok) {
         localStorage.setItem("token", data.accessToken);
         localStorage.setItem("userId", data.userId);
@@ -152,8 +163,12 @@ export default function Login() {
           description: `A new code has been sent to your ${contactMethod}`,
         });
       } else {
-        const data = await response.json();
-        setError(data.error || "Failed to resend OTP");
+        try {
+          const data = await response.json();
+          setError(data.error || "Failed to resend OTP");
+        } catch {
+          setError("Failed to resend OTP");
+        }
       }
     } catch (err) {
       console.error("Resend OTP error:", err);
