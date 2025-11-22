@@ -71,7 +71,7 @@ function App() {
         <TooltipProvider>
           <SidebarProvider style={style as React.CSSProperties}>
             <TutorialWrapper>
-              <div className="flex h-screen w-full">
+              <div className="flex h-screen w-full glowing-bg">
                 <AppSidebar />
                 <div className="flex flex-col flex-1 overflow-hidden">
                   <TopBar

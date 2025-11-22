@@ -45,7 +45,7 @@ export function OTPInput({ onOTPSubmit, onResend, isLoading, error }: OTPInputPr
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="p-6 space-y-4">
+      <div className="p-6 space-y-4">
         <div>
           <h3 className="font-semibold mb-1">Enter OTP</h3>
           <p className="text-sm text-muted-foreground">
@@ -61,7 +61,7 @@ export function OTPInput({ onOTPSubmit, onResend, isLoading, error }: OTPInputPr
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
               placeholder="000000"
-              className="text-center text-2xl tracking-widest font-mono"
+              className="text-center text-2xl tracking-widest font-mono zoom-pop"
               data-testid="input-otp"
             />
           </div>
@@ -82,7 +82,7 @@ export function OTPInput({ onOTPSubmit, onResend, isLoading, error }: OTPInputPr
           <Button
             type="submit"
             disabled={otp.length !== 6 || isLoading || isExpired}
-            className="w-full"
+            className="w-full zoom-pop"
             data-testid="button-verify-otp"
           >
             {isLoading ? "Verifying..." : "Verify OTP"}
@@ -94,12 +94,12 @@ export function OTPInput({ onOTPSubmit, onResend, isLoading, error }: OTPInputPr
           variant="outline"
           onClick={handleResend}
           disabled={timeLeft > 120 || isResending}
-          className="w-full"
+          className="w-full zoom-pop"
           data-testid="button-resend-otp"
         >
           {isResending ? "Sending..." : "Resend OTP"}
         </Button>
-      </Card>
+      </div>
     </motion.div>
   );
 }

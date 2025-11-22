@@ -29,6 +29,55 @@
   }
 }
 
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(147, 51, 234, 0.3), 0 0 40px rgba(245, 158, 11, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(147, 51, 234, 0.5), 0 0 60px rgba(245, 158, 11, 0.3);
+  }
+}
+
+@keyframes zoom-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer-glow {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes orb-float {
+  0%, 100% {
+    transform: translate(0, 0);
+    opacity: 0.6;
+  }
+  25% {
+    transform: translate(30px, -30px);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate(0, 30px);
+    opacity: 0.5;
+  }
+  75% {
+    transform: translate(-30px, -20px);
+    opacity: 0.7;
+  }
+}
+
 /* LIGHT MODE */
 :root {
   --button-outline: rgba(0,0,0, .10);
@@ -232,6 +281,36 @@
     }
   }
 
+  .glowing-bg {
+    position: relative;
+    background: linear-gradient(135deg, 
+      hsl(var(--primary) / 0.15) 0%, 
+      hsl(var(--accent) / 0.1) 25%,
+      hsl(280 100% 50% / 0.08) 50%,
+      hsl(var(--accent) / 0.1) 75%,
+      hsl(var(--primary) / 0.15) 100%);
+    background-size: 400% 400%;
+    animation: gradient-shift 12s ease infinite;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 50%, hsl(280 100% 50% / 0.1), transparent 50%),
+                  radial-gradient(circle at 80% 50%, hsl(45 100% 50% / 0.1), transparent 50%),
+                  radial-gradient(circle at 50% 20%, hsl(280 100% 50% / 0.08), transparent 50%);
+      animation: orb-float 20s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      &::before {
+        animation: none;
+      }
+    }
+  }
+
   .hover-scale {
     @apply transition-all cursor-pointer;
     transition-duration: 220ms;
@@ -256,6 +335,44 @@
         --tw-scale: 1;
       }
     }
+  }
+
+  .zoom-pop {
+    @apply transition-all cursor-pointer;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    &:hover {
+      animation: zoom-pop 600ms ease-out;
+    }
+
+    &:active {
+      @apply scale-95;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:hover {
+        animation: none;
+      }
+    }
+  }
+
+  .glow-effect {
+    box-shadow: 0 0 20px rgba(147, 51, 234, 0.3), 0 0 40px rgba(245, 158, 11, 0.15);
+    animation: glow-pulse 3s ease-in-out infinite;
+
+    &:hover {
+      box-shadow: 0 0 30px rgba(147, 51, 234, 0.5), 0 0 60px rgba(245, 158, 11, 0.3);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.3), 0 0 40px rgba(245, 158, 11, 0.15);
+    }
+  }
+
+  .interactive-pop {
+    @apply zoom-pop glow-effect;
   }
 
   /* Hide ugly search cancel button in Chrome until we can style it properly */

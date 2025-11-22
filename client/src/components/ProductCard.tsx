@@ -34,7 +34,7 @@ export function ProductCard({
   };
 
   return (
-    <Card className="overflow-hidden hover-elevate" data-testid={`card-product-${id}`}>
+    <Card className="overflow-hidden hover-elevate zoom-pop transition-all" data-testid={`card-product-${id}`}>
       <div className="aspect-square bg-muted relative">
         {image ? (
           <img src={image} alt={name} className="object-cover w-full h-full" />
@@ -46,17 +46,17 @@ export function ProductCard({
         <Button
           variant="ghost"
           size="icon"
-          className="absolute top-2 right-2 bg-background/80 backdrop-blur-sm"
+          className="absolute top-2 right-2 bg-background/80 backdrop-blur-sm hover:scale-110 transition-transform duration-300"
           onClick={handleWishlist}
           data-testid={`button-wishlist-${id}`}
         >
-          <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`} />
+          <Heart className={`h-4 w-4 transition-all ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`} />
         </Button>
       </div>
       
       <div className="p-4 space-y-3">
         <div>
-          <Badge variant="secondary" className="mb-2 text-xs">
+          <Badge variant="secondary" className="mb-2 text-xs hover:scale-105 transition-transform duration-300">
             {category}
           </Badge>
           <p className="font-mono text-xs text-muted-foreground">{id}</p>
@@ -74,7 +74,7 @@ export function ProductCard({
               variant="ghost"
               size="sm"
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              className="h-8 px-2"
+              className="h-8 px-2 hover:scale-110 transition-transform duration-300"
               data-testid={`button-decrease-quantity-${id}`}
             >
               −
@@ -84,14 +84,14 @@ export function ProductCard({
               variant="ghost"
               size="sm"
               onClick={() => setQuantity(Math.min(stock, quantity + 1))}
-              className="h-8 px-2"
+              className="h-8 px-2 hover:scale-110 transition-transform duration-300"
               data-testid={`button-increase-quantity-${id}`}
             >
               +
             </Button>
           </div>
           <Button
-            className="flex-1"
+            className="flex-1 zoom-pop transition-all"
             onClick={() => onOrder?.(id, quantity)}
             data-testid={`button-order-${id}`}
           >

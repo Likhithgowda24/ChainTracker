@@ -78,7 +78,7 @@ export default function Auth() {
 
   if (step === "role") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 p-4">
+      <div className="min-h-screen flex items-center justify-center glowing-bg p-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -92,7 +92,7 @@ export default function Auth() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/5 p-4">
+    <div className="min-h-screen flex items-center justify-center glowing-bg p-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -101,13 +101,18 @@ export default function Auth() {
       >
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
-            <Logo size="lg" showText={false} />
+            <motion.div
+              whileHover={{ scale: 1.1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Logo size="lg" showText={false} />
+            </motion.div>
           </div>
           <h1 className="text-3xl font-bold">Supply Chain Tracker</h1>
           <p className="text-muted-foreground mt-2">Blockchain-powered logistics management</p>
         </div>
 
-        <Card className="p-6">
+        <Card className="p-6 zoom-pop">
           {step === "email" && (
             <form onSubmit={handleSendOTP} className="space-y-4">
               <div>
@@ -122,6 +127,7 @@ export default function Auth() {
                   placeholder="your.email@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="zoom-pop"
                   data-testid="input-auth-email"
                 />
               </div>
@@ -132,11 +138,12 @@ export default function Auth() {
                   placeholder="johndoe"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
+                  className="zoom-pop"
                   data-testid="input-auth-username"
                 />
               </div>
               {error && <p className="text-xs text-destructive">{error}</p>}
-              <Button type="submit" className="w-full" disabled={!email || isLoading} data-testid="button-send-otp">
+              <Button type="submit" className="w-full zoom-pop" disabled={!email || isLoading} data-testid="button-send-otp">
                 {isLoading ? "Sending..." : "Send OTP"}
               </Button>
             </form>
