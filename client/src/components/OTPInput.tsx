@@ -26,17 +26,26 @@ export function OTPInput({ onOTPSubmit, onResend, isLoading, error }: OTPInputPr
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (otp.length !== 6) return;
-    await onOTPSubmit(otp);
-    setAttempts(attempts + 1);
+    try {
+      await onOTPSubmit(otp);
+      setAttempts(attempts + 1);
+    } catch (error) {
+      console.error("OTP submit error:", error);
+    }
   };
 
   const handleResend = async () => {
     setIsResending(true);
-    await onResend();
-    setOtp("");
-    setTimeLeft(300);
-    setAttempts(0);
-    setIsResending(false);
+    try {
+      await onResend();
+      setOtp("");
+      setTimeLeft(300);
+      setAttempts(0);
+    } catch (error) {
+      console.error("OTP resend error:", error);
+    } finally {
+      setIsResending(false);
+    }
   };
 
   const minutes = Math.floor(timeLeft / 60);

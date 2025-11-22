@@ -120,7 +120,47 @@ export default function Login() {
   };
 
   const handleResendOTP = async () => {
-    await handleSendOTP({ preventDefault: () => {} } as any);
+    if (!username || !contact) {
+      setError("Please fill in all fields");
+      return;
+    }
+
+    setIsLoading(true);
+    setError("");
+    try {
+      const endpoint = contactMethod === "email" ? "/api/auth/send-otp" : "/api/auth/send-otp-phone";
+      const payload: any = {
+        username,
+        role,
+      };
+      
+      if (contactMethod === "email") {
+        payload.email = contact;
+      } else {
+        payload.phone = contact;
+      }
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.ok) {
+        toast({
+          title: "OTP Resent",
+          description: `A new code has been sent to your ${contactMethod}`,
+        });
+      } else {
+        const data = await response.json();
+        setError(data.error || "Failed to resend OTP");
+      }
+    } catch (err) {
+      console.error("Resend OTP error:", err);
+      setError("Error resending OTP");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleBackToCredentials = () => {
