@@ -60,9 +60,13 @@ export function AppSidebar() {
 
   return (
     <Sidebar>
-      <SidebarHeader className="p-0 bg-transparent border-0">
-        <div className="p-4 flex justify-center">
+      <SidebarHeader className="p-4 bg-transparent border-0">
+        <div className="flex items-center gap-3 justify-center">
           <Logo size="sm" showText={false} />
+          <div className="flex flex-col gap-0.5">
+            <span className="text-sm font-bold glowing-text">Supply Chain</span>
+            <span className="text-xs font-semibold tracking-widest glowing-text-accent">TRACKER</span>
+          </div>
         </div>
       </SidebarHeader>
       <SidebarContent>
