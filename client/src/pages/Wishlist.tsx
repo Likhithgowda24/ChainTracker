@@ -15,12 +15,23 @@ import smartwatchImage from "@assets/generated_images/elegant_smartwatch.png";
 import speakerImage from "@assets/generated_images/premium_portable_speaker.png";
 
 const productImages: Record<string, string> = {
-  "PROD-10001": laptopImage,
-  "PROD-10002": smartphoneImage,
-  "PROD-10003": headphonesImage,
-  "PROD-10004": smartwatchImage,
-  "PROD-10005": speakerImage,
+  "PROD-001": headphonesImage,
+  "PROD-002": smartwatchImage,
+  "PROD-003": smartphoneImage,
+  "PROD-004": laptopImage,
+  "PROD-005": speakerImage,
+  "PROD-006": headphonesImage,
 };
+
+// Mock product data to use as fallback when backend products aren't available
+const mockProducts = [
+  { id: "uuid-1", productId: "PROD-001", name: "Wireless Bluetooth Headphones", price: 2499, category: "Electronics", description: "Premium wireless headphones" },
+  { id: "uuid-2", productId: "PROD-002", name: "Smart Watch Series 5", price: 12999, category: "Wearables", description: "Advanced smartwatch with health tracking" },
+  { id: "uuid-3", productId: "PROD-003", name: "Premium Smartphone Pro Max", price: 89999, category: "Electronics", description: "Latest flagship smartphone" },
+  { id: "uuid-4", productId: "PROD-004", name: "Ultra-thin Aluminum Laptop", price: 84999, category: "Computers", description: "Lightweight professional laptop" },
+  { id: "uuid-5", productId: "PROD-005", name: "Premium Portable Speaker", price: 4999, category: "Audio", description: "High-quality portable speaker" },
+  { id: "uuid-6", productId: "PROD-006", name: "Wireless Gaming Mouse", price: 1499, category: "Accessories", description: "Precision gaming mouse" },
+];
 
 export default function WishlistPage() {
   const { toast } = useToast();
@@ -29,15 +40,18 @@ export default function WishlistPage() {
     queryKey: ["/api/wishlist"],
   });
 
-  const { data: products = [] } = useQuery<Product[]>({
+  // Fetch products from backend (fallback to mock if unavailable)
+  const { data: backendProducts = [] } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+    retry: false,
   });
+
+  // Use backend products if available, otherwise use mock
+  const allProducts = backendProducts.length > 0 ? backendProducts : mockProducts;
 
   const removeFromWishlistMutation = useMutation({
     mutationFn: async (productId: string) => {
-      return await apiRequest(`/api/wishlist/${productId}`, {
-        method: "DELETE",
-      });
+      return await apiRequest("DELETE", `/api/wishlist/${productId}`, undefined);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/wishlist"] });
@@ -55,8 +69,9 @@ export default function WishlistPage() {
     },
   });
 
-  const wishlistProducts = products.filter((product) =>
-    wishlistItems.some((item) => item.productId === product.id)
+  // Match wishlist items with products using product_id field
+  const wishlistProducts = allProducts.filter((product) =>
+    wishlistItems.some((item) => item.productId === product.productId)
   );
 
   if (isLoading) {
@@ -119,7 +134,7 @@ export default function WishlistPage() {
                   size="icon"
                   variant="destructive"
                   className="absolute top-2 right-2"
-                  onClick={() => removeFromWishlistMutation.mutate(product.id)}
+                  onClick={() => removeFromWishlistMutation.mutate(product.productId)}
                   data-testid={`button-remove-wishlist-${product.id}`}
                 >
                   <Trash2 className="h-4 w-4" />

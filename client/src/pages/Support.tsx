@@ -42,12 +42,9 @@ export default function Support() {
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (content: string) => {
-      return await apiRequest("/api/support/messages", {
-        method: "POST",
-        body: JSON.stringify({
-          conversationId,
-          content,
-        }),
+      return await apiRequest("POST", "/api/support/messages", {
+        conversationId,
+        content,
       });
     },
     onSuccess: () => {

@@ -3,6 +3,9 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
 import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
@@ -12,6 +15,7 @@ import speakerImage from "@assets/generated_images/premium_portable_speaker.png"
 
 export default function Shop() {
   const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
 
   const products = [
     {
@@ -69,6 +73,64 @@ export default function Shop() {
     p.id.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // Order mutation
+  const orderMutation = useMutation({
+    mutationFn: async ({ productId, quantity }: { productId: string; quantity: number }) => {
+      const product = products.find(p => p.id === productId);
+      if (!product) throw new Error("Product not found");
+      
+      return await apiRequest("POST", "/api/orders", {
+        productId,
+        quantity,
+        totalAmount: product.price * quantity,
+        status: "pending",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      toast({
+        title: "Order Placed",
+        description: "Your order has been successfully placed!",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to place order",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Wishlist mutation
+  const wishlistMutation = useMutation({
+    mutationFn: async (productId: string) => {
+      return await apiRequest("POST", "/api/wishlist", { productId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/wishlist"] });
+      toast({
+        title: "Added to Wishlist",
+        description: "Product has been added to your wishlist!",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to add to wishlist",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleOrder = (productId: string, quantity: number) => {
+    orderMutation.mutate({ productId, quantity });
+  };
+
+  const handleWishlist = (productId: string) => {
+    wishlistMutation.mutate(productId);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -97,8 +159,8 @@ export default function Shop() {
           <ProductCard
             key={product.id}
             {...product}
-            onOrder={(id, qty) => console.log("Order placed:", id, qty)}
-            onWishlist={(id) => console.log("Added to wishlist:", id)}
+            onOrder={handleOrder}
+            onWishlist={handleWishlist}
           />
         ))}
       </div>

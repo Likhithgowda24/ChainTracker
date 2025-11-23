@@ -318,8 +318,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Product ID and quantity required" });
       }
 
-      // Get product
-      const product = await storage.getProduct(productId);
+      // Get product by product_id (e.g., "PROD-001")
+      const product = await storage.getProductByProductId(productId);
       if (!product) return res.status(404).json({ error: "Product not found" });
 
       // Check stock
@@ -429,9 +429,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Add product to wishlist
-  app.post("/api/wishlist/:productId", authMiddleware, async (req: any, res) => {
+  app.post("/api/wishlist", authMiddleware, async (req: any, res) => {
     try {
-      const wishlistItem = await storage.addToWishlist(req.user.userId, req.params.productId);
+      const { productId } = req.body;
+      if (!productId) {
+        return res.status(400).json({ error: "Product ID required" });
+      }
+      const wishlistItem = await storage.addToWishlist(req.user.userId, productId);
       res.json(wishlistItem);
     } catch (error) {
       res.status(500).json({ error: "Failed to add to wishlist" });
