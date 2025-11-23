@@ -259,10 +259,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Only manufacturers can create products" });
       }
 
-      const { name, sku, description, quantity, unitPrice, image } = req.body;
+      const { name, description, quantity, unitPrice, image } = req.body;
       
-      if (!name || !sku || quantity === undefined || unitPrice === undefined) {
-        return res.status(400).json({ error: "Name, SKU, quantity, and unit price are required" });
+      if (!name || quantity === undefined || unitPrice === undefined) {
+        return res.status(400).json({ error: "Name, quantity, and unit price are required" });
       }
 
       const productId = generateProductId();
@@ -270,7 +270,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const product = await storage.createProduct({
         productId,
         name,
-        sku,
         description,
         price: unitPrice,
         stock: quantity,
@@ -300,11 +299,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      const { name, sku, description, quantity, unitPrice, image } = req.body;
+      const { name, description, quantity, unitPrice, image } = req.body;
 
       const updated = await storage.updateProduct(req.params.id, {
         name: name || product.name,
-        sku: sku || product.sku,
         description: description !== undefined ? description : product.description,
         stock: quantity !== undefined ? quantity : product.stock,
         price: unitPrice !== undefined ? unitPrice : product.price,

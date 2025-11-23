@@ -110,7 +110,6 @@ export default function AddProduct() {
         },
         body: JSON.stringify({
           name: formData.name,
-          sku: formData.sku,
           description: formData.description,
           quantity: parseInt(formData.quantity),
           unitPrice: parseFloat(formData.unitPrice),

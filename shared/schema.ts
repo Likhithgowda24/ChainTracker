@@ -163,6 +163,7 @@ export const insertProductSchema = createInsertSchema(products).pick({
   price: true,
   category: true,
   stock: true,
+  image: true,
   manufacturerId: true,
 });
 

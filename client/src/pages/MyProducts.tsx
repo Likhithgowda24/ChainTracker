@@ -11,10 +11,10 @@ interface Product {
   id: string;
   productId: string;
   name: string;
-  sku: string;
   description: string;
   price: number;
   stock: number;
+  image: string | null;
   manufacturerId: string;
 }
 
@@ -119,15 +119,21 @@ export default function MyProducts() {
             >
               <Card className="p-6 hover-elevate transition-all">
                 <div className="flex items-start justify-between gap-4">
+                  {product.image && (
+                    <div className="w-32 h-32 flex-shrink-0 rounded-lg overflow-hidden bg-secondary">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover"
+                        data-testid={`img-product-${product.id}`}
+                      />
+                    </div>
+                  )}
                   <div className="flex-1">
                     <h3 className="text-lg font-semibold mb-2" data-testid={`text-product-name-${product.id}`}>
                       {product.name}
                     </h3>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-                      <div>
-                        <p className="text-xs text-muted-foreground">SKU</p>
-                        <p className="font-semibold" data-testid={`text-product-sku-${product.id}`}>{product.sku}</p>
-                      </div>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
                       <div>
                         <p className="text-xs text-muted-foreground">Price</p>
                         <p className="font-semibold" data-testid={`text-product-price-${product.id}`}>${typeof product.price === 'number' ? product.price.toFixed(2) : parseFloat(String(product.price)).toFixed(2)}</p>
