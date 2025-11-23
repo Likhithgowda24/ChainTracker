@@ -9,7 +9,7 @@ import {
   MapPin
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { useMemo, useCallback } from "react";
+import { useMemo } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -70,17 +70,12 @@ const allMenuItems: MenuItem[] = [
 ];
 
 export function AppSidebar() {
-  const [location, setLocation] = useLocation();
+  const [location] = useLocation();
   const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
 
   const menuItems = useMemo(() => {
     return allMenuItems.filter((item) => item.roles.includes(userRole));
   }, [userRole]);
-
-  const handleShopClick = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    setLocation(`/loading?redirect=/shop`);
-  }, [setLocation]);
 
   return (
     <Sidebar>
@@ -100,19 +95,12 @@ export function AppSidebar() {
             <SidebarMenu>
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title} className="sidebar-menu-item">
-                  {item.title === "Shop" ? (
-                    <SidebarMenuButton isActive={location === item.url} onClick={handleShopClick} data-testid="link-shop">
+                  <SidebarMenuButton asChild isActive={location === item.url}>
+                    <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  ) : (
-                    <SidebarMenuButton asChild isActive={location === item.url}>
-                      <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
-                        <item.icon className="h-4 w-4" />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  )}
+                    </Link>
+                  </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
