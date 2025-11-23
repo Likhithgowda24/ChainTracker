@@ -86,10 +86,10 @@ export default function OrderTracking() {
 
   // Get currently selected order from filtered orders or use URL param
   const order = filteredOrders.find((o) => o.orderId === selectedOrderId);
-  const isLoading = ordersLoading;
+  const isLoading = ordersLoading || dbProducts.length === 0;
 
   // Get product details from already fetched dbProducts
-  const product = dbProducts.find((p: any) => p.productId === order?.productId);
+  const product = order ? dbProducts.find((p: any) => p.productId === order.productId) : null;
 
   // Cancel order mutation
   const cancelOrderMutation = useMutation({
