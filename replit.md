@@ -19,7 +19,12 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
-**November 23, 2025 - Profile Page Implementation**
+**November 23, 2025 - Database Migration to PostgreSQL**
+- ✅ **CRITICAL FIX**: Migrated from in-memory MemStorage to PostgreSQL DbStorage
+  - User accounts now persist permanently across server restarts
+  - Switched from @neondatabase/serverless to standard pg driver for compatibility
+  - All CRUD operations now backed by PostgreSQL database
+  - End-to-end testing verified: signup → logout → login → profile persistence
 - ✅ Profile data loading: Profile page now fetches actual user data from `/api/auth/me` endpoint
 - ✅ Profile updates: Save Changes button properly saves to database via `/api/users/profile` (PATCH)
 - ✅ Profile picture upload: Camera button opens file picker with image file selection
@@ -100,9 +105,9 @@ Preferred communication style: Simple, everyday language.
 
 **Storage Layer**
 - Abstracted storage interface (IStorage) for flexibility
-- In-memory implementation (MemStorage) for development
-- Prepared for database integration via Drizzle ORM
-- Schema defined for PostgreSQL with Drizzle Kit
+- PostgreSQL implementation (DbStorage) using Drizzle ORM and pg driver
+- All user data, products, orders, and shipments persist permanently
+- Schema defined and pushed to PostgreSQL using Drizzle Kit
 
 ### Data Architecture
 
@@ -155,7 +160,8 @@ Key tables:
 
 **Database & ORM**
 - Drizzle ORM: Type-safe database toolkit for PostgreSQL
-- @neondatabase/serverless: PostgreSQL driver for Neon/serverless
+- pg: Standard PostgreSQL driver (node-postgres) for reliable connections
+- drizzle-orm/node-postgres: Drizzle adapter for node-postgres
 - drizzle-kit: Schema migrations and push
 
 **Blockchain (Planned)**
