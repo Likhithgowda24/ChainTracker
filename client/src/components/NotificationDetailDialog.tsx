@@ -6,12 +6,21 @@ import { X } from "lucide-react";
 interface NotificationDetailDialogProps {
   notification: any;
   onClose: () => void;
+  onMarkAsRead?: (notificationId: string) => void;
 }
 
 export function NotificationDetailDialog({
   notification,
   onClose,
+  onMarkAsRead,
 }: NotificationDetailDialogProps) {
+  
+  const handleGotIt = async () => {
+    if (!notification.read && onMarkAsRead) {
+      await onMarkAsRead(notification.id);
+    }
+    onClose();
+  };
   const getNotificationDetails = () => {
     if (notification.payload?.orderId) {
       return {
@@ -72,7 +81,7 @@ export function NotificationDetailDialog({
           <Button
             variant="default"
             className="w-full"
-            onClick={onClose}
+            onClick={handleGotIt}
             data-testid="button-notification-ok"
           >
             Got it

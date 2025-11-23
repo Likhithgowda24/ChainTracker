@@ -32,6 +32,7 @@ import NotFound from "@/pages/not-found";
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { NotificationDetailDialog } from "@/components/NotificationDetailDialog";
+import { apiRequest } from "@/lib/queryClient";
 
 function DashboardRouter() {
   const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
@@ -129,6 +130,17 @@ function AuthenticatedApp() {
     setSelectedNotification(notification);
   }, []);
 
+  const handleMarkAsRead = useCallback(async (notificationId: string) => {
+    try {
+      await apiRequest("PATCH", `/api/notifications/${notificationId}/read`, {});
+      // Invalidate the notifications cache to refresh the list
+      const { queryClient } = await import("@/lib/queryClient");
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+    } catch (error) {
+      console.error("Failed to mark notification as read:", error);
+    }
+  }, []);
+
   if (isLoadingPage) {
     return (
       <ThemeProvider>
@@ -173,6 +185,7 @@ function AuthenticatedApp() {
                 <NotificationDetailDialog
                   notification={selectedNotification}
                   onClose={() => setSelectedNotification(null)}
+                  onMarkAsRead={handleMarkAsRead}
                 />
               )}
             </TutorialWrapper>
