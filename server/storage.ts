@@ -33,6 +33,12 @@ export interface IStorage {
   listOrdersByCustomer(customerId: string): Promise<Order[]>;
   createOrder(order: any): Promise<Order>;
   updateOrderStatus(id: string, status: string): Promise<Order | undefined>;
+  getCustomerDashboardMetrics(customerId: string): Promise<{
+    ordersPlaced: number;
+    inTransit: number;
+    shipped: number;
+    delivered: number;
+  }>;
   
   // Addresses
   getAddress(id: string): Promise<Address | undefined>;
@@ -180,6 +186,21 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
+  async getCustomerDashboardMetrics(customerId: string): Promise<{
+    ordersPlaced: number;
+    inTransit: number;
+    shipped: number;
+    delivered: number;
+  }> {
+    const customerOrders = Array.from(this.orders.values()).filter((o) => o.customerId === customerId);
+    return {
+      ordersPlaced: customerOrders.length,
+      inTransit: customerOrders.filter((o) => o.status === "confirmed").length,
+      shipped: customerOrders.filter((o) => o.status === "shipped").length,
+      delivered: customerOrders.filter((o) => o.status === "delivered").length,
+    };
+  }
+
   // Addresses
   async getAddress(id: string): Promise<Address | undefined> {
     return this.addresses.get(id);
@@ -317,6 +338,22 @@ export class DbStorage implements IStorage {
   async updateOrderStatus(id: string, status: string): Promise<Order | undefined> {
     const result = await this.db.update(orders).set({ status: status as any }).where(eq(orders.id, id)).returning();
     return result[0];
+  }
+
+  async getCustomerDashboardMetrics(customerId: string): Promise<{
+    ordersPlaced: number;
+    inTransit: number;
+    shipped: number;
+    delivered: number;
+  }> {
+    const customerOrders = await this.db.select().from(orders).where(eq(orders.customerId, customerId));
+    
+    return {
+      ordersPlaced: customerOrders.length,
+      inTransit: customerOrders.filter((o) => o.status === "confirmed").length,
+      shipped: customerOrders.filter((o) => o.status === "shipped").length,
+      delivered: customerOrders.filter((o) => o.status === "delivered").length,
+    };
   }
 
   // Addresses

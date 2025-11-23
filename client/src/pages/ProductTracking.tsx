@@ -1,17 +1,31 @@
-import { useState } from "react";
-import { Search, Package } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Search, Package, Radio } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TrackingTimeline } from "@/components/TrackingTimeline";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 
 export default function ProductTracking() {
   const [searchId, setSearchId] = useState("");
   const [showTracking, setShowTracking] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
-  const trackingEvents = [
+  const { data: trackingData, isLoading } = useQuery({
+    queryKey: ["/api/tracking", searchId],
+    enabled: showTracking && !!searchId,
+    refetchInterval: 5000,
+  });
+
+  useEffect(() => {
+    if (trackingData) {
+      setLastUpdated(new Date());
+    }
+  }, [trackingData]);
+
+  const trackingEvents = trackingData?.events || [
     {
       id: "1",
       status: "ordered",
@@ -83,7 +97,18 @@ export default function ProductTracking() {
         >
           <div className="lg:col-span-2">
             <Card className="p-6">
-              <h2 className="text-2xl font-semibold mb-6">Shipment Timeline</h2>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-semibold">Shipment Timeline</h2>
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-green-500/10 text-green-700 dark:text-green-400 flex items-center gap-1" data-testid="badge-live-tracking">
+                    <Radio className="h-3 w-3 animate-pulse" />
+                    Live Tracking
+                  </Badge>
+                  <span className="text-xs text-muted-foreground" data-testid="text-last-updated">
+                    Updated {lastUpdated.toLocaleTimeString()}
+                  </span>
+                </div>
+              </div>
               <TrackingTimeline events={trackingEvents} />
             </Card>
           </div>

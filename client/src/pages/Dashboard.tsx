@@ -1,17 +1,105 @@
-import { Package, Truck, Users, CheckCircle } from "lucide-react";
+import { Package, Truck, Users, CheckCircle, ShoppingCart } from "lucide-react";
 import { QuickStatsCard } from "@/components/QuickStatsCard";
 import { ShipmentCard } from "@/components/ShipmentCard";
 import { ActivityFeed } from "@/components/ActivityFeed";
 import { ProductCard } from "@/components/ProductCard";
+import { OrderDetailsDialog } from "@/components/OrderDetailsDialog";
+import { ShipmentDetailsDialog } from "@/components/ShipmentDetailsDialog";
+import { ActivityDetailsDialog } from "@/components/ActivityDetailsDialog";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import type { Order } from "@shared/schema";
+import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
+import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
 
 export default function Dashboard() {
-  const stats = [
-    { title: "Active Products", value: "2,847", icon: Package, trend: { value: 12.5, isPositive: true } },
-    { title: "In Transit", value: "1,243", icon: Truck, trend: { value: 8.2, isPositive: true } },
-    { title: "Total Customers", value: "8,924", icon: Users, trend: { value: 3.1, isPositive: false } },
-    { title: "Delivered", value: "15,672", icon: CheckCircle, trend: { value: 15.3, isPositive: true } },
-  ];
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [selectedShipment, setSelectedShipment] = useState<any>(null);
+  const [selectedActivity, setSelectedActivity] = useState<any>(null);
+  const [orderDialogOpen, setOrderDialogOpen] = useState(false);
+  const [shipmentDialogOpen, setShipmentDialogOpen] = useState(false);
+  const [activityDialogOpen, setActivityDialogOpen] = useState(false);
+
+  const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
+  const isCustomer = userRole === "customer";
+
+  const { data: customerMetrics, isError: metricsError } = useQuery<{
+    ordersPlaced: number;
+    inTransit: number;
+    shipped: number;
+    delivered: number;
+  }>({
+    queryKey: ["/api/dashboard/metrics"],
+    enabled: isCustomer,
+    retry: false,
+  });
+
+  const { data: orders = [] } = useQuery<Order[]>({
+    queryKey: ["/api/orders"],
+    enabled: isCustomer,
+  });
+
+  const stats = isCustomer
+    ? [
+        { 
+          title: "Orders Placed", 
+          value: customerMetrics?.ordersPlaced?.toString() || "0", 
+          icon: ShoppingCart, 
+          trend: { value: 0, isPositive: true },
+          onClick: () => {
+            if (orders.length > 0) {
+              setSelectedOrder(orders[0]);
+              setOrderDialogOpen(true);
+            }
+          }
+        },
+        { 
+          title: "In Transit", 
+          value: customerMetrics?.inTransit?.toString() || "0", 
+          icon: Truck, 
+          trend: { value: 0, isPositive: true },
+          onClick: () => {
+            const inTransitOrder = orders.find((o: Order) => o.status === "confirmed");
+            if (inTransitOrder) {
+              setSelectedOrder(inTransitOrder);
+              setOrderDialogOpen(true);
+            }
+          }
+        },
+        { 
+          title: "Shipped", 
+          value: customerMetrics?.shipped?.toString() || "0", 
+          icon: Package, 
+          trend: { value: 0, isPositive: true },
+          onClick: () => {
+            const shippedOrder = orders.find((o: Order) => o.status === "shipped");
+            if (shippedOrder) {
+              setSelectedOrder(shippedOrder);
+              setOrderDialogOpen(true);
+            }
+          }
+        },
+        { 
+          title: "Delivered", 
+          value: customerMetrics?.delivered?.toString() || "0", 
+          icon: CheckCircle, 
+          trend: { value: 0, isPositive: true },
+          onClick: () => {
+            const deliveredOrder = orders.find((o: Order) => o.status === "delivered");
+            if (deliveredOrder) {
+              setSelectedOrder(deliveredOrder);
+              setOrderDialogOpen(true);
+            }
+          }
+        },
+      ]
+    : [
+        { title: "Active Products", value: "2,847", icon: Package, trend: { value: 12.5, isPositive: true } },
+        { title: "In Transit", value: "1,243", icon: Truck, trend: { value: 8.2, isPositive: true } },
+        { title: "Total Customers", value: "8,924", icon: Users, trend: { value: 3.1, isPositive: false } },
+        { title: "Delivered", value: "15,672", icon: CheckCircle, trend: { value: 15.3, isPositive: true } },
+      ];
 
   const recentShipments = [
     {
@@ -56,6 +144,7 @@ export default function Dashboard() {
       price: 2499,
       category: "Electronics",
       stock: 45,
+      image: headphonesImage,
     },
     {
       id: "PROD-002",
@@ -63,6 +152,7 @@ export default function Dashboard() {
       price: 12999,
       category: "Wearables",
       stock: 23,
+      image: smartphoneImage,
     },
   ];
 
@@ -83,7 +173,7 @@ export default function Dashboard() {
           <QuickStatsCard
             key={stat.title}
             {...stat}
-            onClick={() => console.log(`${stat.title} clicked`)}
+            onClick={stat.onClick || (() => console.log(`${stat.title} clicked`))}
           />
         ))}
       </div>
@@ -97,7 +187,10 @@ export default function Dashboard() {
                 <ShipmentCard
                   key={shipment.shipmentId}
                   {...shipment}
-                  onClick={() => console.log("Shipment clicked:", shipment.shipmentId)}
+                  onClick={() => {
+                    setSelectedShipment(shipment);
+                    setShipmentDialogOpen(true);
+                  }}
                 />
               ))}
             </div>
@@ -121,10 +214,34 @@ export default function Dashboard() {
         <div>
           <ActivityFeed
             activities={activities}
-            onActivityClick={(id) => console.log("Activity:", id)}
+            onActivityClick={(id) => {
+              const activity = activities.find((a) => a.id === id);
+              if (activity) {
+                setSelectedActivity(activity);
+                setActivityDialogOpen(true);
+              }
+            }}
           />
         </div>
       </div>
+
+      <OrderDetailsDialog
+        order={selectedOrder}
+        open={orderDialogOpen}
+        onOpenChange={setOrderDialogOpen}
+      />
+      
+      <ShipmentDetailsDialog
+        shipment={selectedShipment}
+        open={shipmentDialogOpen}
+        onOpenChange={setShipmentDialogOpen}
+      />
+      
+      <ActivityDetailsDialog
+        activity={selectedActivity}
+        open={activityDialogOpen}
+        onOpenChange={setActivityDialogOpen}
+      />
     </motion.div>
   );
 }

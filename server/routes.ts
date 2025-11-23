@@ -272,6 +272,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ============ DASHBOARD ROUTES ============
+
+  // Get customer dashboard metrics
+  app.get("/api/dashboard/metrics", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "customer") {
+        return res.status(403).json({ error: "This endpoint is only available for customer role" });
+      }
+      const metrics = await storage.getCustomerDashboardMetrics(req.user.userId);
+      res.json(metrics);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch dashboard metrics" });
+    }
+  });
+
   // ============ ORDERS ROUTES ============
 
   // List orders for customer
