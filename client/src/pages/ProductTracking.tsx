@@ -80,10 +80,10 @@ export default function ProductTracking() {
     refetchInterval: 5000,
   });
 
-  // Fetch order details to get customer's address
-  const { data: orders = [] } = useQuery({
-    queryKey: ["/api/orders"],
-    enabled: showTracking && !!searchId,
+  // Fetch order details by order ID to get customer's address and information
+  const { data: matchedOrder } = useQuery({
+    queryKey: ["/api/orders", searchId],
+    enabled: showTracking && !!searchId && !searchId.toUpperCase().startsWith("PROD-"),
   });
 
   useEffect(() => {
@@ -91,11 +91,6 @@ export default function ProductTracking() {
       setLastUpdated(new Date());
     }
   }, [trackingData]);
-
-  // Find the order that matches the search ID
-  const matchedOrder = orders.find(
-    (order: any) => order.orderId === searchId || order.productId === searchId
-  );
 
   // Check if search ID is a product ID
   const isProductId = searchId.toUpperCase().startsWith("PROD-");
