@@ -1,33 +1,37 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* CRITICAL: Dark background MUST be applied FIRST, before Tailwind */
+* {
+  background: none;
+}
 
-/* Prevent white flash on page load - Dark background at all times */
 html {
-  background: linear-gradient(135deg, #0f0f0f 0%, #1a0033 50%, #0f0f0f 100%) !important;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
+  background: #0a0a0a !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 
 body {
-  background: linear-gradient(135deg, #0f0f0f 0%, #1a0033 50%, #0f0f0f 100%) !important;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
+  background: #0a0a0a !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 
 #root {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  overflow: hidden;
-  background: linear-gradient(135deg, #0f0f0f 0%, #1a0033 50%, #0f0f0f 100%) !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  overflow: hidden !important;
+  background: #0a0a0a !important;
 }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 @keyframes shimmer {
   0% {
