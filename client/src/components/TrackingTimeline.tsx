@@ -1,4 +1,4 @@
-import { MapPin, Package, Truck, CheckCircle, Copy } from "lucide-react";
+import { MapPin, Package, Truck, CheckCircle, Copy, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
@@ -173,73 +173,132 @@ export function TrackingTimeline({ events }: TrackingTimelineProps) {
         </div>
       </div>
 
-      {/* Detailed Events Timeline */}
+      {/* Google Maps Style Tracking Details */}
       <div>
-        <h3 className="text-sm font-semibold mb-4 text-muted-foreground">📋 TRACKING DETAILS</h3>
-        <div className="space-y-6">
-          {events.map((event, index) => {
-            const Icon = statusIcons[event.status as keyof typeof statusIcons] || statusIcons.default;
-            const isLast = index === events.length - 1;
+        <h3 className="text-sm font-semibold mb-4 text-muted-foreground">🗺️ ROUTE DETAILS</h3>
 
-            return (
-              <div
-                key={event.id}
-                className="relative pl-8 pb-6 border-l-2 border-primary/30 hover:border-primary/60 transition-colors duration-300"
-                data-testid={`timeline-event-${event.id}`}
-              >
-                <div
-                  className={`absolute -left-4 top-0 rounded-full border-4 border-background ${
-                    event.isActive
-                      ? "w-8 h-8 bg-gradient-to-br from-primary to-accent animate-pulse shadow-lg shadow-primary/50"
-                      : "w-6 h-6 bg-muted"
-                  } flex items-center justify-center transition-all duration-300`}
-                >
-                  <Icon
-                    className={`${
-                      event.isActive
-                        ? "h-4 w-4 text-primary-foreground"
-                        : "h-3 w-3 text-muted-foreground"
-                    }`}
+        {/* Maps Container */}
+        <div className="relative rounded-xl overflow-hidden border border-primary/20 bg-blue-50 dark:bg-blue-950/30">
+          {/* SVG Map Route */}
+          <svg className="w-full absolute top-0 left-0" style={{ height: `${Math.max(300, events.length * 120)}px` }}>
+            <defs>
+              <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <polygon points="0 0, 10 3, 0 6" fill="#3b82f6" />
+              </marker>
+              <linearGradient id="routeLineGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#6366f1" stopOpacity="1" />
+                <stop offset="50%" stopColor="#3b82f6" stopOpacity="1" />
+                <stop offset="100%" stopColor="#22c55e" stopOpacity="1" />
+              </linearGradient>
+            </defs>
+
+            {/* Curved route line */}
+            {events.length > 1 && (
+              <path
+                d={events
+                  .map((_, index) => {
+                    const y = 60 + index * 120;
+                    if (index === 0) return `M 40 ${y}`;
+                    return `Q 100 ${y - 60}, 40 ${y}`;
+                  })
+                  .join(" ")}
+                stroke="url(#routeLineGradient)"
+                strokeWidth="3"
+                fill="none"
+                strokeLinecap="round"
+              />
+            )}
+
+            {/* Waypoint circles */}
+            {events.map((event, index) => {
+              const y = 60 + index * 120;
+              const isActive = event.isActive;
+              return (
+                <g key={`waypoint-${index}`}>
+                  {/* Outer glow */}
+                  <circle cx="40" cy={y} r={isActive ? "16" : "12"} fill={isActive ? "#3b82f6" : "#60a5fa"} opacity="0.2" />
+                  {/* Main circle */}
+                  <circle
+                    cx="40"
+                    cy={y}
+                    r={isActive ? "10" : "8"}
+                    fill={isActive ? "#3b82f6" : "#60a5fa"}
+                    className={isActive ? "animate-pulse" : ""}
                   />
-                </div>
+                </g>
+              );
+            })}
+          </svg>
 
-                <div className="space-y-2 bg-muted/30 hover:bg-muted/50 transition-colors duration-300 p-4 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <p className="font-semibold capitalize text-primary">{event.status}</p>
-                    <p className="text-xs font-mono text-muted-foreground">
-                      {event.timestamp}
-                    </p>
-                  </div>
+          {/* Event Details with Map positioning */}
+          <div className="relative z-10 pl-32 pr-6 py-6 space-y-0">
+            {events.map((event, index) => {
+              const Icon = statusIcons[event.status as keyof typeof statusIcons] || statusIcons.default;
 
-                  <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" />
-                    <p className="text-sm text-muted-foreground">{event.location}</p>
-                  </div>
+              return (
+                <div
+                  key={event.id}
+                  className="py-8 px-6 border-l-4 border-primary/30 hover:border-primary transition-all duration-300 relative group"
+                  data-testid={`timeline-event-${event.id}`}
+                  style={{ minHeight: "120px" }}
+                >
+                  {/* Hover background */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-r-lg -z-10" />
 
-                  {event.txHash && (
-                    <div className="flex items-center gap-2 mt-3 p-2 bg-background rounded border border-primary/20">
-                      <p className="text-xs font-mono truncate flex-1" title={event.txHash}>
-                        TX: {event.txHash}
-                      </p>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6"
-                        onClick={() => copyToClipboard(event.txHash!)}
-                        data-testid={`button-copy-tx-${event.id}`}
+                  {/* Event Content */}
+                  <div className="space-y-2 relative z-20">
+                    {/* Header with icon and status */}
+                    <div className="flex items-start gap-3">
+                      <div
+                        className={`flex-shrink-0 p-2 rounded-lg transition-all duration-300 ${
+                          event.isActive
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400"
+                        }`}
                       >
-                        <Copy className="h-3 w-3" />
-                      </Button>
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-bold text-lg capitalize text-foreground">{event.status}</p>
+                        <p className="text-xs font-mono text-muted-foreground">
+                          {event.timestamp}
+                        </p>
+                      </div>
                     </div>
-                  )}
 
-                  {event.metadata && (
-                    <p className="text-xs text-muted-foreground mt-2 italic">{event.metadata}</p>
-                  )}
+                    {/* Location */}
+                    <div className="flex items-start gap-3 pl-11">
+                      <Navigation className="h-4 w-4 text-accent flex-shrink-0 mt-0.5" />
+                      <p className="text-sm font-semibold text-foreground">{event.location}</p>
+                    </div>
+
+                    {/* Metadata */}
+                    {event.metadata && (
+                      <p className="text-xs text-muted-foreground pl-11 italic">{event.metadata}</p>
+                    )}
+
+                    {/* TX Hash */}
+                    {event.txHash && (
+                      <div className="flex items-center gap-2 mt-3 pl-11 p-2 bg-background/50 rounded border border-primary/20 hover:bg-background/80 transition-colors duration-300">
+                        <p className="text-xs font-mono truncate flex-1" title={event.txHash}>
+                          {event.txHash}
+                        </p>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 flex-shrink-0"
+                          onClick={() => copyToClipboard(event.txHash!)}
+                          data-testid={`button-copy-tx-${event.id}`}
+                        >
+                          <Copy className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
