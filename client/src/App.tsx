@@ -175,18 +175,23 @@ function App() {
     );
   }
 
+  if (showSplash && !isAuthenticated) {
+    return (
+      <ThemeProvider>
+        <TooltipProvider>
+          <SplashScreen onComplete={() => setShowSplash(false)} />
+          <Toaster />
+        </TooltipProvider>
+      </ThemeProvider>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <TooltipProvider>
-            <div className="fixed inset-0 glowing-bg overflow-hidden">
-              {showSplash ? (
-                <SplashScreen onComplete={() => setShowSplash(false)} />
-              ) : (
-                <Login />
-              )}
-            </div>
+            <Login />
             <Toaster />
           </TooltipProvider>
         </ThemeProvider>
