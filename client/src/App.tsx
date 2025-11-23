@@ -20,6 +20,7 @@ import Customers from "@/pages/Customers";
 import Analytics from "@/pages/Analytics";
 import Support from "@/pages/Support";
 import Profile from "@/pages/Profile";
+import Settings from "@/pages/Settings";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 import { useState, useEffect, useCallback } from "react";
@@ -39,7 +40,7 @@ function Router() {
       <Route path="/analytics" component={Analytics} />
       <Route path="/support" component={Support} />
       <Route path="/profile" component={Profile} />
-      <Route path="/settings" component={Profile} />
+      <Route path="/settings" component={Settings} />
       <Route component={NotFound} />
     </Switch>
   );
