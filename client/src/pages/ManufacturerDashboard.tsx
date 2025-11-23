@@ -141,12 +141,12 @@ export default function ManufacturerDashboard() {
         <motion.div variants={itemVariants} className="space-y-4">
           <h2 className="text-xl font-semibold">Pending Orders</h2>
 
-          <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
+          <div className="space-y-3 max-h-96 overflow-y-auto pr-4">
             {pendingOrders.map((order) => (
               <motion.div
                 key={order.id}
                 whileHover={{ scale: 1.02 }}
-                className="hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300"
+                className="hover:[animation:menu-zoom-glow_0.5s_ease-in-out] hover:[box-shadow:0_0_15px_rgba(147,51,234,0.6),0_0_25px_rgba(245,158,11,0.4)] transition-all duration-300"
               >
                 <Card className="p-3 cursor-pointer hover-elevate">
                   <div className="space-y-2">
