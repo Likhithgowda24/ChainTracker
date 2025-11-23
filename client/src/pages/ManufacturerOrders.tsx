@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface ManufacturerOrder {
   id: string;
@@ -44,22 +45,14 @@ export default function ManufacturerOrders() {
 
   const updateStatusMutation = useMutation({
     mutationFn: async (orderId: string) => {
-      const response = await fetch(`/api/orders/${orderId}/status`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-        },
-        body: JSON.stringify({ status: "in-transit" }),
-      });
-      if (!response.ok) throw new Error("Failed to update order status");
-      return response.json();
+      return await apiRequest("PATCH", `/api/orders/${orderId}/status`, { status: "in-transit" });
     },
     onSuccess: () => {
       toast({
         title: "Success",
         description: "Order status updated to In-Transit",
       });
+      queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/all-orders"] });
       setSelectedOrder(null);
     },
     onError: (error: any) => {
