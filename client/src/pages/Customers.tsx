@@ -204,48 +204,59 @@ export default function Customers() {
                       const product = allProducts.find(
                         (p: any) => p.productId === order.productId
                       );
+                      const statusColors: Record<string, string> = {
+                        "pending": "bg-yellow-500/20 text-yellow-700",
+                        "confirmed": "bg-blue-500/20 text-blue-700",
+                        "in-transit": "bg-purple-500/20 text-purple-700",
+                        "processing": "bg-orange-500/20 text-orange-700",
+                        "delivered": "bg-green-500/20 text-green-700",
+                        "cancelled": "bg-red-500/20 text-red-700",
+                        "placed": "bg-yellow-500/20 text-yellow-700",
+                        "shipped": "bg-blue-500/20 text-blue-700",
+                      };
                       return (
-                        <Card key={order.id} className="p-4">
-                          <div className="space-y-2">
-                            <div className="flex justify-between items-start">
+                        <Card key={order.id} className="p-4 border border-primary/20 bg-background/50">
+                          <div className="space-y-3">
+                            {/* Order ID */}
+                            <div className="flex items-center justify-between">
                               <div>
-                                <p className="font-semibold" data-testid={`text-order-product-${order.id}`}>
-                                  {product?.name || "Product"}
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                  Order ID: {order.orderId}
+                                <p className="text-xs text-muted-foreground font-semibold">Order ID</p>
+                                <p className="font-mono font-medium text-sm" data-testid={`text-order-id-${order.id}`}>
+                                  {order.orderId}
                                 </p>
                               </div>
-                              <Badge
-                                className={`capitalize ${
-                                  order.status === "delivered"
-                                    ? "bg-green-500/10 text-green-700 dark:text-green-400"
-                                    : order.status === "shipped"
-                                    ? "bg-blue-500/10 text-blue-700 dark:text-blue-400"
-                                    : order.status === "cancelled"
-                                    ? "bg-red-500/10 text-red-700 dark:text-red-400"
-                                    : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400"
-                                }`}
-                                data-testid={`text-order-status-${order.id}`}
-                              >
+                              <Badge className={statusColors[order.status] || "bg-secondary/50"} data-testid={`text-order-status-${order.id}`}>
                                 {order.status}
                               </Badge>
                             </div>
-                            <div className="grid grid-cols-3 gap-2 text-sm">
+
+                            {/* Product Information - Highlighted Box */}
+                            <div className="bg-secondary/30 p-3 rounded-lg">
+                              <p className="font-semibold text-foreground text-sm" data-testid={`text-order-product-${order.id}`}>
+                                {product?.name || "Product"}
+                              </p>
+                              {product?.description && (
+                                <p className="text-muted-foreground text-xs mt-1 line-clamp-2">{product.description}</p>
+                              )}
+                              <p className="text-primary font-medium text-xs mt-1">₹{(product?.price || 0).toFixed(2)}</p>
+                            </div>
+
+                            {/* Order Details Grid */}
+                            <div className="grid grid-cols-3 gap-3 text-sm">
                               <div>
-                                <p className="text-muted-foreground">Quantity</p>
+                                <p className="text-muted-foreground text-xs font-semibold">Quantity</p>
                                 <p className="font-medium" data-testid={`text-order-qty-${order.id}`}>
-                                  {order.quantity}
+                                  {order.quantity} units
                                 </p>
                               </div>
                               <div>
-                                <p className="text-muted-foreground">Amount</p>
-                                <p className="font-medium" data-testid={`text-order-amount-${order.id}`}>
-                                  ₹{parseFloat(order.totalPrice).toLocaleString()}
+                                <p className="text-muted-foreground text-xs font-semibold">Total</p>
+                                <p className="font-bold text-primary" data-testid={`text-order-amount-${order.id}`}>
+                                  ₹{parseFloat(order.totalPrice).toFixed(2)}
                                 </p>
                               </div>
                               <div>
-                                <p className="text-muted-foreground">Date</p>
+                                <p className="text-muted-foreground text-xs font-semibold">Date</p>
                                 <p className="font-medium" data-testid={`text-order-date-${order.id}`}>
                                   {new Date(order.createdAt).toLocaleDateString()}
                                 </p>
