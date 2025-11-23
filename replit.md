@@ -49,6 +49,37 @@ Preferred communication style: Simple, everyday language.
   - Removed incorrect "credentials" header property (it's a fetch option, not a header)
 - ✅ End-to-end testing: Full signup → profile load → update → avatar upload → display flow validated
 
+**November 23, 2025 - Customer Dashboard Enhancements & Interactive Features**
+- ✅ **Customer-Specific Dashboard Metrics**: Implemented role-based metrics display
+  - Customer role sees: Orders Placed, In Transit (confirmed orders), Shipped, Delivered
+  - Other roles see: Active Products, Total Customers, Revenue, Active Shipments
+  - New backend endpoint: GET `/api/dashboard/metrics` (customer-only access with role validation)
+  - Backend method: `getCustomerDashboardMetrics()` counts orders by status
+  - Status mapping: "confirmed" → In Transit, "shipped" → Shipped, "delivered" → Delivered
+- ✅ **Interactive Detail Dialogs**: Made dashboard fully clickable with detail views
+  - Created OrderDetailsDialog component for order information
+  - Created ShipmentDetailsDialog component for shipment tracking details
+  - Created ActivityDetailsDialog component for activity feed items
+  - Dashboard metric cards, shipments, and activity items all clickable
+  - All dialogs use shadcn Dialog component with proper styling
+- ✅ **Product Images in Dashboard**: Enhanced shop section with visual appeal
+  - Product cards in dashboard now display product images
+  - Images imported from @assets matching Shop page
+  - Improved visual consistency across the application
+- ✅ **Live Tracking Updates**: Implemented real-time polling for shipment status
+  - ProductTracking page polls API every 5 seconds using React Query refetchInterval
+  - "Live Tracking" badge with animated radio icon displayed when tracking active
+  - Last updated timestamp shows freshness of tracking data
+  - Graceful fallback to mock data if API doesn't return results
+- ✅ **Security Enhancement**: Role-based API access control
+  - `/api/dashboard/metrics` endpoint validates customer role (403 for non-customers)
+  - Frontend query has retry: false to prevent unnecessary retries on permission errors
+  - Proper separation of customer vs non-customer metrics
+- ✅ **End-to-end testing**: Complete flow validated
+  - Customer signup → dashboard metrics display → clickable cards/dialogs
+  - Product images in shop section → Live tracking with polling
+  - All features tested successfully with Playwright
+
 ## System Architecture
 
 ### Frontend Architecture
