@@ -12,8 +12,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useState } from "react";
 import type { Order } from "@shared/schema";
-import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
-import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
@@ -63,6 +61,29 @@ export default function Dashboard() {
   const { data: orders = [] } = useQuery<Order[]>({
     queryKey: ["/api/orders"],
     enabled: isCustomer,
+  });
+
+  // Fetch products from database
+  const { data: dbProducts = [] } = useQuery({
+    queryKey: ["/api/products"],
+    queryFn: async () => {
+      const response = await fetch("/api/products");
+      if (!response.ok) throw new Error("Failed to fetch products");
+      return response.json().then((data: any[]) =>
+        data
+          .filter((p: any) => p.image)
+          .map((p: any) => ({
+            id: p.productId,
+            name: p.name,
+            price: typeof p.price === 'number' ? p.price : parseFloat(String(p.price) || '0'),
+            category: p.category || "General",
+            stock: typeof p.stock === 'number' ? p.stock : parseInt(String(p.stock) || '0'),
+            image: p.image,
+            productId: p.productId,
+            description: p.description,
+          }))
+      );
+    },
   });
 
   const stats = isCustomer
@@ -235,24 +256,7 @@ export default function Dashboard() {
 
   const recentShipments = generateRecentShipments();
 
-  const shopProducts = [
-    {
-      id: "PROD-001",
-      name: "Wireless Bluetooth Headphones",
-      price: 2499,
-      category: "Electronics",
-      stock: 45,
-      image: headphonesImage,
-    },
-    {
-      id: "PROD-002",
-      name: "Smart Watch Series 5",
-      price: 12999,
-      category: "Wearables",
-      stock: 23,
-      image: smartphoneImage,
-    },
-  ];
+  const shopProducts = dbProducts;
 
   const filteredProducts = shopProducts.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
