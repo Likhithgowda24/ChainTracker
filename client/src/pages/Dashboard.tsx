@@ -1,4 +1,4 @@
-import { Package, Truck, Users, CheckCircle, ShoppingCart } from "lucide-react";
+import { Package, Truck, Users, CheckCircle, ShoppingCart, Search } from "lucide-react";
 import { QuickStatsCard } from "@/components/QuickStatsCard";
 import { ShipmentCard } from "@/components/ShipmentCard";
 import { ActivityFeed } from "@/components/ActivityFeed";
@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { OrderDetailsDialog } from "@/components/OrderDetailsDialog";
 import { ShipmentDetailsDialog } from "@/components/ShipmentDetailsDialog";
 import { ActivityDetailsDialog } from "@/components/ActivityDetailsDialog";
+import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -16,6 +17,7 @@ import headphonesImage from "@assets/generated_images/premium_wireless_headphone
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedShipment, setSelectedShipment] = useState<any>(null);
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
@@ -158,6 +160,11 @@ export default function Dashboard() {
     },
   ];
 
+  const filteredProducts = shopProducts.filter((p) =>
+    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.id.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -199,9 +206,21 @@ export default function Dashboard() {
           </div>
 
           <div>
-            <h2 className="text-2xl font-semibold mb-4">Shop List</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-semibold">Shop List</h2>
+            </div>
+            <div className="relative mb-4 max-w-sm">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search by product ID or name..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+                data-testid="input-dashboard-search-products"
+              />
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {shopProducts.map((product) => (
+              {filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
                   {...product}
@@ -224,6 +243,11 @@ export default function Dashboard() {
                 />
               ))}
             </div>
+            {filteredProducts.length === 0 && (
+              <div className="text-center py-8 text-muted-foreground">
+                <p>No products found matching your search</p>
+              </div>
+            )}
           </div>
         </div>
 
