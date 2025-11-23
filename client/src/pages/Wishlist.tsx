@@ -162,8 +162,9 @@ export default function WishlistPage() {
           {wishlistProducts.map((product) => (
             <Card
               key={product.id}
-              className="overflow-hidden hover-elevate"
+              className="overflow-hidden hover-elevate cursor-pointer"
               data-testid={`card-wishlist-${product.id}`}
+              onClick={() => window.location.href = `/shop?scroll=${product.productId}`}
             >
               <div className="relative h-48 bg-muted">
                 <img
@@ -175,7 +176,10 @@ export default function WishlistPage() {
                   size="icon"
                   variant="destructive"
                   className="absolute top-2 right-2"
-                  onClick={() => removeFromWishlistMutation.mutate(product.productId)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeFromWishlistMutation.mutate(product.productId);
+                  }}
                   data-testid={`button-remove-wishlist-${product.id}`}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -187,7 +191,7 @@ export default function WishlistPage() {
                   <div className="flex items-start justify-between mb-2">
                     <h3 className="font-semibold text-lg">{product.name}</h3>
                     <Badge variant="secondary" className="ml-2">
-                      ${product.price}
+                      ₹{product.price}
                     </Badge>
                   </div>
                   <p className="text-sm text-muted-foreground line-clamp-2">
@@ -198,6 +202,10 @@ export default function WishlistPage() {
                 <div className="flex gap-2">
                   <Button
                     className="flex-1"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.location.href = `/shop?scroll=${product.productId}`;
+                    }}
                     data-testid={`button-order-wishlist-${product.id}`}
                   >
                     <ShoppingCart className="h-4 w-4 mr-2" />

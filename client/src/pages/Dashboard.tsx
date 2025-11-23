@@ -203,8 +203,22 @@ export default function Dashboard() {
                 <ProductCard
                   key={product.id}
                   {...product}
-                  onOrder={(id, qty) => console.log("Order:", id, qty)}
-                  onWishlist={(id) => console.log("Wishlist:", id)}
+                  onOrder={(id, qty) => window.location.href = `/shop?productId=${id}`}
+                  onWishlist={(id) => {
+                    const token = localStorage.getItem("accessToken");
+                    if (!token) {
+                      window.location.href = "/login";
+                      return;
+                    }
+                    fetch(`/api/wishlist`, {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                      },
+                      body: JSON.stringify({ productId: id }),
+                    }).then(() => window.location.reload());
+                  }}
                 />
               ))}
             </div>
