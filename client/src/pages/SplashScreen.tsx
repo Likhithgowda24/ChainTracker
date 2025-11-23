@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import logoImage from "@assets/generated_images/sct_logo_with_chain.png";
+import logoImage from "@assets/generated_images/blockchain_supply_chain_logo.png";
 
 interface SplashScreenProps {
   onComplete: () => void;
@@ -88,7 +88,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
           animate={
             phase === "logo"
               ? {
-                  scale: [0, 1.15, 1],
+                  scale: [0, 1.2, 1],
                   opacity: [0, 1, 1],
                 }
               : phase === "transform"
@@ -97,80 +97,70 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
                   opacity: 1,
                 }
               : {
-                  scale: 0.3,
+                  scale: 0.2,
                   opacity: 0,
-                  y: -100,
+                  y: -150,
                 }
           }
           transition={{
-            duration: phase === "logo" ? 0.8 : phase === "transform" ? 0.6 : 0.5,
+            duration: phase === "logo" ? 0.9 : phase === "transform" ? 0.7 : 0.6,
             ease: "easeOut",
           }}
         >
-          {/* Outer glow ring - animated */}
+          {/* Glow shadow effect */}
           <motion.div
-            className="absolute inset-0 rounded-full blur-xl bg-gradient-to-r from-purple-500 via-purple-400 to-yellow-400"
+            className="absolute inset-0 rounded-full blur-2xl bg-gradient-to-r from-purple-500 via-purple-400 to-yellow-400"
             animate={
               phase === "logo"
                 ? {
-                    opacity: [0.4, 0.9, 0.7],
-                    scale: [0.8, 1.2, 1],
+                    opacity: [0.3, 1, 0.7],
+                    scale: [0.7, 1.3, 1],
                   }
                 : {
-                    opacity: 0.6,
+                    opacity: 0.5,
                     scale: 1,
                   }
             }
             transition={{
-              duration: phase === "logo" ? 0.8 : 0.4,
+              duration: phase === "logo" ? 0.9 : 0.5,
               ease: "easeOut",
             }}
             style={{
-              width: "160px",
-              height: "160px",
+              width: "280px",
+              height: "280px",
             }}
           />
 
-          {/* Logo circle background with intense glow */}
-          <motion.div
-            className="relative w-48 h-48 rounded-full bg-gradient-to-br from-purple-600 to-purple-900 flex items-center justify-center border-2 border-purple-400/50 shadow-2xl"
-            animate={{
-              boxShadow:
-                phase === "logo"
-                  ? [
-                      "0 0 30px rgba(147, 51, 234, 0.7), 0 0 60px rgba(245, 158, 11, 0.5)",
-                      "0 0 50px rgba(147, 51, 234, 1), 0 0 100px rgba(245, 158, 11, 0.8), inset 0 0 30px rgba(147, 51, 234, 0.5)",
-                      "0 0 30px rgba(147, 51, 234, 0.7), 0 0 60px rgba(245, 158, 11, 0.5)",
-                    ]
-                  : "0 0 40px rgba(147, 51, 234, 0.8), 0 0 80px rgba(245, 158, 11, 0.6)",
-            }}
+          {/* Logo image with direct glowing effect */}
+          <motion.img
+            src={logoImage}
+            alt="Supply Chain Tracker Logo"
+            className="relative w-56 h-56 object-contain drop-shadow-2xl"
+            animate={
+              phase === "logo"
+                ? {
+                    scale: [0.7, 1.3, 1],
+                    rotate: [0, 360],
+                    filter: [
+                      "drop-shadow(0 0 20px rgba(147, 51, 234, 0.6))",
+                      "drop-shadow(0 0 50px rgba(147, 51, 234, 1)) drop-shadow(0 0 30px rgba(245, 158, 11, 0.8))",
+                      "drop-shadow(0 0 20px rgba(147, 51, 234, 0.6))",
+                    ],
+                  }
+                : {
+                    scale: 1,
+                    rotate: 360,
+                    filter: "drop-shadow(0 0 30px rgba(147, 51, 234, 0.7)) drop-shadow(0 0 15px rgba(245, 158, 11, 0.5))",
+                  }
+            }
             transition={{
-              duration: phase === "logo" ? 0.8 : 0.6,
+              duration: phase === "logo" ? 0.9 : 0.6,
               ease: "easeOut",
+              rotate: {
+                duration: phase === "logo" ? 1.2 : 0.8,
+              },
             }}
-          >
-            {/* Logo image */}
-            <motion.img
-              src={logoImage}
-              alt="Supply Chain Tracker Logo"
-              className="w-40 h-40 object-contain drop-shadow-lg"
-              animate={
-                phase === "logo"
-                  ? {
-                      scale: [0.8, 1.2, 1],
-                      rotate: [0, 180, 360],
-                    }
-                  : {
-                      scale: 1,
-                      rotate: 360,
-                    }
-              }
-              transition={{
-                duration: phase === "logo" ? 0.8 : 0.6,
-                ease: "easeOut",
-              }}
-            />
-          </motion.div>
+          />
         </motion.div>
 
         {/* App name - Phase 2: Slides in and glows */}
