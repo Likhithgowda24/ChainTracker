@@ -67,23 +67,21 @@ export default function OrderTracking() {
     },
   });
 
-  // Fetch wishlist
-  const { data: wishlistItems = [] } = useQuery<any[]>({
-    queryKey: ["/api/wishlist"],
+  // Fetch products from database
+  const { data: dbProducts = [] } = useQuery<any[]>({
+    queryKey: ["/api/products"],
     queryFn: async () => {
-      const response = await fetch(`/api/wishlist`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-        },
-      });
-      if (!response.ok) throw new Error("Wishlist not found");
-      return response.json();
+      const response = await fetch(`/api/products`);
+      if (!response.ok) throw new Error("Products not found");
+      return response.json().then((data: any[]) =>
+        data.filter((p: any) => p.image)
+      );
     },
   });
 
-  // Filter orders to only include those with products in wishlist
+  // Filter orders to only include those with products in Shop (products with images)
   const filteredOrders = allOrders.filter((order) =>
-    wishlistItems.some((item) => item.productId === order.productId)
+    dbProducts.some((product) => product.productId === order.productId)
   );
 
   // Get currently selected order from filtered orders or use URL param
