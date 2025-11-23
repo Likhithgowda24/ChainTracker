@@ -823,6 +823,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all orders for manufacturer
+  app.get("/api/manufacturer/all-orders", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can view all orders" });
+      }
+
+      const allOrders = await storage.getManufacturerAllOrders(req.user.userId);
+      res.json(allOrders);
+    } catch (error) {
+      console.error("All orders fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch all orders" });
+    }
+  });
+
   // ============ ADDRESSES ROUTES ============
 
   // Get user's addresses

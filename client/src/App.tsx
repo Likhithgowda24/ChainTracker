@@ -22,6 +22,7 @@ import Shop from "@/pages/Shop";
 import Wishlist from "@/pages/Wishlist";
 import Customers from "@/pages/Customers";
 import Retailers from "@/pages/Retailers";
+import ManufacturerOrders from "@/pages/ManufacturerOrders";
 import Analytics from "@/pages/Analytics";
 import Support from "@/pages/Support";
 import Profile from "@/pages/Profile";
@@ -42,13 +43,23 @@ function DashboardRouter() {
   return <Dashboard />;
 }
 
+function OrderRouter() {
+  const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
+  
+  if (userRole === "manufacturer" || userRole === "admin") {
+    return <ManufacturerOrders />;
+  }
+  
+  return <OrderTracking />;
+}
+
 function Router() {
   return (
     <Switch>
       <Route path="/" component={DashboardRouter} />
       <Route path="/track" component={ProductTracking} />
       <Route path="/loading" component={LoadingPage} />
-      <Route path="/order" component={OrderTracking} />
+      <Route path="/order" component={OrderRouter} />
       <Route path="/shop" component={Shop} />
       <Route path="/wishlist" component={Wishlist} />
       <Route path="/customers" component={Customers} />

@@ -630,6 +630,41 @@ export class DbStorage implements IStorage {
     return pendingOrdersList.slice(0, 10);
   }
 
+  // Get all orders for manufacturer's products
+  async getManufacturerAllOrders(manufacturerId: string): Promise<any[]> {
+    const manuProducts = await this.db.select().from(products).where(eq(products.manufacturerId, manufacturerId));
+    const productIds = manuProducts.map(p => p.productId);
+    
+    if (productIds.length === 0) return [];
+    
+    const allOrders = await this.db.select().from(orders);
+    const allOrdersList = [];
+    
+    for (const order of allOrders) {
+      if (productIds.includes(order.productId)) {
+        const product = await this.db.select().from(products).where(eq(products.productId, order.productId)).limit(1);
+        const user = await this.db.select().from(users).where(eq(users.id, order.userId)).limit(1);
+        
+        const totalPrice = (product[0]?.price || 0) * order.quantity;
+        
+        allOrdersList.push({
+          id: order.orderId,
+          productName: product[0]?.name || "Unknown Product",
+          productPrice: product[0]?.price || 0,
+          customerName: user[0]?.username || "Unknown Customer",
+          customerEmail: user[0]?.email || "Unknown Email",
+          quantity: order.quantity,
+          totalPrice: totalPrice,
+          status: order.status,
+          createdAt: new Date(order.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }),
+          orderId: order.orderId,
+        });
+      }
+    }
+    
+    return allOrdersList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
   // Get retailers who ordered products from a manufacturer
   async listRetailersByManufacturer(manufacturerId: string): Promise<any[]> {
     // Get all products for this manufacturer
