@@ -210,7 +210,7 @@ export default function WishlistPage() {
           {selectedProduct && (
             <ProductDetailModal
               product={selectedProduct}
-              isOpen={modalOpen}
+              open={modalOpen}
               onClose={() => {
                 setModalOpen(false);
                 setSelectedProduct(null);
