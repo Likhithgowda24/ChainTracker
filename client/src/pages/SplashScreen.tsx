@@ -151,7 +151,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
           <motion.img
             src={logoImage}
             alt="Supply Chain Tracker Logo"
-            className="relative w-56 h-56 object-contain drop-shadow-2xl z-10"
+            className="relative max-w-xs h-auto object-contain drop-shadow-2xl z-10"
             animate={
               phase === "logo"
                 ? {
