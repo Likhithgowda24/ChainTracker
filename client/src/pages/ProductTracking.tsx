@@ -7,8 +7,69 @@ import { TrackingTimeline } from "@/components/TrackingTimeline";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+
+import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
+import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
+import laptopImage from "@assets/generated_images/modern_aluminum_laptop.png";
+import smartwatchImage from "@assets/generated_images/elegant_smartwatch.png";
+import speakerImage from "@assets/generated_images/premium_portable_speaker.png";
+
+const allProducts = [
+  {
+    id: "PROD-001",
+    name: "Wireless Bluetooth Headphones",
+    price: 2499,
+    category: "Electronics",
+    stock: 45,
+    image: headphonesImage,
+  },
+  {
+    id: "PROD-002",
+    name: "Smart Watch Series 5",
+    price: 12999,
+    category: "Wearables",
+    stock: 23,
+    image: smartwatchImage,
+  },
+  {
+    id: "PROD-003",
+    name: "Premium Smartphone Pro Max",
+    price: 89999,
+    category: "Electronics",
+    stock: 15,
+    image: smartphoneImage,
+  },
+  {
+    id: "PROD-004",
+    name: "Ultra-thin Aluminum Laptop",
+    price: 84999,
+    category: "Computers",
+    stock: 8,
+    image: laptopImage,
+  },
+  {
+    id: "PROD-005",
+    name: "Premium Portable Speaker",
+    price: 4999,
+    category: "Audio",
+    stock: 34,
+    image: speakerImage,
+  },
+  {
+    id: "PROD-006",
+    name: "Wireless Gaming Mouse",
+    price: 1499,
+    category: "Accessories",
+    stock: 67,
+    image: headphonesImage,
+  },
+];
 
 export default function ProductTracking() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [searchId, setSearchId] = useState("");
   const [showTracking, setShowTracking] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
@@ -35,6 +96,10 @@ export default function ProductTracking() {
   const matchedOrder = orders.find(
     (order: any) => order.orderId === searchId || order.productId === searchId
   );
+
+  // Check if search ID is a product ID
+  const isProductId = searchId.toUpperCase().startsWith("PROD-");
+  const foundProduct = allProducts.find((p) => p.id === searchId.toUpperCase());
 
   // Format destination address from order
   const getDestinationAddress = () => {
@@ -73,7 +138,23 @@ export default function ProductTracking() {
   ];
 
   const handleSearch = () => {
-    if (searchId.trim()) {
+    if (!searchId.trim()) return;
+
+    // Check if it's a product ID (PROD-XXX format)
+    if (searchId.toUpperCase().startsWith("PROD-")) {
+      const product = allProducts.find((p) => p.id === searchId.toUpperCase());
+      if (product) {
+        // Navigate to shop with product
+        setLocation(`/loading?redirect=${encodeURIComponent(`/shop?scroll=${product.id}`)}`);
+      } else {
+        toast({
+          title: "Product Not Found",
+          description: `No product found with ID: ${searchId}`,
+          variant: "destructive",
+        });
+      }
+    } else {
+      // It's an order ID, show tracking
       setShowTracking(true);
     }
   };
@@ -95,7 +176,7 @@ export default function ProductTracking() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Enter Product ID (e.g., SCT-2024-001)"
+              placeholder="Enter Product ID (e.g., PROD-001) or Order ID (e.g., SCT-2024-001)"
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -104,7 +185,7 @@ export default function ProductTracking() {
             />
           </div>
           <Button onClick={handleSearch} size="lg" data-testid="button-track">
-            Track Shipment
+            Search
           </Button>
         </div>
       </Card>
