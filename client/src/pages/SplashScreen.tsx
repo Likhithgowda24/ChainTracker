@@ -132,9 +132,24 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
             }}
           />
 
+          {/* Circular background container */}
+          <motion.div
+            className="absolute rounded-full bg-gradient-to-br from-purple-900/40 to-purple-800/20 flex items-center justify-center"
+            animate={{
+              opacity: phase === "logo" ? [0.3, 0.7, 0.5] : 0.5,
+            }}
+            transition={{
+              duration: phase === "logo" ? 0.9 : 0.5,
+            }}
+            style={{
+              width: "280px",
+              height: "280px",
+            }}
+          />
+
           {/* Circular border ring */}
           <motion.div
-            className="absolute rounded-full border-4 border-purple-400/40"
+            className="absolute rounded-full border-4 border-purple-400/50"
             animate={{
               opacity: phase === "logo" ? [0.3, 0.8, 0.5] : 0.6,
             }}
@@ -142,8 +157,8 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
               duration: phase === "logo" ? 0.9 : 0.5,
             }}
             style={{
-              width: "240px",
-              height: "240px",
+              width: "280px",
+              height: "280px",
             }}
           />
 
@@ -151,7 +166,12 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
           <motion.img
             src={logoImage}
             alt="Supply Chain Tracker Logo"
-            className="relative max-w-xs h-auto object-contain drop-shadow-2xl z-10"
+            className="relative drop-shadow-2xl z-10"
+            style={{
+              width: "200px",
+              height: "200px",
+              objectFit: "contain",
+            }}
             animate={
               phase === "logo"
                 ? {
