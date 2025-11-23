@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Camera, Package, Heart, Upload, X } from "lucide-react";
+import { Camera, Package, Upload, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -78,27 +78,10 @@ export default function Profile() {
     retry: false,
   });
 
-  // Fetch wishlist from API
-  const { data: wishlistData = [] } = useQuery<any[]>({
-    queryKey: ["/api/wishlist"],
-    enabled: !!userId,
-    retry: false,
-  });
-
   // Fetch products from API to show product names in wishlist
   const { data: productsData = [] } = useQuery<any[]>({
     queryKey: ["/api/products"],
     retry: false,
-  });
-
-  // Map wishlist with product details
-  const wishlistWithDetails = wishlistData.map((item: any) => {
-    const product = productsData.find((p: any) => p.productId === item.productId);
-    return {
-      ...item,
-      name: product?.name || "Unknown Product",
-      price: product?.price || 0,
-    };
   });
 
   // Update profile mutation
@@ -346,7 +329,6 @@ export default function Profile() {
             <TabsList>
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="orders">Orders</TabsTrigger>
-              <TabsTrigger value="wishlist">Wishlist</TabsTrigger>
             </TabsList>
 
             <TabsContent value="details" className="mt-6">
@@ -455,45 +437,6 @@ export default function Profile() {
                       </Card>
                     );
                   })
-                )}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="wishlist" className="mt-6">
-              <div className="space-y-4">
-                {wishlistWithDetails.length === 0 ? (
-                  <Card className="p-12 text-center">
-                    <Heart className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-xl font-semibold mb-2">No Wishlist Items</h3>
-                    <p className="text-muted-foreground mb-6">
-                      You haven't added any products to your wishlist
-                    </p>
-                    <Button asChild>
-                      <a href="/wishlist">
-                        View Wishlist Page
-                      </a>
-                    </Button>
-                  </Card>
-                ) : (
-                  wishlistWithDetails.map((item: any) => (
-                    <Card
-                      key={item.id}
-                      className="p-4 hover-elevate cursor-pointer"
-                      onClick={() => setLocation(`/loading?redirect=${encodeURIComponent(`/shop?scroll=${item.productId}`)}`)}
-                      data-testid={`card-wishlist-${item.id}`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <Heart className="h-5 w-5 text-red-500 fill-red-500" />
-                          <div>
-                            <p className="font-mono text-xs text-muted-foreground">{item.productId}</p>
-                            <p className="font-medium">{item.name}</p>
-                          </div>
-                        </div>
-                        <p className="text-lg font-bold">₹{item.price.toLocaleString()}</p>
-                      </div>
-                    </Card>
-                  ))
                 )}
               </div>
             </TabsContent>
