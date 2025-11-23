@@ -231,7 +231,8 @@ export default function ProductTracking() {
     return statusMap[matchedOrder.status] || statusMap["placed"];
   };
 
-  const trackingEvents = trackingData?.events || generateTrackingEvents();
+  // Always prioritize dynamically generated events based on actual order status
+  const trackingEvents = generateTrackingEvents().length > 0 ? generateTrackingEvents() : (trackingData?.events || []);
 
   const handleSearch = () => {
     if (!searchId.trim()) return;
