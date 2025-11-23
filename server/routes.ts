@@ -416,6 +416,137 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ============ WISHLIST ROUTES ============
+
+  // Get user's wishlist
+  app.get("/api/wishlist", authMiddleware, async (req: any, res) => {
+    try {
+      const wishlistItems = await storage.getWishlistByUser(req.user.userId);
+      res.json(wishlistItems);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch wishlist" });
+    }
+  });
+
+  // Add product to wishlist
+  app.post("/api/wishlist/:productId", authMiddleware, async (req: any, res) => {
+    try {
+      const wishlistItem = await storage.addToWishlist(req.user.userId, req.params.productId);
+      res.json(wishlistItem);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to add to wishlist" });
+    }
+  });
+
+  // Remove product from wishlist
+  app.delete("/api/wishlist/:productId", authMiddleware, async (req: any, res) => {
+    try {
+      await storage.removeFromWishlist(req.user.userId, req.params.productId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to remove from wishlist" });
+    }
+  });
+
+  // ============ SUPPORT CHAT ROUTES ============
+
+  // Get or create support conversation for customer
+  app.get("/api/support/conversation", authMiddleware, async (req: any, res) => {
+    try {
+      let conversations = await storage.listSupportConversationsByCustomer(req.user.userId);
+      
+      if (conversations.length === 0) {
+        const newConversation = await storage.createSupportConversation(req.user.userId);
+        conversations = [newConversation];
+      }
+      
+      res.json(conversations[0]);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get conversation" });
+    }
+  });
+
+  // Get all support conversations (admin only)
+  app.get("/api/support/conversations", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "admin") {
+        return res.status(403).json({ error: "Admin access required" });
+      }
+      const conversations = await storage.listAllSupportConversations();
+      res.json(conversations);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch conversations" });
+    }
+  });
+
+  // Get messages for a conversation
+  app.get("/api/support/messages/:conversationId", authMiddleware, async (req: any, res) => {
+    try {
+      const messages = await storage.getMessagesByConversation(req.params.conversationId);
+      res.json(messages);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch messages" });
+    }
+  });
+
+  // Send message in conversation
+  app.post("/api/support/messages", authMiddleware, async (req: any, res) => {
+    try {
+      const { conversationId, content } = req.body;
+      
+      if (!conversationId || !content) {
+        return res.status(400).json({ error: "Conversation ID and content required" });
+      }
+      
+      const message = await storage.sendMessage(conversationId, req.user.userId, content);
+      res.json(message);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
+  // Mark messages as read
+  app.post("/api/support/messages/read/:conversationId", authMiddleware, async (req: any, res) => {
+    try {
+      await storage.markMessagesAsRead(req.params.conversationId, req.user.userId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to mark messages as read" });
+    }
+  });
+
+  // ============ ADDRESSES ROUTES ============
+
+  // Get user's addresses
+  app.get("/api/addresses", authMiddleware, async (req: any, res) => {
+    try {
+      const addresses = await storage.listAddressesByUser(req.user.userId);
+      res.json(addresses);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch addresses" });
+    }
+  });
+
+  // Create new address
+  app.post("/api/addresses", authMiddleware, async (req: any, res) => {
+    try {
+      const { street, city, state, zipCode, country } = req.body;
+      
+      const address = await storage.createAddress({
+        userId: req.user.userId,
+        street,
+        city,
+        state,
+        zipCode,
+        country,
+      });
+      
+      res.json(address);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create address" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
