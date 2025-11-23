@@ -30,6 +30,7 @@ import {
   ArrowLeft,
   AlertCircle,
   X,
+  ShoppingCart,
 } from "lucide-react";
 
 const cancelReasons = [
@@ -85,8 +86,8 @@ export default function OrderTracking() {
     wishlistItems.some((item) => item.productId === order.productId)
   );
 
-  // Get currently selected order or use URL param
-  const order = allOrders.find((o) => o.orderId === selectedOrderId);
+  // Get currently selected order from filtered orders or use URL param
+  const order = filteredOrders.find((o) => o.orderId === selectedOrderId);
   const isLoading = ordersLoading;
 
   // Fetch product details
