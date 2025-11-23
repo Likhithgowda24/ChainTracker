@@ -66,6 +66,25 @@ export default function OrderTracking() {
     },
   });
 
+  // Fetch wishlist
+  const { data: wishlistItems = [] } = useQuery<any[]>({
+    queryKey: ["/api/wishlist"],
+    queryFn: async () => {
+      const response = await fetch(`/api/wishlist`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+        },
+      });
+      if (!response.ok) throw new Error("Wishlist not found");
+      return response.json();
+    },
+  });
+
+  // Filter orders to only include those with products in wishlist
+  const filteredOrders = allOrders.filter((order) =>
+    wishlistItems.some((item) => item.productId === order.productId)
+  );
+
   // Get currently selected order or use URL param
   const order = allOrders.find((o) => o.orderId === selectedOrderId);
   const isLoading = ordersLoading;
@@ -124,7 +143,7 @@ export default function OrderTracking() {
     );
   }
 
-  if (allOrders.length === 0) {
+  if (filteredOrders.length === 0) {
     return (
       <motion.div
         initial={{ opacity: 0 }}
@@ -134,7 +153,7 @@ export default function OrderTracking() {
         <Package className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
         <h2 className="text-2xl font-bold mb-2">No Orders Yet</h2>
         <p className="text-muted-foreground mb-6">
-          You haven't placed any orders yet.
+          You haven't placed any orders for wishlisted products yet.
         </p>
         <Button onClick={() => setLocation("/shop")}>
           <ShoppingCart className="h-4 w-4 mr-2" />
@@ -159,7 +178,7 @@ export default function OrderTracking() {
         </div>
 
         <div className="grid gap-4">
-          {allOrders.map((o: any) => {
+          {filteredOrders.map((o: any) => {
             const prod = Array.isArray(product) ? null : product;
             return (
               <Card
