@@ -84,6 +84,7 @@ export default function ProductTracking() {
   const { data: matchedOrder } = useQuery({
     queryKey: ["/api/orders", searchId],
     enabled: showTracking && !!searchId && !searchId.toUpperCase().startsWith("PROD-"),
+    refetchInterval: 5000,
   });
 
   useEffect(() => {
