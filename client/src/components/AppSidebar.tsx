@@ -101,7 +101,7 @@ export function AppSidebar() {
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title} className="sidebar-menu-item">
                   {item.title === "Shop" ? (
-                    <SidebarMenuButton isActive={location === item.url} onClick={handleShopClick}>
+                    <SidebarMenuButton isActive={location === item.url} onClick={handleShopClick} data-testid="link-shop">
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
