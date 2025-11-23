@@ -56,11 +56,13 @@ export default function Dashboard() {
     queryKey: ["/api/dashboard/metrics"],
     enabled: isCustomer,
     retry: false,
+    refetchInterval: 5000,
   });
 
   const { data: orders = [] } = useQuery<Order[]>({
     queryKey: ["/api/orders"],
     enabled: isCustomer,
+    refetchInterval: 5000,
   });
 
   // Fetch products from database
@@ -107,11 +109,11 @@ export default function Dashboard() {
         },
         { 
           title: "In Transit", 
-          value: customerMetrics?.inTransit?.toString() || "0", 
+          value: (orders.filter((o: Order) => o.status === "in-transit" || o.status === "confirmed").length).toString(), 
           icon: Truck, 
           trend: { value: 0, isPositive: true },
           onClick: () => {
-            const inTransitOrder = orders.find((o: Order) => o.status === "confirmed");
+            const inTransitOrder = orders.find((o: Order) => o.status === "in-transit" || o.status === "confirmed");
             if (inTransitOrder) {
               setSelectedOrder(inTransitOrder);
               setOrderDialogOpen(true);
@@ -180,7 +182,7 @@ export default function Dashboard() {
     
     // Add shipment in transit activities
     if (orders && orders.length > 0) {
-      const transitOrders = orders.filter((o: Order) => o.status === "confirmed" || o.status === "shipped");
+      const transitOrders = orders.filter((o: Order) => o.status === "in-transit" || o.status === "confirmed" || o.status === "shipped");
       transitOrders.slice(0, 2).forEach((order) => {
         acts.push({
           id: `shipment-${order.id}`,
@@ -221,7 +223,7 @@ export default function Dashboard() {
 
     return orders
       .filter((order: Order) => 
-        order.status === "confirmed" || order.status === "shipped" || order.status === "delivered"
+        order.status === "in-transit" || order.status === "confirmed" || order.status === "shipped" || order.status === "delivered"
       )
       .slice(0, 4)
       .map((order: Order) => {
@@ -234,9 +236,9 @@ export default function Dashboard() {
         } else if (order.status === "shipped") {
           shipmentStatus = "shipped";
           currentLocation = "Sorting Center";
-        } else if (order.status === "confirmed") {
+        } else if (order.status === "in-transit" || order.status === "confirmed") {
           shipmentStatus = "in-transit";
-          currentLocation = "Distribution Center";
+          currentLocation = order.status === "in-transit" ? "In Transit Hub" : "Distribution Center";
         }
 
         // Calculate estimated delivery (mock: 3-5 days from order)
