@@ -173,7 +173,7 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center glowing-bg">
+      <div className="fixed inset-0 flex items-center justify-center glowing-bg overflow-hidden">
         <div className="text-center">
           <div className="animate-pulse text-2xl font-bold glowing-text">
             Supply Chain Tracker
@@ -185,32 +185,38 @@ function App() {
 
   if (showSplash && !isAuthenticated) {
     return (
-      <ThemeProvider>
-        <TooltipProvider>
-          <SplashScreen onComplete={() => setShowSplash(false)} />
-          <Toaster />
-        </TooltipProvider>
-      </ThemeProvider>
+      <div className="fixed inset-0 overflow-hidden">
+        <ThemeProvider>
+          <TooltipProvider>
+            <SplashScreen onComplete={() => setShowSplash(false)} />
+            <Toaster />
+          </TooltipProvider>
+        </ThemeProvider>
+      </div>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <TooltipProvider>
-            <Login />
-            <Toaster />
-          </TooltipProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
+      <div className="fixed inset-0 overflow-hidden">
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <TooltipProvider>
+              <Login />
+              <Toaster />
+            </TooltipProvider>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </div>
     );
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthenticatedApp />
-    </QueryClientProvider>
+    <div className="fixed inset-0 overflow-hidden">
+      <QueryClientProvider client={queryClient}>
+        <AuthenticatedApp />
+      </QueryClientProvider>
+    </div>
   );
 }
 
