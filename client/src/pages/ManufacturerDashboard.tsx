@@ -1,13 +1,16 @@
-import { Package, TrendingUp, Users, Factory, Plus, Search } from "lucide-react";
+import { Package, TrendingUp, Users, Factory, Plus, Search, X } from "lucide-react";
 import { QuickStatsCard } from "@/components/QuickStatsCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 import { useState } from "react";
 
 export default function ManufacturerDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedStat, setSelectedStat] = useState<string | null>(null);
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -36,24 +39,40 @@ export default function ManufacturerDashboard() {
       value: "128", 
       icon: Package, 
       trend: { value: 15.3, isPositive: true },
+      onClick: () => {
+        setSelectedStat("Total Products");
+        setDetailsDialogOpen(true);
+      }
     },
     { 
       title: "Active Orders", 
       value: "47", 
       icon: TrendingUp, 
       trend: { value: 8.2, isPositive: true },
+      onClick: () => {
+        setSelectedStat("Active Orders");
+        setDetailsDialogOpen(true);
+      }
     },
     { 
       title: "Total Retailers", 
       value: "34", 
       icon: Users, 
       trend: { value: 5.1, isPositive: true },
+      onClick: () => {
+        setSelectedStat("Total Retailers");
+        setDetailsDialogOpen(true);
+      }
     },
     { 
       title: "Production Rate", 
       value: "94%", 
       icon: Factory, 
       trend: { value: 2.3, isPositive: true },
+      onClick: () => {
+        setSelectedStat("Production Rate");
+        setDetailsDialogOpen(true);
+      }
     },
   ];
 
@@ -69,6 +88,153 @@ export default function ManufacturerDashboard() {
     { id: "ORD-002", product: "Electronics Module B", retailer: "Global Supply", quantity: 75, dueDate: "2025-12-18" },
     { id: "ORD-003", product: "Advanced Sensor C", retailer: "Electronics Hub", quantity: 50, dueDate: "2025-12-20" },
   ];
+
+  const renderStatDetails = () => {
+    switch(selectedStat) {
+      case "Total Products":
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 bg-secondary/30 rounded-lg">
+                <p className="text-muted-foreground text-sm">In Stock</p>
+                <p className="text-2xl font-bold text-primary">85</p>
+              </div>
+              <div className="p-4 bg-secondary/30 rounded-lg">
+                <p className="text-muted-foreground text-sm">In Production</p>
+                <p className="text-2xl font-bold text-primary">43</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="font-semibold">Top Products:</p>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
+                  <span>Industrial Component A</span>
+                  <span className="font-medium">500 units</span>
+                </div>
+                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
+                  <span>Electronics Module B</span>
+                  <span className="font-medium">250 units</span>
+                </div>
+                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
+                  <span>Advanced Sensor C</span>
+                  <span className="font-medium">150 units</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      case "Active Orders":
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 bg-secondary/30 rounded-lg">
+                <p className="text-muted-foreground text-sm">Pending</p>
+                <p className="text-2xl font-bold text-yellow-600">23</p>
+              </div>
+              <div className="p-4 bg-secondary/30 rounded-lg">
+                <p className="text-muted-foreground text-sm">In Progress</p>
+                <p className="text-2xl font-bold text-blue-600">24</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="font-semibold">Recent Orders:</p>
+              <div className="space-y-2">
+                {pendingOrders.map((order) => (
+                  <div key={order.id} className="p-2 hover:bg-secondary/20 rounded text-sm">
+                    <div className="flex justify-between">
+                      <span className="font-medium">{order.id}</span>
+                      <span className="text-muted-foreground">{order.quantity} units</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{order.retailer}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      case "Total Retailers":
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 bg-secondary/30 rounded-lg">
+                <p className="text-muted-foreground text-sm">Active</p>
+                <p className="text-2xl font-bold text-primary">32</p>
+              </div>
+              <div className="p-4 bg-secondary/30 rounded-lg">
+                <p className="text-muted-foreground text-sm">Inactive</p>
+                <p className="text-2xl font-bold text-muted-foreground">2</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="font-semibold">Top Retailers by Orders:</p>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
+                  <span>Tech Retail Co</span>
+                  <span className="font-medium">15 orders</span>
+                </div>
+                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
+                  <span>Global Supply</span>
+                  <span className="font-medium">12 orders</span>
+                </div>
+                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
+                  <span>Electronics Hub</span>
+                  <span className="font-medium">8 orders</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      case "Production Rate":
+        return (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 bg-secondary/30 rounded-lg">
+                <p className="text-muted-foreground text-sm">On Schedule</p>
+                <p className="text-2xl font-bold text-green-600">89%</p>
+              </div>
+              <div className="p-4 bg-secondary/30 rounded-lg">
+                <p className="text-muted-foreground text-sm">Delayed</p>
+                <p className="text-2xl font-bold text-red-600">5%</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="font-semibold">Production Status:</p>
+              <div className="space-y-2">
+                <div className="p-2 hover:bg-secondary/20 rounded">
+                  <div className="flex justify-between text-sm mb-1">
+                    <span>In Production</span>
+                    <span className="font-medium">45%</span>
+                  </div>
+                  <div className="w-full bg-secondary rounded-full h-2">
+                    <div className="bg-blue-500 h-2 rounded-full" style={{width: '45%'}}></div>
+                  </div>
+                </div>
+                <div className="p-2 hover:bg-secondary/20 rounded">
+                  <div className="flex justify-between text-sm mb-1">
+                    <span>Quality Check</span>
+                    <span className="font-medium">35%</span>
+                  </div>
+                  <div className="w-full bg-secondary rounded-full h-2">
+                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: '35%'}}></div>
+                  </div>
+                </div>
+                <div className="p-2 hover:bg-secondary/20 rounded">
+                  <div className="flex justify-between text-sm mb-1">
+                    <span>Ready to Ship</span>
+                    <span className="font-medium">20%</span>
+                  </div>
+                  <div className="w-full bg-secondary rounded-full h-2">
+                    <div className="bg-green-500 h-2 rounded-full" style={{width: '20%'}}></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
 
   return (
     <motion.div
@@ -92,7 +258,9 @@ export default function ManufacturerDashboard() {
       {/* Stats Cards */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, index) => (
-          <QuickStatsCard key={index} {...stat} />
+          <div key={index} onClick={stat.onClick} className="cursor-pointer">
+            <QuickStatsCard {...stat} />
+          </div>
         ))}
       </motion.div>
 
@@ -171,6 +339,18 @@ export default function ManufacturerDashboard() {
           </div>
         </motion.div>
       </div>
+
+      {/* Details Dialog */}
+      <Dialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{selectedStat}</DialogTitle>
+          </DialogHeader>
+          <div className="mt-4">
+            {renderStatDetails()}
+          </div>
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 }
