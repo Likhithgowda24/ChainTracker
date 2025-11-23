@@ -32,7 +32,12 @@ export default function MyProducts() {
         },
       });
       if (!response.ok) throw new Error("Failed to fetch products");
-      return response.json();
+      const data = await response.json();
+      return data.map((product: any) => ({
+        ...product,
+        price: typeof product.price === 'number' ? product.price : parseFloat(String(product.price) || '0'),
+        stock: typeof product.stock === 'number' ? product.stock : parseInt(String(product.stock) || '0'),
+      }));
     },
   });
 
@@ -125,7 +130,7 @@ export default function MyProducts() {
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Price</p>
-                        <p className="font-semibold" data-testid={`text-product-price-${product.id}`}>${product.price.toFixed(2)}</p>
+                        <p className="font-semibold" data-testid={`text-product-price-${product.id}`}>${typeof product.price === 'number' ? product.price.toFixed(2) : parseFloat(String(product.price)).toFixed(2)}</p>
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Stock</p>
