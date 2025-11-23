@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Heart, ShoppingCart, Trash2, Package } from "lucide-react";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -35,6 +36,7 @@ const mockProducts = [
 
 export default function WishlistPage() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   
   // Check if user is logged in
   const accessToken = localStorage.getItem("accessToken");
@@ -164,7 +166,7 @@ export default function WishlistPage() {
               key={product.id}
               className="overflow-hidden hover-elevate cursor-pointer"
               data-testid={`card-wishlist-${product.id}`}
-              onClick={() => window.location.href = `/shop?scroll=${product.productId}`}
+              onClick={() => setLocation(`/loading?redirect=${encodeURIComponent(`/shop?scroll=${product.productId}`)}`)}
             >
               <div className="relative h-48 bg-muted">
                 <img

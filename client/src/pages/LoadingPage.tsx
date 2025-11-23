@@ -5,7 +5,8 @@ import { useLocation } from "wouter";
 export default function LoadingPage() {
   const [, setLocation] = useLocation();
   const params = new URLSearchParams(window.location.search);
-  const redirectTo = params.get("redirect") || "/";
+  const encodedRedirect = params.get("redirect") || "/";
+  const redirectTo = decodeURIComponent(encodedRedirect);
 
   useEffect(() => {
     const timer = setTimeout(() => {

@@ -479,7 +479,7 @@ export default function Profile() {
                     <Card
                       key={item.id}
                       className="p-4 hover-elevate cursor-pointer"
-                      onClick={() => window.location.href = `/shop?scroll=${item.productId}`}
+                      onClick={() => setLocation(`/loading?redirect=${encodeURIComponent(`/shop?scroll=${item.productId}`)}`)}
                       data-testid={`card-wishlist-${item.id}`}
                     >
                       <div className="flex items-center justify-between">
