@@ -65,6 +65,7 @@ export default function OrderTracking() {
       if (!response.ok) throw new Error("Orders not found");
       return response.json();
     },
+    refetchInterval: 5000,
   });
 
   // Fetch products from database
