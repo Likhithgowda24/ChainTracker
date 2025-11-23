@@ -1,6 +1,6 @@
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -33,6 +33,85 @@ function Router() {
       <Route path="/settings" component={Profile} />
       <Route component={NotFound} />
     </Switch>
+  );
+}
+
+function AuthenticatedApp() {
+  const { data: userData } = useQuery<{
+    id: string;
+    username: string;
+    email: string;
+    avatar?: string;
+  }>({
+    queryKey: ["/api/auth/me"],
+  });
+
+  const user = {
+    name: userData?.username || localStorage.getItem("username") || "User",
+    email: userData?.email || localStorage.getItem("email") || "user@example.com",
+    avatar: userData?.avatar,
+  };
+
+  const mockNotifications = [
+    {
+      id: "1",
+      type: "order" as const,
+      title: "New Order Placed",
+      message: "Order #SCT-2024-001 has been placed",
+      time: "2 min ago",
+      read: false,
+    },
+    {
+      id: "2",
+      type: "support" as const,
+      title: "Support Ticket",
+      message: "Customer raised a support ticket",
+      time: "15 min ago",
+      read: false,
+    },
+  ];
+
+  const style = {
+    "--sidebar-width": "16rem",
+    "--sidebar-width-icon": "3rem",
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("role");
+    localStorage.removeItem("username");
+    localStorage.removeItem("email");
+    window.location.href = "/";
+  };
+
+  return (
+    <ThemeProvider>
+      <TooltipProvider>
+        <SidebarProvider style={style as React.CSSProperties}>
+          <TutorialWrapper>
+            <div className="flex h-screen w-screen glowing-bg overflow-hidden">
+              <AppSidebar />
+              <div className="flex flex-col flex-1 overflow-hidden">
+                <TopBar
+                  user={user}
+                  notifications={mockNotifications}
+                  onSearch={(query) => console.log("Search:", query)}
+                  onLogout={handleLogout}
+                />
+                <main className="flex-1 overflow-auto">
+                  <div className="p-8 h-full">
+                    <Router />
+                  </div>
+                </main>
+              </div>
+            </div>
+            <PrimeAIWidget />
+          </TutorialWrapper>
+        </SidebarProvider>
+        <Toaster />
+      </TooltipProvider>
+    </ThemeProvider>
   );
 }
 
@@ -72,72 +151,9 @@ function App() {
     );
   }
 
-  const mockUser = {
-    name: localStorage.getItem("username") || "User",
-    email: localStorage.getItem("email") || "user@example.com",
-  };
-
-  const mockNotifications = [
-    {
-      id: "1",
-      type: "order" as const,
-      title: "New Order Placed",
-      message: "Order #SCT-2024-001 has been placed",
-      time: "2 min ago",
-      read: false,
-    },
-    {
-      id: "2",
-      type: "support" as const,
-      title: "Support Ticket",
-      message: "Customer raised a support ticket",
-      time: "15 min ago",
-      read: false,
-    },
-  ];
-
-  const style = {
-    "--sidebar-width": "16rem",
-    "--sidebar-width-icon": "3rem",
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("role");
-    localStorage.removeItem("username");
-    localStorage.removeItem("email");
-    window.location.href = "/";
-  };
-
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <TooltipProvider>
-          <SidebarProvider style={style as React.CSSProperties}>
-            <TutorialWrapper>
-              <div className="flex h-screen w-screen glowing-bg overflow-hidden">
-                <AppSidebar />
-                <div className="flex flex-col flex-1 overflow-hidden">
-                  <TopBar
-                    user={mockUser}
-                    notifications={mockNotifications}
-                    onSearch={(query) => console.log("Search:", query)}
-                    onLogout={handleLogout}
-                  />
-                  <main className="flex-1 overflow-auto">
-                    <div className="p-8 h-full">
-                      <Router />
-                    </div>
-                  </main>
-                </div>
-              </div>
-              <PrimeAIWidget />
-            </TutorialWrapper>
-          </SidebarProvider>
-          <Toaster />
-        </TooltipProvider>
-      </ThemeProvider>
+      <AuthenticatedApp />
     </QueryClientProvider>
   );
 }
