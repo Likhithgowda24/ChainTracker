@@ -743,6 +743,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ============ RETAILERS ROUTES ============
+
+  // List retailers who ordered from this manufacturer
+  app.get("/api/retailers", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can view retailers" });
+      }
+
+      const retailers = await storage.listRetailersByManufacturer(req.user.userId);
+      res.json(retailers);
+    } catch (error) {
+      console.error("Retailers fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch retailers" });
+    }
+  });
+
   // ============ ADDRESSES ROUTES ============
 
   // Get user's addresses

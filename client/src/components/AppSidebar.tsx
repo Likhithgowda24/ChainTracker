@@ -9,7 +9,8 @@ import {
   MapPin,
   Plus,
   Box,
-  Archive
+  Archive,
+  Store
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMemo } from "react";
@@ -63,6 +64,12 @@ const allMenuItems: MenuItem[] = [
     url: "/customers",
     icon: Users,
     roles: ["manufacturer", "retailer", "supplier", "admin"],
+  },
+  {
+    title: "Retailers",
+    url: "/retailers",
+    icon: Store,
+    roles: ["manufacturer", "admin"],
   },
   {
     title: "Analytics",

@@ -592,6 +592,42 @@ export class DbStorage implements IStorage {
 
     return Array.from(customerMap.values());
   }
+
+  // Get retailers who ordered products from a manufacturer
+  async listRetailersByManufacturer(manufacturerId: string): Promise<any[]> {
+    // Get all products for this manufacturer
+    const manuProducts = await this.db.select().from(products).where(eq(products.manufacturerId, manufacturerId));
+    const productIds = manuProducts.map(p => p.productId);
+    
+    if (productIds.length === 0) return [];
+    
+    // Get all orders for these products by retailers
+    const allOrders = await this.db.select().from(orders).where(
+      (col: any) => productIds.includes(col.productId)
+    );
+    
+    // Get unique retailer user IDs from orders
+    const retailerIds = [...new Set(allOrders.map(o => o.userId))];
+    
+    // Get retailer details for these users
+    const retailerMap = new Map<string, any>();
+    for (const retailerId of retailerIds) {
+      const user = await this.db.select().from(users).where(eq(users.id, retailerId)).limit(1);
+      if (user[0] && (user[0].userRole === 'retailer' || user[0].userRole === 'supplier')) {
+        const orderCount = allOrders.filter(o => o.userId === retailerId).length;
+        retailerMap.set(retailerId, {
+          id: retailerId,
+          name: user[0].username,
+          email: user[0].email,
+          totalOrders: orderCount,
+          joinedDate: new Date(user[0].createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
+          status: 'active' as const,
+        });
+      }
+    }
+
+    return Array.from(retailerMap.values());
+  }
 }
 
 export const storage = new DbStorage();

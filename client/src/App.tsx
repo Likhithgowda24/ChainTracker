@@ -21,6 +21,7 @@ import SplashScreen from "@/pages/SplashScreen";
 import Shop from "@/pages/Shop";
 import Wishlist from "@/pages/Wishlist";
 import Customers from "@/pages/Customers";
+import Retailers from "@/pages/Retailers";
 import Analytics from "@/pages/Analytics";
 import Support from "@/pages/Support";
 import Profile from "@/pages/Profile";
@@ -51,6 +52,7 @@ function Router() {
       <Route path="/shop" component={Shop} />
       <Route path="/wishlist" component={Wishlist} />
       <Route path="/customers" component={Customers} />
+      <Route path="/retailers" component={Retailers} />
       <Route path="/analytics" component={Analytics} />
       <Route path="/support" component={Support} />
       <Route path="/profile" component={Profile} />
