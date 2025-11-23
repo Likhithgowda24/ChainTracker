@@ -8,12 +8,14 @@ import { ShipmentDetailsDialog } from "@/components/ShipmentDetailsDialog";
 import { ActivityDetailsDialog } from "@/components/ActivityDetailsDialog";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { useState } from "react";
 import type { Order } from "@shared/schema";
 import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
 import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedShipment, setSelectedShipment] = useState<any>(null);
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
@@ -203,7 +205,7 @@ export default function Dashboard() {
                 <ProductCard
                   key={product.id}
                   {...product}
-                  onOrder={(id, qty) => window.location.href = `/shop?productId=${id}`}
+                  onOrder={(id, qty) => setLocation(`/loading?redirect=${encodeURIComponent(`/shop?scroll=${id}`)}`)}
                   onWishlist={(id) => {
                     const token = localStorage.getItem("accessToken");
                     if (!token) {
