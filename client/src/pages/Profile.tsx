@@ -71,12 +71,6 @@ export default function Profile() {
     }
   }, [userData, storedRole]);
 
-  // Fetch orders from API
-  const { data: ordersData = [] } = useQuery<any[]>({
-    queryKey: ["/api/orders"],
-    enabled: !!userId,
-    retry: false,
-  });
 
   // Fetch products from API to show product names in wishlist
   const { data: productsData = [] } = useQuery<any[]>({
@@ -328,7 +322,6 @@ export default function Profile() {
           <Tabs defaultValue="details">
             <TabsList>
               <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="orders">Orders</TabsTrigger>
             </TabsList>
 
             <TabsContent value="details" className="mt-6">
@@ -374,71 +367,6 @@ export default function Profile() {
                   </Button>
                 </form>
               </Card>
-            </TabsContent>
-
-            <TabsContent value="orders" className="mt-6">
-              <div className="space-y-4">
-                {ordersData.length === 0 ? (
-                  <Card className="p-12 text-center">
-                    <Package className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-xl font-semibold mb-2">No Orders Yet</h3>
-                    <p className="text-muted-foreground mb-6">
-                      You haven't placed any orders yet
-                    </p>
-                    <Button asChild>
-                      <a href="/shop">
-                        Start Shopping
-                      </a>
-                    </Button>
-                  </Card>
-                ) : (
-                  ordersData.map((order: any) => {
-                    const product = productsData.find((p: any) => p.productId === order.productId);
-                    return (
-                      <Card
-                        key={order.id}
-                        className="p-4 hover-elevate cursor-pointer"
-                        data-testid={`card-order-${order.id}`}
-                        onClick={() => setLocation(`/loading?redirect=/order?orderId=${order.orderId}`)}
-                      >
-                        <div className="flex flex-col gap-3">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <Package className="h-5 w-5 text-primary" />
-                              <div>
-                                <p className="font-mono text-sm">{order.orderId}</p>
-                                <p className="font-medium">{product?.name || "Product"}</p>
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <Badge className="capitalize">
-                                {order.status}
-                              </Badge>
-                              <p className="text-xs text-muted-foreground mt-1">
-                                {new Date(order.createdAt).toLocaleDateString()}
-                              </p>
-                            </div>
-                          </div>
-                          {order.shippingAddress && (
-                            <div className="text-sm text-muted-foreground border-t pt-3">
-                              <p className="font-medium text-foreground mb-1">Shipping Address:</p>
-                              <p>{order.shippingAddress.street}</p>
-                              <p>{order.shippingAddress.city}, {order.shippingAddress.state} - {order.shippingAddress.zipCode}</p>
-                              <p>{order.shippingAddress.country}</p>
-                            </div>
-                          )}
-                          <div className="flex items-center justify-between border-t pt-3">
-                            <p className="text-sm text-muted-foreground">
-                              Quantity: {order.quantity}
-                            </p>
-                            <p className="text-lg font-bold">₹{parseFloat(order.totalPrice).toLocaleString()}</p>
-                          </div>
-                        </div>
-                      </Card>
-                    );
-                  })
-                )}
-              </div>
             </TabsContent>
           </Tabs>
         </div>
