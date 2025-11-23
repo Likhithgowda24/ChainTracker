@@ -1,8 +1,9 @@
 import { ProductCard } from "@/components/ProductCard";
+import { ProductDetailModal } from "@/components/ProductDetailModal";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -25,6 +26,10 @@ export default function Shop() {
   // Address dialog state
   const [addressDialogOpen, setAddressDialogOpen] = useState(false);
   const [pendingOrder, setPendingOrder] = useState<{ productId: string; quantity: number } | null>(null);
+
+  // Product detail modal state
+  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const products = [
     {
@@ -81,6 +86,20 @@ export default function Shop() {
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     p.id.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  // Check for scroll parameter and open product modal
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const scrollProductId = params.get("scroll");
+    
+    if (scrollProductId) {
+      const product = products.find((p) => p.id === scrollProductId);
+      if (product) {
+        setSelectedProduct(product);
+        setModalOpen(true);
+      }
+    }
+  }, []);
 
   // Order mutation
   const orderMutation = useMutation({
@@ -219,6 +238,14 @@ export default function Shop() {
         onOpenChange={setAddressDialogOpen}
         onSubmit={handleAddressSubmit}
         isSubmitting={orderMutation.isPending}
+      />
+
+      <ProductDetailModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        product={selectedProduct}
+        onOrder={handleOrder}
+        onWishlist={handleWishlist}
       />
     </motion.div>
   );
