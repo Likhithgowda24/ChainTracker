@@ -1,0 +1,164 @@
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Heart, ShoppingCart, Trash2, Package } from "lucide-react";
+import { motion } from "framer-motion";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { Wishlist, Product } from "@shared/schema";
+
+import laptopImage from "@assets/generated_images/modern_aluminum_laptop.png";
+import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
+import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
+import smartwatchImage from "@assets/generated_images/elegant_smartwatch.png";
+import speakerImage from "@assets/generated_images/premium_portable_speaker.png";
+
+const productImages: Record<string, string> = {
+  "PROD-10001": laptopImage,
+  "PROD-10002": smartphoneImage,
+  "PROD-10003": headphonesImage,
+  "PROD-10004": smartwatchImage,
+  "PROD-10005": speakerImage,
+};
+
+export default function WishlistPage() {
+  const { toast } = useToast();
+
+  const { data: wishlistItems = [], isLoading } = useQuery<Wishlist[]>({
+    queryKey: ["/api/wishlist"],
+  });
+
+  const { data: products = [] } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+  });
+
+  const removeFromWishlistMutation = useMutation({
+    mutationFn: async (productId: string) => {
+      return await apiRequest(`/api/wishlist/${productId}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/wishlist"] });
+      toast({
+        title: "Removed from wishlist",
+        description: "Product has been removed from your wishlist",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to remove product from wishlist",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const wishlistProducts = products.filter((product) =>
+    wishlistItems.some((item) => item.productId === product.id)
+  );
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <Package className="h-12 w-12 mx-auto mb-3 text-muted-foreground animate-pulse" />
+          <p className="text-muted-foreground">Loading wishlist...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="space-y-8"
+    >
+      <div>
+        <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
+          <Heart className="h-10 w-10 text-primary fill-primary" />
+          My Wishlist
+        </h1>
+        <p className="text-muted-foreground">
+          Products you've saved for later
+        </p>
+      </div>
+
+      {wishlistProducts.length === 0 ? (
+        <Card className="p-12 text-center">
+          <Heart className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-xl font-semibold mb-2">Your wishlist is empty</h3>
+          <p className="text-muted-foreground mb-6">
+            Save products you love to your wishlist
+          </p>
+          <Button asChild>
+            <a href="/shop">
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              Browse Products
+            </a>
+          </Button>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {wishlistProducts.map((product) => (
+            <Card
+              key={product.id}
+              className="overflow-hidden hover-elevate"
+              data-testid={`card-wishlist-${product.id}`}
+            >
+              <div className="relative h-48 bg-muted">
+                <img
+                  src={productImages[product.productId] || laptopImage}
+                  alt={product.name}
+                  className="w-full h-full object-cover"
+                />
+                <Button
+                  size="icon"
+                  variant="destructive"
+                  className="absolute top-2 right-2"
+                  onClick={() => removeFromWishlistMutation.mutate(product.id)}
+                  data-testid={`button-remove-wishlist-${product.id}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <div className="p-6 space-y-4">
+                <div>
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="font-semibold text-lg">{product.name}</h3>
+                    <Badge variant="secondary" className="ml-2">
+                      ${product.price}
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground line-clamp-2">
+                    {product.description}
+                  </p>
+                </div>
+
+                <div className="flex gap-2">
+                  <Button
+                    className="flex-1"
+                    data-testid={`button-order-wishlist-${product.id}`}
+                  >
+                    <ShoppingCart className="h-4 w-4 mr-2" />
+                    Order Now
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <div className="text-center">
+        <p className="text-sm text-muted-foreground">
+          {wishlistProducts.length} {wishlistProducts.length === 1 ? "item" : "items"} in your wishlist
+        </p>
+      </div>
+    </motion.div>
+  );
+}
