@@ -259,21 +259,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Only manufacturers can create products" });
       }
 
-      const { name, price, category, stock, description } = req.body;
+      const { name, sku, description, quantity, unitPrice } = req.body;
+      
+      if (!name || !sku || quantity === undefined || unitPrice === undefined) {
+        return res.status(400).json({ error: "Name, SKU, quantity, and unit price are required" });
+      }
+
       const productId = generateProductId();
 
       const product = await storage.createProduct({
         productId,
         name,
-        price,
-        category,
-        stock,
+        sku,
         description,
+        price: unitPrice,
+        stock: quantity,
         manufacturerId: req.user.userId,
       });
 
       res.status(201).json(product);
     } catch (error) {
+      console.error("Product creation error:", error);
       res.status(500).json({ error: "Failed to create product" });
     }
   });
