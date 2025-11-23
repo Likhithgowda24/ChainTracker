@@ -86,11 +86,16 @@ export default function Dashboard() {
     },
   });
 
+  // Calculate filtered orders count (only orders with products that have images)
+  const filteredOrders = orders.filter((order) =>
+    dbProducts.some((product) => product.productId === order.productId)
+  );
+
   const stats = isCustomer
     ? [
         { 
           title: "Orders Placed", 
-          value: customerMetrics?.ordersPlaced?.toString() || "0", 
+          value: filteredOrders.length.toString(), 
           icon: ShoppingCart, 
           trend: { value: 0, isPositive: true },
           onClick: () => {
