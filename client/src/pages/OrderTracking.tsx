@@ -50,22 +50,25 @@ export default function OrderTracking() {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelDetails, setCancelDetails] = useState("");
+  const [selectedOrderId, setSelectedOrderId] = useState(orderId);
 
-  // Fetch order details
-  const { data: order, isLoading } = useQuery<any>({
-    queryKey: ["/api/orders", orderId],
+  // Fetch all orders
+  const { data: allOrders = [], isLoading: ordersLoading } = useQuery<any[]>({
+    queryKey: ["/api/orders"],
     queryFn: async () => {
       const response = await fetch(`/api/orders`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
         },
       });
-      if (!response.ok) throw new Error("Order not found");
-      const orders = await response.json();
-      return orders.find((o: any) => o.orderId === orderId);
+      if (!response.ok) throw new Error("Orders not found");
+      return response.json();
     },
-    enabled: !!orderId,
   });
+
+  // Get currently selected order or use URL param
+  const order = allOrders.find((o) => o.orderId === selectedOrderId);
+  const isLoading = ordersLoading;
 
   // Fetch product details
   const { data: product } = useQuery<any>({
@@ -86,7 +89,7 @@ export default function OrderTracking() {
   // Cancel order mutation
   const cancelOrderMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("PATCH", `/api/orders/${orderId}`, {
+      return await apiRequest("PATCH", `/api/orders/${selectedOrderId}`, {
         status: "cancelled",
         cancelReason,
         cancelDetails,
@@ -98,8 +101,11 @@ export default function OrderTracking() {
         description: "Your order has been successfully cancelled",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/metrics"] });
       setCancelDialogOpen(false);
-      setTimeout(() => setLocation("/profile?tab=orders"), 1500);
+      setSelectedOrderId(null);
+      setCancelReason("");
+      setCancelDetails("");
     },
     onError: (error: any) => {
       toast({
@@ -118,22 +124,67 @@ export default function OrderTracking() {
     );
   }
 
-  if (!order) {
+  if (allOrders.length === 0) {
     return (
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         className="text-center py-12"
       >
-        <AlertCircle className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-        <h2 className="text-2xl font-bold mb-2">Order Not Found</h2>
+        <Package className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+        <h2 className="text-2xl font-bold mb-2">No Orders Yet</h2>
         <p className="text-muted-foreground mb-6">
-          The order you're looking for doesn't exist.
+          You haven't placed any orders yet.
         </p>
-        <Button onClick={() => setLocation("/profile?tab=orders")}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Orders
+        <Button onClick={() => setLocation("/shop")}>
+          <ShoppingCart className="h-4 w-4 mr-2" />
+          Start Shopping
         </Button>
+      </motion.div>
+    );
+  }
+
+  // Show list view if no order selected
+  if (!selectedOrderId || !order) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="space-y-8"
+      >
+        <div>
+          <h1 className="text-4xl font-bold mb-2">My Orders</h1>
+          <p className="text-muted-foreground">Click on any order to view details and manage it</p>
+        </div>
+
+        <div className="grid gap-4">
+          {allOrders.map((o: any) => {
+            const prod = Array.isArray(product) ? null : product;
+            return (
+              <Card
+                key={o.id}
+                className="p-4 cursor-pointer hover-elevate"
+                onClick={() => setSelectedOrderId(o.orderId)}
+                data-testid="card-order-item"
+              >
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <p className="font-semibold">Order ID: {o.orderId}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {new Date(o.createdAt).toLocaleDateString()}
+                    </p>
+                    <p className="text-sm text-muted-foreground">Quantity: {o.quantity}</p>
+                    <p className="text-sm font-medium">
+                      Total: ₹{parseFloat(o.totalPrice).toLocaleString()}
+                    </p>
+                  </div>
+                  <Badge className="capitalize">{o.status}</Badge>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
       </motion.div>
     );
   }
@@ -160,7 +211,7 @@ export default function OrderTracking() {
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => setLocation("/profile?tab=orders")}
+          onClick={() => setSelectedOrderId(null)}
           data-testid="button-back-orders"
         >
           <ArrowLeft className="h-4 w-4" />
