@@ -6,7 +6,8 @@ import {
   BarChart3, 
   MessageSquare, 
   Settings,
-  MapPin
+  MapPin,
+  Plus
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMemo } from "react";
@@ -47,7 +48,7 @@ const allMenuItems: MenuItem[] = [
     title: "Shop",
     url: "/shop",
     icon: ShoppingCart,
-    roles: ["customer", "manufacturer", "retailer", "supplier", "admin"],
+    roles: ["customer", "retailer", "supplier", "admin"],
   },
   {
     title: "Customers",
@@ -66,6 +67,12 @@ const allMenuItems: MenuItem[] = [
     url: "/support",
     icon: MessageSquare,
     roles: ["customer", "manufacturer", "retailer", "supplier", "admin"],
+  },
+  {
+    title: "Add Product",
+    url: "/add-product",
+    icon: Plus,
+    roles: ["manufacturer", "admin"],
   },
 ];
 
