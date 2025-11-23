@@ -1,12 +1,18 @@
 import { CustomerTable } from "@/components/CustomerTable";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 
 export default function Customers() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   // Fetch live customers from API
   const { data: customers = [], isLoading } = useQuery({
@@ -22,10 +28,45 @@ export default function Customers() {
     },
   });
 
+  // Fetch all orders to get customer order details
+  const { data: allOrders = [] } = useQuery({
+    queryKey: ["/api/orders"],
+    queryFn: async () => {
+      const response = await fetch("/api/orders", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+        },
+      });
+      if (!response.ok) return [];
+      return response.json();
+    },
+  });
+
+  // Fetch all products
+  const { data: allProducts = [] } = useQuery({
+    queryKey: ["/api/products"],
+    queryFn: async () => {
+      const response = await fetch("/api/products");
+      if (!response.ok) return [];
+      return response.json();
+    },
+  });
+
   const filteredCustomers = customers.filter((c: any) =>
     c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     c.email.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const handleViewDetails = (customerId: string) => {
+    const customer = customers.find((c: any) => c.id === customerId);
+    if (customer) {
+      setSelectedCustomer({
+        ...customer,
+        orders: allOrders.filter((o: any) => o.userId === customerId),
+      });
+      setDetailsOpen(true);
+    }
+  };
 
   return (
     <motion.div
@@ -58,7 +99,7 @@ export default function Customers() {
         <>
           <CustomerTable
             customers={filteredCustomers}
-            onViewDetails={(id) => console.log("View details:", id)}
+            onViewDetails={handleViewDetails}
             onContact={(id) => console.log("Contact customer:", id)}
           />
 
@@ -69,6 +110,117 @@ export default function Customers() {
           )}
         </>
       )}
+
+      {/* Customer Details Modal */}
+      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Customer Details</DialogTitle>
+          </DialogHeader>
+
+          {selectedCustomer && (
+            <div className="space-y-6">
+              {/* Customer Info */}
+              <Card className="p-6 bg-secondary/30">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground font-semibold">Name</p>
+                    <p className="text-lg font-semibold" data-testid="text-customer-name">
+                      {selectedCustomer.name}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground font-semibold">Email</p>
+                    <p className="text-lg font-semibold" data-testid="text-customer-email">
+                      {selectedCustomer.email}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground font-semibold">Total Orders</p>
+                    <p className="text-lg font-semibold text-primary" data-testid="text-customer-orders">
+                      {selectedCustomer.totalOrders}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground font-semibold">Joined</p>
+                    <p className="text-lg font-semibold" data-testid="text-customer-joined">
+                      {selectedCustomer.joinedDate}
+                    </p>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Orders Section */}
+              {selectedCustomer.orders && selectedCustomer.orders.length > 0 ? (
+                <div className="space-y-4">
+                  <h3 className="text-xl font-bold">Order History</h3>
+                  <div className="space-y-3">
+                    {selectedCustomer.orders.map((order: any) => {
+                      const product = allProducts.find(
+                        (p: any) => p.productId === order.productId
+                      );
+                      return (
+                        <Card key={order.id} className="p-4">
+                          <div className="space-y-2">
+                            <div className="flex justify-between items-start">
+                              <div>
+                                <p className="font-semibold" data-testid={`text-order-product-${order.id}`}>
+                                  {product?.name || "Product"}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  Order ID: {order.orderId}
+                                </p>
+                              </div>
+                              <Badge
+                                className={`capitalize ${
+                                  order.status === "delivered"
+                                    ? "bg-green-500/10 text-green-700 dark:text-green-400"
+                                    : order.status === "shipped"
+                                    ? "bg-blue-500/10 text-blue-700 dark:text-blue-400"
+                                    : order.status === "cancelled"
+                                    ? "bg-red-500/10 text-red-700 dark:text-red-400"
+                                    : "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400"
+                                }`}
+                                data-testid={`text-order-status-${order.id}`}
+                              >
+                                {order.status}
+                              </Badge>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2 text-sm">
+                              <div>
+                                <p className="text-muted-foreground">Quantity</p>
+                                <p className="font-medium" data-testid={`text-order-qty-${order.id}`}>
+                                  {order.quantity}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-muted-foreground">Amount</p>
+                                <p className="font-medium" data-testid={`text-order-amount-${order.id}`}>
+                                  ₹{parseFloat(order.totalPrice).toLocaleString()}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-muted-foreground">Date</p>
+                                <p className="font-medium" data-testid={`text-order-date-${order.id}`}>
+                                  {new Date(order.createdAt).toLocaleDateString()}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <Card className="p-6 text-center">
+                  <p className="text-muted-foreground">No orders from this customer yet</p>
+                </Card>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 }
