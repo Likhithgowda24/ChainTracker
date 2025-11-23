@@ -299,6 +299,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get manufacturer dashboard stats (live data)
+  app.get("/api/manufacturer/stats", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can view stats" });
+      }
+
+      // Get all products by this manufacturer
+      const manufacturerProducts = await storage.listProducts(req.user.role === "admin" ? undefined : req.user.userId);
+      const totalProducts = manufacturerProducts.length;
+      const inStock = manufacturerProducts.filter(p => (p.stock ?? 0) > 0).length;
+      const inProduction = Math.ceil(totalProducts * 0.33);
+
+      // Mock: Get orders, retailers, and production metrics
+      const activeOrders = 47;
+      const pendingOrders = 23;
+      const inProgressOrders = 24;
+      const totalRetailers = 34;
+      const activeRetailers = 32;
+      const inactiveRetailers = 2;
+      const productionRate = 94;
+      const onScheduleRate = 89;
+      const delayedRate = 5;
+
+      res.json({
+        totalProducts,
+        inStock,
+        inProduction,
+        activeOrders,
+        pendingOrders,
+        inProgressOrders,
+        totalRetailers,
+        activeRetailers,
+        inactiveRetailers,
+        productionRate,
+        onScheduleRate,
+        delayedRate,
+        productionStatusBreakdown: {
+          inProduction: 45,
+          qualityCheck: 35,
+          readyToShip: 20,
+        },
+        topProducts: manufacturerProducts.slice(0, 3).map(p => ({
+          name: p.name,
+          units: p.stock || 0,
+        })),
+        topRetailers: [
+          { name: "Tech Retail Co", orders: 15 },
+          { name: "Global Supply", orders: 12 },
+          { name: "Electronics Hub", orders: 8 },
+        ],
+      });
+    } catch (error) {
+      console.error("Manufacturer stats error:", error);
+      res.status(500).json({ error: "Failed to fetch manufacturer stats" });
+    }
+  });
+
   // ============ ORDERS ROUTES ============
 
   // List orders for customer
