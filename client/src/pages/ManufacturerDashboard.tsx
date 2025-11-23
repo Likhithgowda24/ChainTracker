@@ -141,26 +141,32 @@ export default function ManufacturerDashboard() {
         <motion.div variants={itemVariants} className="space-y-4">
           <h2 className="text-xl font-semibold">Pending Orders</h2>
 
-          <div className="space-y-3 max-h-96 overflow-y-auto">
+          <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
             {pendingOrders.map((order) => (
-              <Card key={order.id} className="p-3 hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300 cursor-pointer hover-elevate">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                      <Package className="w-4 h-4 text-primary" />
+              <motion.div
+                key={order.id}
+                whileHover={{ scale: 1.02 }}
+                className="hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300"
+              >
+                <Card className="p-3 cursor-pointer hover-elevate">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                        <Package className="w-4 h-4 text-primary" />
+                      </div>
+                      <span className="font-medium text-sm">{order.id}</span>
                     </div>
-                    <span className="font-medium text-sm">{order.id}</span>
-                  </div>
-                  <div className="text-xs space-y-1">
-                    <p className="text-muted-foreground">{order.product}</p>
-                    <p className="text-foreground font-medium">{order.retailer}</p>
-                    <div className="flex items-center justify-between pt-2 border-t">
-                      <span className="text-primary font-semibold">Qty: {order.quantity}</span>
-                      <span className="text-xs text-muted-foreground">{order.dueDate}</span>
+                    <div className="text-xs space-y-1">
+                      <p className="text-muted-foreground">{order.product}</p>
+                      <p className="text-foreground font-medium">{order.retailer}</p>
+                      <div className="flex items-center justify-between pt-2 border-t">
+                        <span className="text-primary font-semibold">Qty: {order.quantity}</span>
+                        <span className="text-xs text-muted-foreground">{order.dueDate}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Card>
+                </Card>
+              </motion.div>
             ))}
           </div>
         </motion.div>
