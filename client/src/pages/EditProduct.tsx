@@ -1,4 +1,4 @@
-import { ArrowLeft, Upload, X } from "lucide-react";
+import { ArrowLeft, Upload, X, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -174,6 +174,53 @@ export default function EditProduct({ params }: { params: { id: string } }) {
     }
   };
 
+  const handleDelete = async () => {
+    if (!confirm("Are you sure you want to delete this product? This action cannot be undone.")) return;
+    
+    setIsLoading(true);
+    try {
+      const response = await fetch(`/api/products/${productId}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem("accessToken")}`,
+        },
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Success",
+          description: "Product deleted successfully!",
+        });
+        
+        // Invalidate queries
+        const manufacturerId = localStorage.getItem("userId");
+        queryClient.invalidateQueries({ queryKey: ["/api/products", manufacturerId] });
+        queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/stats"] });
+
+        // Redirect to my products
+        setTimeout(() => {
+          setLocation("/my-products");
+        }, 1000);
+      } else {
+        const data = await response.json();
+        toast({
+          title: "Error",
+          description: data.error || "Failed to delete product",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      toast({
+        title: "Error",
+        description: "An error occurred while deleting the product",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   if (isLoadingProduct) {
     return (
       <div className="flex items-center justify-center h-96">
@@ -322,7 +369,6 @@ export default function EditProduct({ params }: { params: { id: string } }) {
               variant="outline"
               onClick={() => setLocation("/my-products")}
               disabled={isLoading}
-              className="flex-1"
               data-testid="button-cancel"
             >
               Cancel
@@ -334,6 +380,16 @@ export default function EditProduct({ params }: { params: { id: string } }) {
               data-testid="button-update-product"
             >
               {isLoading ? "Updating Product..." : "Update Product"}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => handleDelete()}
+              disabled={isLoading}
+              data-testid="button-delete-product"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete
             </Button>
           </div>
         </form>

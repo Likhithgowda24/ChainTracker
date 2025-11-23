@@ -390,6 +390,10 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  async deleteProduct(id: string): Promise<void> {
+    await this.db.delete(products).where(eq(products.id, id));
+  }
+
   // Orders
   async getOrder(id: string): Promise<Order | undefined> {
     const result = await this.db.select().from(orders).where(eq(orders.id, id)).limit(1);
