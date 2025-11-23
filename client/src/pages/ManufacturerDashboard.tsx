@@ -80,7 +80,7 @@ export default function ManufacturerDashboard() {
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold glowing-text">Manufacturer Dashboard</h1>
+          <h1 className="text-3xl font-bold text-foreground">Manufacturer Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-1">Manage your production and orders</p>
         </div>
         <Button className="gap-2 w-full md:w-auto" data-testid="button-create-product">
