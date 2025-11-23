@@ -19,11 +19,31 @@ export default function ProductTracking() {
     refetchInterval: 5000,
   });
 
+  // Fetch order details to get customer's address
+  const { data: orders = [] } = useQuery({
+    queryKey: ["/api/orders"],
+    enabled: showTracking && !!searchId,
+  });
+
   useEffect(() => {
     if (trackingData) {
       setLastUpdated(new Date());
     }
   }, [trackingData]);
+
+  // Find the order that matches the search ID
+  const matchedOrder = orders.find(
+    (order: any) => order.orderId === searchId || order.productId === searchId
+  );
+
+  // Format destination address from order
+  const getDestinationAddress = () => {
+    if (matchedOrder?.shippingAddress) {
+      const addr = matchedOrder.shippingAddress;
+      return `${addr.city}, ${addr.state} - ${addr.zipCode}`;
+    }
+    return "Loading address...";
+  };
 
   const trackingEvents = trackingData?.events || [
     {
@@ -120,18 +140,18 @@ export default function ProductTracking() {
                 <div className="flex items-center gap-2">
                   <Package className="h-5 w-5 text-primary" />
                   <div>
-                    <p className="text-xs text-muted-foreground">Product ID</p>
-                    <p className="font-mono font-medium">SCT-2024-001</p>
+                    <p className="text-xs text-muted-foreground">Order ID</p>
+                    <p className="font-mono font-medium">{matchedOrder?.orderId || searchId}</p>
                   </div>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Product Name</p>
-                  <p className="font-medium">Wireless Bluetooth Headphones</p>
+                  <p className="font-medium">{matchedOrder?.productName || "Product"}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Status</p>
-                  <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-400">
-                    In Transit
+                  <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-400 capitalize">
+                    {matchedOrder?.status || "In Transit"}
                   </Badge>
                 </div>
                 <div>
@@ -140,11 +160,15 @@ export default function ProductTracking() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Destination</p>
-                  <p className="font-medium">Bangalore, Karnataka</p>
+                  <p className="font-medium">
+                    {matchedOrder?.shippingAddress
+                      ? `${matchedOrder.shippingAddress.city}, ${matchedOrder.shippingAddress.state} - ${matchedOrder.shippingAddress.zipCode}`
+                      : "Enter Order ID to view address"}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Estimated Delivery</p>
-                  <p className="font-medium">Dec 25, 2024</p>
+                  <p className="text-xs text-muted-foreground">Quantity</p>
+                  <p className="font-medium">{matchedOrder?.quantity || 1}</p>
                 </div>
               </div>
             </Card>
