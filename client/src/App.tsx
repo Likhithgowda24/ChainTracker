@@ -162,8 +162,15 @@ function App() {
     const token = localStorage.getItem("accessToken");
     const username = localStorage.getItem("username");
     
-    setIsAuthenticated(!!(token && username));
-    setShowSplash(false);
+    const isAuth = !!(token && username);
+    setIsAuthenticated(isAuth);
+    
+    // If authenticated, skip splash and go to dashboard
+    // If not authenticated, show splash before login (initial state keeps it true)
+    if (isAuth) {
+      setShowSplash(false);
+    }
+    
     setLoading(false);
   }, []);
 
