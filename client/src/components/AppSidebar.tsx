@@ -101,8 +101,12 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {menuItems.map((item) => (
-                <SidebarMenuItem key={item.title} className="sidebar-menu-item">
-                  <SidebarMenuButton asChild isActive={location === item.url}>
+                <SidebarMenuItem key={item.title} className="sidebar-menu-item hover:animate-none">
+                  <SidebarMenuButton 
+                    asChild 
+                    isActive={location === item.url}
+                    className="hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300"
+                  >
                     <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
