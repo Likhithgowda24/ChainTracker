@@ -10,6 +10,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { TopBar } from "@/components/TopBar";
 import { PrimeAIWidget } from "@/components/PrimeAIWidget";
 import Dashboard from "@/pages/Dashboard";
+import ManufacturerDashboard from "@/pages/ManufacturerDashboard";
 import ProductTracking from "@/pages/ProductTracking";
 import OrderTracking from "@/pages/OrderTracking";
 import LoadingPage from "@/pages/LoadingPage";
@@ -27,10 +28,20 @@ import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { NotificationDetailDialog } from "@/components/NotificationDetailDialog";
 
+function DashboardRouter() {
+  const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
+  
+  if (userRole === "manufacturer") {
+    return <ManufacturerDashboard />;
+  }
+  
+  return <Dashboard />;
+}
+
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Dashboard} />
+      <Route path="/" component={DashboardRouter} />
       <Route path="/track" component={ProductTracking} />
       <Route path="/loading" component={LoadingPage} />
       <Route path="/order" component={OrderTracking} />
