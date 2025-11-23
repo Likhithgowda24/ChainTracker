@@ -13,6 +13,7 @@ import Dashboard from "@/pages/Dashboard";
 import ProductTracking from "@/pages/ProductTracking";
 import OrderTracking from "@/pages/OrderTracking";
 import LoadingPage from "@/pages/LoadingPage";
+import SplashScreen from "@/pages/SplashScreen";
 import Shop from "@/pages/Shop";
 import Wishlist from "@/pages/Wishlist";
 import Customers from "@/pages/Customers";
@@ -147,11 +148,18 @@ function AuthenticatedApp() {
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem("accessToken");
     const username = localStorage.getItem("username");
     setIsAuthenticated(!!(token && username));
+    
+    // Skip splash if already authenticated
+    if (token && username) {
+      setShowSplash(false);
+    }
+    
     setLoading(false);
   }, []);
 
@@ -164,6 +172,17 @@ function App() {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (showSplash && !isAuthenticated) {
+    return (
+      <ThemeProvider>
+        <TooltipProvider>
+          <SplashScreen onComplete={() => setShowSplash(false)} />
+          <Toaster />
+        </TooltipProvider>
+      </ThemeProvider>
     );
   }
 
