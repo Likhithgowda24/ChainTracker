@@ -25,11 +25,15 @@ Preferred communication style: Simple, everyday language.
 - ✅ Profile picture upload: Camera button opens file picker with image file selection
 - ✅ Image resize/crop: Integrated react-image-crop library with size validation (max 512x512, max 2MB)
 - ✅ Backend support: Added POST `/api/users/avatar` endpoint for base64 image storage
+- ✅ Avatar display: Uploaded profile picture now appears in top right corner of application
+  - App.tsx fetches user data including avatar from `/api/auth/me`
+  - TopBar component displays avatar image or initials fallback
+  - Avatar updates in real-time after upload without page refresh
 - ✅ Authentication fixes: 
   - Fixed localStorage key standardization from "token" to "accessToken" across Login.tsx, App.tsx
   - Fixed queryClient to properly include Authorization header with Bearer token
   - Removed incorrect "credentials" header property (it's a fetch option, not a header)
-- ✅ End-to-end testing: Full signup → profile load → update → persistence flow validated
+- ✅ End-to-end testing: Full signup → profile load → update → avatar upload → display flow validated
 
 ## System Architecture
 
