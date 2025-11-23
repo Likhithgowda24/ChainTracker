@@ -77,6 +77,7 @@ function OrdersTab() {
         description: "Your order has been successfully cancelled",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/metrics"] });
       setModalOpen(false);
       setSelectedOrder(null);
       setCancelReason("");
