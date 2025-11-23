@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Package, Radio } from "lucide-react";
+import { Search, Package, Radio, MapPin, User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -215,8 +215,29 @@ export default function ProductTracking() {
           </div>
 
           <div className="space-y-6">
+            {/* Customer Destination Card - Prominent Display */}
+            <Card className="p-6 bg-gradient-to-br from-primary/20 to-accent/10 border-primary/40">
+              <div className="flex items-start gap-3">
+                <MapPin className="h-6 w-6 text-primary mt-0.5 flex-shrink-0" />
+                <div className="flex-1">
+                  <h3 className="font-semibold text-lg mb-1">Delivery Destination</h3>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    {matchedOrder?.shippingAddress
+                      ? `${matchedOrder.shippingAddress.city}, ${matchedOrder.shippingAddress.state} - ${matchedOrder.shippingAddress.zipCode}`
+                      : "Enter Order ID to view address"}
+                  </p>
+                  {matchedOrder?.customerName && (
+                    <div className="flex items-center gap-2 pt-2 border-t">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm font-medium">{matchedOrder.customerName}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Card>
+
             <Card className="p-6">
-              <h3 className="font-semibold mb-4">Product Details</h3>
+              <h3 className="font-semibold mb-4">Order Details</h3>
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Package className="h-5 w-5 text-primary" />
@@ -238,14 +259,6 @@ export default function ProductTracking() {
                 <div>
                   <p className="text-xs text-muted-foreground">Current Location</p>
                   <p className="font-medium">Mumbai Hub</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Destination</p>
-                  <p className="font-medium">
-                    {matchedOrder?.shippingAddress
-                      ? `${matchedOrder.shippingAddress.city}, ${matchedOrder.shippingAddress.state} - ${matchedOrder.shippingAddress.zipCode}`
-                      : "Enter Order ID to view address"}
-                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Quantity</p>
