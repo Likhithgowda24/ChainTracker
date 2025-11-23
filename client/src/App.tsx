@@ -12,6 +12,7 @@ import { PrimeAIWidget } from "@/components/PrimeAIWidget";
 import Dashboard from "@/pages/Dashboard";
 import ManufacturerDashboard from "@/pages/ManufacturerDashboard";
 import AddProduct from "@/pages/AddProduct";
+import MyProducts from "@/pages/MyProducts";
 import ProductTracking from "@/pages/ProductTracking";
 import OrderTracking from "@/pages/OrderTracking";
 import LoadingPage from "@/pages/LoadingPage";
@@ -54,6 +55,7 @@ function Router() {
       <Route path="/profile" component={Profile} />
       <Route path="/settings" component={Settings} />
       <Route path="/add-product" component={AddProduct} />
+      <Route path="/my-products" component={MyProducts} />
       <Route component={NotFound} />
     </Switch>
   );
