@@ -161,13 +161,18 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem("accessToken");
     const username = localStorage.getItem("username");
+    const showSplashAfterLogin = localStorage.getItem("showSplashAfterLogin");
     
     setIsAuthenticated(!!(token && username));
     
-    // After login reload, go straight to dashboard - no splash screen
+    // Show splash if after login reload
     if (token && username) {
-      localStorage.removeItem("showSplashAfterLogin");
-      setShowSplash(false);
+      if (showSplashAfterLogin === "true") {
+        setShowSplash(true);
+        localStorage.removeItem("showSplashAfterLogin");
+      } else {
+        setShowSplash(false);
+      }
     }
     
     setLoading(false);
