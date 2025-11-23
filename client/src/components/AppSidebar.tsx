@@ -65,7 +65,7 @@ const allMenuItems: MenuItem[] = [
     title: "Support",
     url: "/support",
     icon: MessageSquare,
-    roles: ["manufacturer", "retailer", "supplier", "admin"],
+    roles: ["customer", "manufacturer", "retailer", "supplier", "admin"],
   },
 ];
 
