@@ -1,4 +1,4 @@
-import { ArrowLeft, Upload, X, Sliders } from "lucide-react";
+import { ArrowLeft, Upload, X, Sliders, Crop } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
+import { ImageCropper } from "@/components/ImageCropper";
 import { ImageResizer } from "@/components/ImageResizer";
 
 export default function AddProduct() {
@@ -16,6 +17,8 @@ export default function AddProduct() {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [showCropper, setShowCropper] = useState(false);
+  const [cropperImage, setCropperImage] = useState<string | null>(null);
   const [showResizer, setShowResizer] = useState(false);
   const [resizerImage, setResizerImage] = useState<string | null>(null);
   const [formData, setFormData] = useState({
@@ -53,10 +56,17 @@ export default function AddProduct() {
     const reader = new FileReader();
     reader.onloadend = () => {
       const base64String = reader.result as string;
-      setResizerImage(base64String);
-      setShowResizer(true);
+      setCropperImage(base64String);
+      setShowCropper(true);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleCropComplete = (croppedImage: string) => {
+    setResizerImage(croppedImage);
+    setShowResizer(true);
+    setShowCropper(false);
+    setCropperImage(null);
   };
 
   const handleResizeComplete = (resizedImage: string) => {
@@ -157,6 +167,17 @@ export default function AddProduct() {
 
   return (
     <>
+      {showCropper && cropperImage && (
+        <ImageCropper
+          imageSrc={cropperImage}
+          onCrop={handleCropComplete}
+          onClose={() => {
+            setShowCropper(false);
+            setCropperImage(null);
+          }}
+        />
+      )}
+
       {showResizer && resizerImage && (
         <ImageResizer
           imageSrc={resizerImage}
@@ -203,11 +224,26 @@ export default function AddProduct() {
                       variant="ghost"
                       size="icon"
                       onClick={() => {
+                        setCropperImage(imagePreview);
+                        setShowCropper(true);
+                      }}
+                      className="bg-purple-500 hover:bg-purple-600"
+                      data-testid="button-crop-image"
+                      title="Crop"
+                    >
+                      <Crop className="w-4 h-4 text-white" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
                         setResizerImage(imagePreview);
                         setShowResizer(true);
                       }}
                       className="bg-blue-500 hover:bg-blue-600"
                       data-testid="button-resize-image"
+                      title="Resize"
                     >
                       <Sliders className="w-4 h-4 text-white" />
                     </Button>
