@@ -568,7 +568,7 @@ export class DbStorage implements IStorage {
         joinedDate: users.createdAt,
       })
       .from(orders)
-      .innerJoin(users, eq(orders.customerId, users.id))
+      .innerJoin(users, eq(orders.userId, users.id))
       .innerJoin(products, eq(orders.productId, products.id))
       .where(eq(products.manufacturerId, manufacturerId));
 
