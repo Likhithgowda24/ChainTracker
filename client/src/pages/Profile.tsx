@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ import 'react-image-crop/dist/ReactCrop.css';
 
 export default function Profile() {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   
@@ -415,7 +417,7 @@ export default function Profile() {
                         key={order.id}
                         className="p-4 hover-elevate cursor-pointer"
                         data-testid={`card-order-${order.id}`}
-                        onClick={() => window.location.href = `/loading?redirect=/order?orderId=${order.orderId}`}
+                        onClick={() => setLocation(`/loading?redirect=/order?orderId=${order.orderId}`)}
                       >
                         <div className="flex flex-col gap-3">
                           <div className="flex items-center justify-between">
