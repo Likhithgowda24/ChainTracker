@@ -2,26 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Prevent white flash on page load */
-html, body, #root {
+/* Prevent white flash on page load - Dark background at all times */
+html {
+  background: linear-gradient(135deg, #0f0f0f 0%, #1a0033 50%, #0f0f0f 100%) !important;
   width: 100%;
   height: 100%;
   margin: 0;
   padding: 0;
-  background: linear-gradient(135deg, #0f0f0f 0%, #1a0033 50%, #0f0f0f 100%);
-}
-
-html {
   overflow: hidden;
 }
 
 body {
+  background: linear-gradient(135deg, #0f0f0f 0%, #1a0033 50%, #0f0f0f 100%) !important;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
   overflow: hidden;
 }
 
 #root {
+  width: 100%;
+  height: 100%;
   display: flex;
   overflow: hidden;
+  background: linear-gradient(135deg, #0f0f0f 0%, #1a0033 50%, #0f0f0f 100%) !important;
 }
 
 @keyframes shimmer {
