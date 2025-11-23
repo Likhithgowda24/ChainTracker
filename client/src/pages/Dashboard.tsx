@@ -166,24 +166,53 @@ export default function Dashboard() {
 
   const activities = generateActivities();
 
-  const recentShipments = [
-    {
-      shipmentId: "SCT-2024-001",
-      productName: "Wireless Bluetooth Headphones",
-      status: "in-transit" as const,
-      currentLocation: "Mumbai Distribution Center",
-      destination: "Bangalore, Karnataka",
-      estimatedDelivery: "Dec 25, 2024",
-    },
-    {
-      shipmentId: "SCT-2024-002",
-      productName: "Smart Watch Series 5",
-      status: "delivered" as const,
-      currentLocation: "Bangalore Delivery Hub",
-      destination: "Bangalore, Karnataka",
-      estimatedDelivery: "Dec 20, 2024",
-    },
-  ];
+  // Generate Recent Shipments from real orders
+  const generateRecentShipments = () => {
+    if (!orders || orders.length === 0) {
+      return [];
+    }
+
+    return orders
+      .filter((order: Order) => 
+        order.status === "confirmed" || order.status === "shipped" || order.status === "delivered"
+      )
+      .slice(0, 4)
+      .map((order: Order) => {
+        let shipmentStatus: "in-transit" | "delivered" | "shipped" = "in-transit";
+        let currentLocation = "Distribution Center";
+        
+        if (order.status === "delivered") {
+          shipmentStatus = "delivered";
+          currentLocation = "Delivery Hub";
+        } else if (order.status === "shipped") {
+          shipmentStatus = "shipped";
+          currentLocation = "Sorting Center";
+        } else if (order.status === "confirmed") {
+          shipmentStatus = "in-transit";
+          currentLocation = "Distribution Center";
+        }
+
+        // Calculate estimated delivery (mock: 3-5 days from order)
+        const orderDate = new Date(order.createdAt || new Date());
+        const estimatedDate = new Date(orderDate.getTime() + (3 + Math.random() * 2) * 24 * 60 * 60 * 1000);
+        const estimatedDelivery = estimatedDate.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+
+        return {
+          shipmentId: order.orderId,
+          productName: `Order ${order.orderId}`,
+          status: shipmentStatus,
+          currentLocation: `${currentLocation} - ${currentLocation === "Delivery Hub" ? "Ready for delivery" : "In transit"}`,
+          destination: `${order.shippingAddress?.city || 'Destination'}, ${order.shippingAddress?.state || ''}`,
+          estimatedDelivery: order.status === "delivered" ? "Delivered" : estimatedDelivery,
+        };
+      });
+  };
+
+  const recentShipments = generateRecentShipments();
 
   const shopProducts = [
     {
