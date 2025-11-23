@@ -12,6 +12,7 @@ import { PrimeAIWidget } from "@/components/PrimeAIWidget";
 import Dashboard from "@/pages/Dashboard";
 import ProductTracking from "@/pages/ProductTracking";
 import OrderTracking from "@/pages/OrderTracking";
+import LoadingPage from "@/pages/LoadingPage";
 import Shop from "@/pages/Shop";
 import Wishlist from "@/pages/Wishlist";
 import Customers from "@/pages/Customers";
@@ -27,6 +28,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/track" component={ProductTracking} />
+      <Route path="/loading" component={LoadingPage} />
       <Route path="/order" component={OrderTracking} />
       <Route path="/shop" component={Shop} />
       <Route path="/wishlist" component={Wishlist} />

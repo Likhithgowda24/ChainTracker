@@ -415,7 +415,7 @@ export default function Profile() {
                         key={order.id}
                         className="p-4 hover-elevate cursor-pointer"
                         data-testid={`card-order-${order.id}`}
-                        onClick={() => window.location.href = `/order?orderId=${order.orderId}`}
+                        onClick={() => window.location.href = `/loading?redirect=/order?orderId=${order.orderId}`}
                       >
                         <div className="flex flex-col gap-3">
                           <div className="flex items-center justify-between">
