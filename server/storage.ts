@@ -560,12 +560,7 @@ export class DbStorage implements IStorage {
   // Get customers who ordered products from a manufacturer
   async listCustomersByManufacturer(manufacturerId: string): Promise<any[]> {
     const result = await this.db
-      .select({
-        id: users.id,
-        name: users.username,
-        email: users.email,
-        joinedDate: users.createdAt,
-      })
+      .select()
       .from(orders)
       .innerJoin(users, eq(orders.userId, users.id))
       .innerJoin(products, eq(orders.productId, products.id))
@@ -574,17 +569,18 @@ export class DbStorage implements IStorage {
     // Process results to count orders and format joined date
     const customerMap = new Map<string, any>();
     for (const row of result) {
-      if (!customerMap.has(row.id)) {
-        customerMap.set(row.id, {
-          id: row.id,
-          name: row.name,
-          email: row.email,
+      const userId = row.orders.userId;
+      if (!customerMap.has(userId)) {
+        customerMap.set(userId, {
+          id: userId,
+          name: row.users.username,
+          email: row.users.email,
           totalOrders: 0,
-          joinedDate: new Date(row.joinedDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
+          joinedDate: new Date(row.users.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
           status: 'active' as const,
         });
       }
-      const customer = customerMap.get(row.id)!;
+      const customer = customerMap.get(userId)!;
       customer.totalOrders += 1;
     }
 
