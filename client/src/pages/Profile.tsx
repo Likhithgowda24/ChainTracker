@@ -411,7 +411,12 @@ export default function Profile() {
                   ordersData.map((order: any) => {
                     const product = productsData.find((p: any) => p.productId === order.productId);
                     return (
-                      <Card key={order.id} className="p-4 hover-elevate cursor-pointer" data-testid={`card-order-${order.id}`}>
+                      <Card
+                        key={order.id}
+                        className="p-4 hover-elevate cursor-pointer"
+                        data-testid={`card-order-${order.id}`}
+                        onClick={() => window.location.href = `/order?orderId=${order.orderId}`}
+                      >
                         <div className="flex flex-col gap-3">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
