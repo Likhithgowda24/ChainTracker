@@ -15,13 +15,107 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Camera, Package, Upload, X } from "lucide-react";
+import { Camera, Package, Upload, X, Heart, Truck, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ReactCrop, { type Crop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
+
+function OrdersTab() {
+  const { data: orders = [], isLoading } = useQuery({
+    queryKey: ["/api/orders"],
+    queryFn: async () => {
+      const response = await fetch("/api/orders", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` },
+      });
+      if (!response.ok) throw new Error("Failed to fetch orders");
+      return response.json();
+    },
+  });
+
+  const { data: products = [] } = useQuery({
+    queryKey: ["/api/products"],
+    retry: false,
+  });
+
+  if (isLoading) return <div className="text-muted-foreground">Loading orders...</div>;
+  if (orders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
+
+  return (
+    <div className="space-y-4">
+      {orders.map((order: any) => {
+        const product = products.find((p: any) => p.productId === order.productId);
+        return (
+          <Card key={order.id} className="p-4">
+            <div className="flex justify-between items-start">
+              <div className="flex-1">
+                <p className="font-semibold">{product?.name || "Unknown Product"}</p>
+                <p className="text-sm text-muted-foreground">Order ID: {order.orderId}</p>
+                <p className="text-sm text-muted-foreground">Quantity: {order.quantity}</p>
+              </div>
+              <Badge className="capitalize">{order.status}</Badge>
+            </div>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
+function WishlistTab() {
+  const { data: wishlistItems = [], isLoading } = useQuery({
+    queryKey: ["/api/wishlist"],
+    retry: false,
+  });
+
+  const { data: products = [] } = useQuery({
+    queryKey: ["/api/products"],
+    retry: false,
+  });
+
+  const wishlistProducts = products.filter((p: any) =>
+    wishlistItems.some((item: any) => item.productId === p.productId)
+  );
+
+  const removeFromWishlistMutation = useMutation({
+    mutationFn: async (productId: string) => {
+      return await apiRequest("DELETE", `/api/wishlist/${productId}`, undefined);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/wishlist"] });
+    },
+  });
+
+  if (isLoading) return <div className="text-muted-foreground">Loading wishlist...</div>;
+  if (wishlistProducts.length === 0) return <div className="text-muted-foreground">No items in wishlist</div>;
+
+  return (
+    <div className="space-y-4">
+      {wishlistProducts.map((product: any) => (
+        <Card key={product.id} className="p-4">
+          <div className="flex justify-between items-start">
+            <div className="flex-1">
+              <p className="font-semibold">{product.name}</p>
+              <p className="text-sm text-muted-foreground">Price: ₹{product.price}</p>
+              <p className="text-sm text-muted-foreground">Stock: {product.stock}</p>
+            </div>
+            <Button
+              size="sm"
+              variant="destructive"
+              onClick={() => removeFromWishlistMutation.mutate(product.productId)}
+              disabled={removeFromWishlistMutation.isPending}
+              data-testid="button-remove-wishlist"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
 
 export default function Profile() {
   const { toast } = useToast();
@@ -322,6 +416,12 @@ export default function Profile() {
           <Tabs defaultValue="details">
             <TabsList>
               <TabsTrigger value="details">Details</TabsTrigger>
+              {storedRole === "customer" && (
+                <>
+                  <TabsTrigger value="orders">Orders</TabsTrigger>
+                  <TabsTrigger value="wishlist">Wishlist</TabsTrigger>
+                </>
+              )}
             </TabsList>
 
             <TabsContent value="details" className="mt-6">
@@ -368,6 +468,22 @@ export default function Profile() {
                 </form>
               </Card>
             </TabsContent>
+
+            {storedRole === "customer" && (
+              <>
+                <TabsContent value="orders" className="mt-6">
+                  <Card className="p-6">
+                    <OrdersTab />
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="wishlist" className="mt-6">
+                  <Card className="p-6">
+                    <WishlistTab />
+                  </Card>
+                </TabsContent>
+              </>
+            )}
           </Tabs>
         </div>
       </div>
