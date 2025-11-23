@@ -118,7 +118,7 @@ export default function ManufacturerDashboard() {
               <motion.div
                 key={product.id}
                 whileHover={{ scale: 1.01 }}
-                className="p-4 border rounded-lg hover-elevate cursor-pointer"
+                className="p-4 border rounded-lg hover-elevate cursor-pointer hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
@@ -143,7 +143,7 @@ export default function ManufacturerDashboard() {
 
           <div className="space-y-3 max-h-96 overflow-y-auto">
             {pendingOrders.map((order) => (
-              <Card key={order.id} className="p-3">
+              <Card key={order.id} className="p-3 hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300 cursor-pointer hover-elevate">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
