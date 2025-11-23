@@ -1,6 +1,10 @@
 import { type User, type InsertUser, type Product, type Order, type Address } from "@shared/schema";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
+import { drizzle } from "drizzle-orm/neon-serverless";
+import { Pool } from "@neondatabase/serverless";
+import { users, otps, products, orders, addresses } from "@shared/schema";
+import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -197,4 +201,138 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class DbStorage implements IStorage {
+  private db;
+
+  constructor() {
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    this.db = drizzle(pool);
+  }
+
+  // Users
+  async getUser(id: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.username, username)).limit(1);
+    return result[0];
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+    return result[0];
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const result = await this.db.insert(users).values(insertUser).returning();
+    return result[0];
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    const result = await this.db.update(users).set(updates).where(eq(users.id, id)).returning();
+    return result[0];
+  }
+
+  // OTP
+  async storeOTP(email: string, code: string, expiresAt: Date): Promise<void> {
+    await this.db.insert(otps).values({
+      email,
+      code,
+      expiresAt,
+      attempts: 0,
+    });
+  }
+
+  async getOTP(email: string): Promise<{ code: string; expiresAt: Date; attempts: number } | undefined> {
+    const result = await this.db.select().from(otps).where(eq(otps.email, email)).orderBy(otps.createdAt).limit(1);
+    if (!result[0]) return undefined;
+    return {
+      code: result[0].code,
+      expiresAt: result[0].expiresAt,
+      attempts: result[0].attempts || 0,
+    };
+  }
+
+  async incrementOTPAttempts(email: string): Promise<void> {
+    const existing = await this.db.select().from(otps).where(eq(otps.email, email)).limit(1);
+    if (existing[0]) {
+      await this.db.update(otps).set({ attempts: (existing[0].attempts || 0) + 1 }).where(eq(otps.email, email));
+    }
+  }
+
+  async clearOTP(email: string): Promise<void> {
+    await this.db.delete(otps).where(eq(otps.email, email));
+  }
+
+  // Products
+  async getProduct(id: string): Promise<Product | undefined> {
+    const result = await this.db.select().from(products).where(eq(products.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getProductByProductId(productId: string): Promise<Product | undefined> {
+    const result = await this.db.select().from(products).where(eq(products.productId, productId)).limit(1);
+    return result[0];
+  }
+
+  async listProducts(manufacturerId?: string): Promise<Product[]> {
+    if (manufacturerId) {
+      return await this.db.select().from(products).where(eq(products.manufacturerId, manufacturerId));
+    }
+    return await this.db.select().from(products);
+  }
+
+  async createProduct(product: any): Promise<Product> {
+    const result = await this.db.insert(products).values(product).returning();
+    return result[0];
+  }
+
+  async updateProduct(id: string, updates: Partial<Product>): Promise<Product | undefined> {
+    const result = await this.db.update(products).set(updates).where(eq(products.id, id)).returning();
+    return result[0];
+  }
+
+  // Orders
+  async getOrder(id: string): Promise<Order | undefined> {
+    const result = await this.db.select().from(orders).where(eq(orders.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getOrderByOrderId(orderId: string): Promise<Order | undefined> {
+    const result = await this.db.select().from(orders).where(eq(orders.orderId, orderId)).limit(1);
+    return result[0];
+  }
+
+  async listOrdersByCustomer(customerId: string): Promise<Order[]> {
+    return await this.db.select().from(orders).where(eq(orders.customerId, customerId));
+  }
+
+  async createOrder(order: any): Promise<Order> {
+    const result = await this.db.insert(orders).values(order).returning();
+    return result[0];
+  }
+
+  async updateOrderStatus(id: string, status: string): Promise<Order | undefined> {
+    const result = await this.db.update(orders).set({ status: status as any }).where(eq(orders.id, id)).returning();
+    return result[0];
+  }
+
+  // Addresses
+  async getAddress(id: string): Promise<Address | undefined> {
+    const result = await this.db.select().from(addresses).where(eq(addresses.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listAddressesByUser(userId: string): Promise<Address[]> {
+    return await this.db.select().from(addresses).where(eq(addresses.userId, userId));
+  }
+
+  async createAddress(address: any): Promise<Address> {
+    const result = await this.db.insert(addresses).values(address).returning();
+    return result[0];
+  }
+}
+
+export const storage = new DbStorage();
