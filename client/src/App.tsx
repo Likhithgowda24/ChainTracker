@@ -161,11 +161,18 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem("accessToken");
     const username = localStorage.getItem("username");
+    const showSplashAfterLogin = localStorage.getItem("showSplashAfterLogin");
+    
     setIsAuthenticated(!!(token && username));
     
-    // Skip splash if already authenticated
+    // Show splash if after login, otherwise skip if already authenticated
     if (token && username) {
-      setShowSplash(false);
+      if (showSplashAfterLogin === "true") {
+        setShowSplash(true);
+        localStorage.removeItem("showSplashAfterLogin");
+      } else {
+        setShowSplash(false);
+      }
     }
     
     setLoading(false);
@@ -184,6 +191,19 @@ function App() {
   }
 
   if (showSplash && !isAuthenticated) {
+    return (
+      <div className="fixed inset-0 overflow-hidden">
+        <ThemeProvider>
+          <TooltipProvider>
+            <SplashScreen onComplete={() => setShowSplash(false)} />
+            <Toaster />
+          </TooltipProvider>
+        </ThemeProvider>
+      </div>
+    );
+  }
+
+  if (showSplash && isAuthenticated) {
     return (
       <div className="fixed inset-0 overflow-hidden">
         <ThemeProvider>
