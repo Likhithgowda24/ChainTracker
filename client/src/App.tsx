@@ -21,7 +21,8 @@ import Support from "@/pages/Support";
 import Profile from "@/pages/Profile";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { NotificationDetailDialog } from "@/components/NotificationDetailDialog";
 
 function Router() {
   return (
@@ -45,6 +46,7 @@ function Router() {
 function AuthenticatedApp() {
   const [location] = useLocation();
   const isLoadingPage = location === "/loading";
+  const [selectedNotification, setSelectedNotification] = useState<any>(null);
 
   const { data: userData } = useQuery<{
     id: string;
@@ -55,30 +57,26 @@ function AuthenticatedApp() {
     queryKey: ["/api/auth/me"],
   });
 
+  const { data: notificationsData = [] } = useQuery<any[]>({
+    queryKey: ["/api/notifications"],
+    refetchInterval: 5000,
+  });
+
   const user = {
     name: userData?.username || localStorage.getItem("username") || "User",
     email: userData?.email || localStorage.getItem("email") || "user@example.com",
     avatar: userData?.avatar,
   };
 
-  const mockNotifications = [
-    {
-      id: "1",
-      type: "order" as const,
-      title: "New Order Placed",
-      message: "Order #SCT-2024-001 has been placed",
-      time: "2 min ago",
-      read: false,
-    },
-    {
-      id: "2",
-      type: "support" as const,
-      title: "Support Ticket",
-      message: "Customer raised a support ticket",
-      time: "15 min ago",
-      read: false,
-    },
-  ];
+  const notifications = (notificationsData || []).map((n: any) => ({
+    id: n.id,
+    type: n.type || "order",
+    title: n.title || "Notification",
+    message: n.message || "",
+    time: n.createdAt ? new Date(n.createdAt).toLocaleDateString() : "Recently",
+    read: n.read || false,
+    payload: n.payload,
+  }));
 
   const style = {
     "--sidebar-width": "16rem",
@@ -93,6 +91,10 @@ function AuthenticatedApp() {
     localStorage.removeItem("email");
     window.location.href = "/";
   };
+
+  const handleNotificationClick = useCallback((notification: any) => {
+    setSelectedNotification(notification);
+  }, []);
 
   if (isLoadingPage) {
     return (
@@ -115,9 +117,10 @@ function AuthenticatedApp() {
               <div className="flex flex-col flex-1 overflow-hidden">
                 <TopBar
                   user={user}
-                  notifications={mockNotifications}
+                  notifications={notifications}
                   onSearch={(query) => console.log("Search:", query)}
                   onLogout={handleLogout}
+                  onNotificationClick={handleNotificationClick}
                 />
                 <main className="flex-1 overflow-auto">
                   <div className="p-8 h-full">
@@ -127,6 +130,12 @@ function AuthenticatedApp() {
               </div>
             </div>
             <PrimeAIWidget />
+            {selectedNotification && (
+              <NotificationDetailDialog
+                notification={selectedNotification}
+                onClose={() => setSelectedNotification(null)}
+              />
+            )}
           </TutorialWrapper>
         </SidebarProvider>
         <Toaster />

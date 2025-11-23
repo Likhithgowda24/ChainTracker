@@ -369,6 +369,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const updated = await storage.updateOrderStatus(order.id, status);
+      
+      // Create notification for customer
+      const statusMessages: any = {
+        "confirmed": "Your order has been confirmed and is being prepared",
+        "shipped": "Your order is on the way",
+        "delivered": "Your order has been delivered",
+        "in-transit": "Your order is in transit"
+      };
+
+      if (statusMessages[status]) {
+        await storage.createNotification(
+          order.customerId,
+          "order",
+          `Order ${order.orderId} - ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+          statusMessages[status],
+          { orderId: order.orderId, status }
+        );
+      }
+
       res.json(updated);
     } catch (error) {
       res.status(500).json({ error: "Failed to update order" });
@@ -545,6 +564,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to mark messages as read" });
+    }
+  });
+
+  // ============ NOTIFICATIONS ROUTES ============
+
+  // Get notifications for logged-in user
+  app.get("/api/notifications", authMiddleware, async (req: any, res) => {
+    try {
+      const notifications = await storage.getNotificationsByUser(req.user.userId);
+      res.json(notifications);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch notifications" });
+    }
+  });
+
+  // Mark notification as read
+  app.patch("/api/notifications/:notificationId/read", authMiddleware, async (req: any, res) => {
+    try {
+      const notification = await storage.markNotificationAsRead(req.params.notificationId);
+      res.json(notification);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to mark notification as read" });
     }
   });
 

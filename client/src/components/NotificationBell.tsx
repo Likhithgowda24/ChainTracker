@@ -22,7 +22,7 @@ interface Notification {
 
 interface NotificationBellProps {
   notifications: Notification[];
-  onNotificationClick?: (id: string) => void;
+  onNotificationClick?: (notification: Notification) => void;
 }
 
 export function NotificationBell({ notifications, onNotificationClick }: NotificationBellProps) {
@@ -56,7 +56,7 @@ export function NotificationBell({ notifications, onNotificationClick }: Notific
               <DropdownMenuItem
                 key={notification.id}
                 className="p-4 cursor-pointer flex flex-col items-start gap-1"
-                onClick={() => onNotificationClick?.(notification.id)}
+                onClick={() => onNotificationClick?.(notification)}
                 data-testid={`notification-${notification.id}`}
               >
                 <div className="flex items-center gap-2 w-full">

@@ -26,9 +26,10 @@ interface TopBarProps {
   notifications: any[];
   onSearch?: (query: string) => void;
   onLogout?: () => void;
+  onNotificationClick?: (notification: any) => void;
 }
 
-export function TopBar({ user, notifications, onSearch, onLogout }: TopBarProps) {
+export function TopBar({ user, notifications, onSearch, onLogout, onNotificationClick }: TopBarProps) {
   const { isAnimatedBg, setIsAnimatedBg } = useTheme();
   const [isProfilePressed, setIsProfilePressed] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout>();
@@ -74,7 +75,7 @@ export function TopBar({ user, notifications, onSearch, onLogout }: TopBarProps)
         <div className="nav-item">
           <NotificationBell
             notifications={notifications}
-            onNotificationClick={(id) => console.log("Notification:", id)}
+            onNotificationClick={(notification) => onNotificationClick?.(notification)}
           />
         </div>
         

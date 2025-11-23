@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { users, otps, products, orders, addresses, wishlist, supportConversations, chatMessages } from "@shared/schema";
+import { users, otps, products, orders, addresses, wishlist, supportConversations, chatMessages, notifications } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
@@ -62,6 +62,11 @@ export interface IStorage {
   sendMessage(conversationId: string, senderId: string, content: string): Promise<ChatMessage>;
   getMessagesByConversation(conversationId: string): Promise<ChatMessage[]>;
   markMessagesAsRead(conversationId: string, userId: string): Promise<void>;
+
+  // Notifications
+  createNotification(userId: string, type: string, title: string, message: string, payload?: any): Promise<any>;
+  getNotificationsByUser(userId: string): Promise<any[]>;
+  markNotificationAsRead(notificationId: string): Promise<any | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -518,6 +523,28 @@ export class DbStorage implements IStorage {
         eq(chatMessages.senderId, userId)
       )
     );
+  }
+
+  // Notifications
+  async createNotification(userId: string, type: string, title: string, message: string, payload?: any): Promise<any> {
+    const result = await this.db.insert(notifications).values({
+      userId,
+      type,
+      title,
+      message,
+      payload,
+      read: false,
+    }).returning();
+    return result[0];
+  }
+
+  async getNotificationsByUser(userId: string): Promise<any[]> {
+    return await this.db.select().from(notifications).where(eq(notifications.userId, userId)).orderBy(desc(notifications.createdAt));
+  }
+
+  async markNotificationAsRead(notificationId: string): Promise<any | undefined> {
+    const result = await this.db.update(notifications).set({ read: true }).where(eq(notifications.id, notificationId)).returning();
+    return result[0];
   }
 }
 
