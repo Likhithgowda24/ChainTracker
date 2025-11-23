@@ -1,4 +1,4 @@
-import { ArrowLeft, Upload, X } from "lucide-react";
+import { ArrowLeft, Upload, X, Sliders } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { useQueryClient } from "@tanstack/react-query";
+import { ImageResizer } from "@/components/ImageResizer";
 
 export default function AddProduct() {
   const [, setLocation] = useLocation();
@@ -15,6 +16,8 @@ export default function AddProduct() {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [showResizer, setShowResizer] = useState(false);
+  const [resizerImage, setResizerImage] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     sku: "",
@@ -50,13 +53,20 @@ export default function AddProduct() {
     const reader = new FileReader();
     reader.onloadend = () => {
       const base64String = reader.result as string;
-      setFormData((prev) => ({
-        ...prev,
-        image: base64String,
-      }));
-      setImagePreview(base64String);
+      setResizerImage(base64String);
+      setShowResizer(true);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleResizeComplete = (resizedImage: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      image: resizedImage,
+    }));
+    setImagePreview(resizedImage);
+    setShowResizer(false);
+    setResizerImage(null);
   };
 
   const removeImage = () => {
@@ -146,12 +156,24 @@ export default function AddProduct() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="w-full max-w-2xl mx-auto space-y-6"
-    >
+    <>
+      {showResizer && resizerImage && (
+        <ImageResizer
+          imageSrc={resizerImage}
+          onResize={handleResizeComplete}
+          onClose={() => {
+            setShowResizer(false);
+            setResizerImage(null);
+          }}
+        />
+      )}
+
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="w-full max-w-2xl mx-auto space-y-6"
+      >
       <div className="flex items-center gap-4">
         <Button
           variant="ghost"
@@ -175,23 +197,38 @@ export default function AddProduct() {
               {imagePreview ? (
                 <div className="relative w-32 h-32 rounded-lg overflow-hidden bg-secondary flex items-center justify-center">
                   <img src={imagePreview} alt="Product" className="w-full h-full object-cover" />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={removeImage}
-                    className="absolute top-2 right-2 bg-red-500 hover:bg-red-600"
-                    data-testid="button-remove-image"
-                  >
-                    <X className="w-4 h-4 text-white" />
-                  </Button>
+                  <div className="absolute inset-0 flex gap-1 items-center justify-center opacity-0 hover:opacity-100 bg-black/50 transition-opacity">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
+                        setResizerImage(imagePreview);
+                        setShowResizer(true);
+                      }}
+                      className="bg-blue-500 hover:bg-blue-600"
+                      data-testid="button-resize-image"
+                    >
+                      <Sliders className="w-4 h-4 text-white" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={removeImage}
+                      className="bg-red-500 hover:bg-red-600"
+                      data-testid="button-remove-image"
+                    >
+                      <X className="w-4 h-4 text-white" />
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <div className="w-32 h-32 rounded-lg border-2 border-dashed border-muted-foreground flex items-center justify-center bg-secondary/50">
                   <Upload className="w-6 h-6 text-muted-foreground" />
                 </div>
               )}
-              <div className="flex-1">
+              <div className="flex-1 space-y-2">
                 <Input
                   type="file"
                   accept="image/*"
@@ -200,7 +237,10 @@ export default function AddProduct() {
                   data-testid="input-product-image"
                   className="cursor-pointer"
                 />
-                <p className="text-xs text-muted-foreground mt-2">Supported formats: JPG, PNG, GIF (Max 5MB)</p>
+                <p className="text-xs text-muted-foreground">Supported formats: JPG, PNG, GIF (Max 5MB)</p>
+                {imagePreview && (
+                  <p className="text-xs text-blue-500">Hover over image to resize or remove</p>
+                )}
               </div>
             </div>
           </div>
@@ -302,5 +342,6 @@ export default function AddProduct() {
         </form>
       </Card>
     </motion.div>
+    </>
   );
 }
