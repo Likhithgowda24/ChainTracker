@@ -406,15 +406,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const readyToShip = allOrders.filter(o => 
         manufacturerOrderIds.has(o.id) && o.status === "delivered"
       ).length;
-      const qualityCheck = allOrders.filter(o => 
+      const qualityCheckOrders = allOrders.filter(o => 
         manufacturerOrderIds.has(o.id) && o.status === "processing"
       ).length;
 
-      const total = pendingOrders + inProgressOrders + readyToShip;
+      const totalAllOrders = activeOrders;
       const productionStatusBreakdown = {
-        inProduction: total > 0 ? Math.round((inProgressOrders / total) * 100) : 0,
-        qualityCheck: total > 0 ? Math.round((qualityCheck / total) * 100) : 0,
-        readyToShip: total > 0 ? Math.round((readyToShip / total) * 100) : 0,
+        inProduction: totalAllOrders > 0 ? Math.round((pendingOrders / totalAllOrders) * 100) : 0,
+        qualityCheck: totalAllOrders > 0 ? Math.round((qualityCheckOrders / totalAllOrders) * 100) : 0,
+        readyToShip: totalAllOrders > 0 ? Math.round((readyToShip / totalAllOrders) * 100) : 0,
       };
 
       // Top products (by stock)

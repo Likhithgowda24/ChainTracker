@@ -229,30 +229,30 @@ export default function ManufacturerDashboard() {
               </div>
             </div>
             <div className="space-y-2">
-              <p className="font-semibold">Production Status:</p>
+              <p className="font-semibold">Production Status (Live Updates):</p>
               <div className="space-y-2">
                 <div className="p-2 hover:bg-secondary/20 rounded">
                   <div className="flex justify-between text-sm mb-1">
-                    <span>In Production</span>
-                    <span className="font-medium">{liveStats?.productionStatusBreakdown?.inProduction || 0}%</span>
+                    <span>Pending</span>
+                    <span className="font-medium text-yellow-600">{liveStats?.productionStatusBreakdown?.inProduction || 0}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-blue-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.inProduction || 0}%`}}></div>
+                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.inProduction || 0}%`}}></div>
                   </div>
                 </div>
                 <div className="p-2 hover:bg-secondary/20 rounded">
                   <div className="flex justify-between text-sm mb-1">
                     <span>Quality Check</span>
-                    <span className="font-medium">{liveStats?.productionStatusBreakdown?.qualityCheck || 0}%</span>
+                    <span className="font-medium text-blue-600">{liveStats?.productionStatusBreakdown?.qualityCheck || 0}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.qualityCheck || 0}%`}}></div>
+                    <div className="bg-blue-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.qualityCheck || 0}%`}}></div>
                   </div>
                 </div>
                 <div className="p-2 hover:bg-secondary/20 rounded">
                   <div className="flex justify-between text-sm mb-1">
                     <span>Ready to Ship</span>
-                    <span className="font-medium">{liveStats?.productionStatusBreakdown?.readyToShip || 0}%</span>
+                    <span className="font-medium text-green-600">{liveStats?.productionStatusBreakdown?.readyToShip || 0}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
                     <div className="bg-green-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.readyToShip || 0}%`}}></div>
