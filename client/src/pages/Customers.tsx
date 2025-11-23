@@ -1,6 +1,6 @@
 import { CustomerTable } from "@/components/CustomerTable";
 import { Input } from "@/components/ui/input";
-import { Search, X } from "lucide-react";
+import { Search, X, MapPin, Mail, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -52,6 +52,20 @@ export default function Customers() {
     },
   });
 
+  // Fetch addresses for all customers
+  const { data: allAddresses = [] } = useQuery({
+    queryKey: ["/api/addresses"],
+    queryFn: async () => {
+      const response = await fetch("/api/addresses", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+        },
+      });
+      if (!response.ok) return [];
+      return response.json();
+    },
+  });
+
   const filteredCustomers = customers.filter((c: any) =>
     c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     c.email.toLowerCase().includes(searchQuery.toLowerCase())
@@ -60,8 +74,14 @@ export default function Customers() {
   const handleViewDetails = (customerId: string) => {
     const customer = customers.find((c: any) => c.id === customerId);
     if (customer) {
+      const customerAddresses = allAddresses.filter((a: any) => a.userId === customerId);
+      const addressString = customerAddresses.length > 0 
+        ? `${customerAddresses[0].street}, ${customerAddresses[0].city}, ${customerAddresses[0].state} ${customerAddresses[0].zipCode}, ${customerAddresses[0].country}`
+        : "No address on file";
+      
       setSelectedCustomer({
         ...customer,
+        address: addressString,
         orders: allOrders.filter((o: any) => o.userId === customerId),
       });
       setDetailsOpen(true);
@@ -122,30 +142,55 @@ export default function Customers() {
             <div className="space-y-6">
               {/* Customer Info */}
               <Card className="p-6 bg-secondary/30">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-xs text-muted-foreground font-semibold">Name</p>
-                    <p className="text-lg font-semibold" data-testid="text-customer-name">
-                      {selectedCustomer.name}
-                    </p>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex items-start gap-2">
+                      <User className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                      <div>
+                        <p className="text-xs text-muted-foreground font-semibold">Name</p>
+                        <p className="text-lg font-semibold" data-testid="text-customer-name">
+                          {selectedCustomer.name}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Mail className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                      <div>
+                        <p className="text-xs text-muted-foreground font-semibold">Email</p>
+                        <p className="text-lg font-semibold" data-testid="text-customer-email">
+                          {selectedCustomer.email}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground font-semibold">Email</p>
-                    <p className="text-lg font-semibold" data-testid="text-customer-email">
-                      {selectedCustomer.email}
-                    </p>
+                  
+                  {/* Address Section */}
+                  <div className="pt-4 border-t">
+                    <div className="flex items-start gap-2">
+                      <MapPin className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                      <div className="flex-1">
+                        <p className="text-xs text-muted-foreground font-semibold">Address</p>
+                        <p className="text-sm font-medium" data-testid="text-customer-address">
+                          {selectedCustomer.address}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground font-semibold">Total Orders</p>
-                    <p className="text-lg font-semibold text-primary" data-testid="text-customer-orders">
-                      {selectedCustomer.totalOrders}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground font-semibold">Joined</p>
-                    <p className="text-lg font-semibold" data-testid="text-customer-joined">
-                      {selectedCustomer.joinedDate}
-                    </p>
+
+                  {/* Stats */}
+                  <div className="grid grid-cols-2 gap-4 pt-2">
+                    <div>
+                      <p className="text-xs text-muted-foreground font-semibold">Total Orders</p>
+                      <p className="text-lg font-semibold text-primary" data-testid="text-customer-orders">
+                        {selectedCustomer.totalOrders}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground font-semibold">Joined</p>
+                      <p className="text-lg font-semibold" data-testid="text-customer-joined">
+                        {selectedCustomer.joinedDate}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </Card>
