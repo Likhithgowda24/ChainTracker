@@ -85,18 +85,9 @@ export default function Shop() {
   // Order mutation
   const orderMutation = useMutation({
     mutationFn: async ({ productId, quantity, address }: { productId: string; quantity: number; address: AddressData }) => {
-      const product = products.find(p => p.id === productId);
-      if (!product) throw new Error("Product not found");
-      
-      // Generate order ID
-      const orderId = `SCT-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-      
       return await apiRequest("POST", "/api/orders", {
-        orderId,
         productId,
         quantity,
-        totalPrice: (product.price * quantity).toString(),
-        status: "placed",
         shippingAddress: {
           street: address.building,
           city: address.city,

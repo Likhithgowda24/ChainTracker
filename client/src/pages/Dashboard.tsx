@@ -173,7 +173,7 @@ export default function Dashboard() {
           <QuickStatsCard
             key={stat.title}
             {...stat}
-            onClick={stat.onClick || (() => console.log(`${stat.title} clicked`))}
+            onClick={'onClick' in stat ? stat.onClick : () => console.log(`${stat.title} clicked`)}
           />
         ))}
       </div>
