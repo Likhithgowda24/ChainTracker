@@ -7,6 +7,8 @@ import { z } from "zod";
 export const userRoleEnum = pgEnum("user_role", ["customer", "manufacturer", "retailer", "supplier", "admin"]);
 export const orderStatusEnum = pgEnum("order_status", ["placed", "confirmed", "shipped", "delivered", "cancelled"]);
 export const shipmentStatusEnum = pgEnum("shipment_status", ["pending", "in-transit", "delivered", "delayed"]);
+export const paymentMethodEnum = pgEnum("payment_method", ["cod", "online"]);
+export const paymentStatusEnum = pgEnum("payment_status", ["pending", "completed", "failed"]);
 
 // Users table
 export const users = pgTable("users", {
@@ -55,6 +57,9 @@ export const orders = pgTable("orders", {
   quantity: integer("quantity").notNull(),
   totalPrice: decimal("total_price", { precision: 10, scale: 2 }).notNull(),
   status: orderStatusEnum("status").default("placed"),
+  paymentMethod: paymentMethodEnum("payment_method"),
+  paymentStatus: paymentStatusEnum("payment_status").default("pending"),
+  paymentId: text("payment_id"),
   shippingAddress: json("shipping_address"),
   location: json("location"),
   createdAt: timestamp("created_at").default(sql`now()`),
@@ -84,6 +89,16 @@ export const shipmentHistory = pgTable("shipment_history", {
   txHash: text("tx_hash"),
   metadata: json("metadata"),
   createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Support conversations (Customer-Admin chat)
+export const supportConversations = pgTable("support_conversations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  customerId: varchar("customer_id").notNull(),
+  status: text("status").default("open"),
+  subject: text("subject"),
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
 });
 
 // Chat messages
@@ -123,6 +138,14 @@ export const addresses = pgTable("addresses", {
   createdAt: timestamp("created_at").default(sql`now()`),
 });
 
+// Wishlist
+export const wishlist = pgTable("wishlist", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  productId: varchar("product_id").notNull(),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -146,8 +169,29 @@ export const insertOrderSchema = createInsertSchema(orders).pick({
   productId: true,
   quantity: true,
   totalPrice: true,
+  paymentMethod: true,
   shippingAddress: true,
   location: true,
+});
+
+export const insertChatMessageSchema = createInsertSchema(chatMessages).pick({
+  conversationId: true,
+  senderId: true,
+  content: true,
+});
+
+export const insertWishlistSchema = createInsertSchema(wishlist).pick({
+  userId: true,
+  productId: true,
+});
+
+export const insertAddressSchema = createInsertSchema(addresses).pick({
+  userId: true,
+  street: true,
+  city: true,
+  state: true,
+  zipCode: true,
+  country: true,
 });
 
 // Types
@@ -157,3 +201,9 @@ export type Product = typeof products.$inferSelect;
 export type Order = typeof orders.$inferSelect;
 export type Shipment = typeof shipments.$inferSelect;
 export type Address = typeof addresses.$inferSelect;
+export type ChatMessage = typeof chatMessages.$inferSelect;
+export type SupportConversation = typeof supportConversations.$inferSelect;
+export type Wishlist = typeof wishlist.$inferSelect;
+export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
+export type InsertWishlist = z.infer<typeof insertWishlistSchema>;
+export type InsertAddress = z.infer<typeof insertAddressSchema>;
