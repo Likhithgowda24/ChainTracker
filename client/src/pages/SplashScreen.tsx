@@ -162,16 +162,24 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
             }}
           />
 
-          {/* Logo image centered with glowing effect */}
-          <motion.img
-            src={logoImage}
-            alt="Supply Chain Tracker Logo"
-            className="relative drop-shadow-2xl z-10"
+          {/* Logo image centered with glowing effect - Perfect Circle */}
+          <motion.div
+            className="relative rounded-full overflow-hidden z-10 flex items-center justify-center"
             style={{
-              width: "200px",
-              height: "200px",
-              objectFit: "contain",
+              width: "220px",
+              height: "220px",
+              background: "radial-gradient(circle, rgba(147, 51, 234, 0.15), transparent)",
             }}
+          >
+            <motion.img
+              src={logoImage}
+              alt="Supply Chain Tracker Logo"
+              className="drop-shadow-2xl"
+              style={{
+                width: "180px",
+                height: "180px",
+                objectFit: "contain",
+              }}
             animate={
               phase === "logo"
                 ? {
@@ -189,14 +197,15 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
                     filter: "drop-shadow(0 0 30px rgba(147, 51, 234, 0.7)) drop-shadow(0 0 15px rgba(245, 158, 11, 0.5))",
                   }
             }
-            transition={{
-              duration: phase === "logo" ? 0.9 : 0.6,
-              ease: "easeOut",
-              rotate: {
-                duration: phase === "logo" ? 1.2 : 0.8,
-              },
-            }}
-          />
+              transition={{
+                duration: phase === "logo" ? 0.9 : 0.6,
+                ease: "easeOut",
+                rotate: {
+                  duration: phase === "logo" ? 1.2 : 0.8,
+                },
+              }}
+            />
+          </motion.div>
         </motion.div>
 
         {/* App name - Phase 2: Slides in and glows */}
