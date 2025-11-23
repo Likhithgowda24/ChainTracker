@@ -546,8 +546,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!order) return res.status(404).json({ error: "Order not found" });
 
       // Only manufacturer or admin can update
-      const product = await storage.getProduct(order.productId);
-      if (req.user.role !== "admin" && product?.manufacturerId !== req.user.userId) {
+      // Try to get product by UUID first, then by product ID string
+      let product = await storage.getProduct(order.productId);
+      if (!product) {
+        product = await storage.getProductByProductId(order.productId);
+      }
+      if (!product) return res.status(404).json({ error: "Product not found" });
+      
+      if (req.user.role !== "admin" && product.manufacturerId !== req.user.userId) {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
