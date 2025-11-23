@@ -88,10 +88,10 @@ export default function ProductTracking() {
   });
 
   useEffect(() => {
-    if (trackingData) {
+    if (trackingData || matchedOrder) {
       setLastUpdated(new Date());
     }
-  }, [trackingData]);
+  }, [trackingData, matchedOrder]);
 
   // Check if search ID is a product ID
   const isProductId = searchId.toUpperCase().startsWith("PROD-");
@@ -106,32 +106,130 @@ export default function ProductTracking() {
     return "Loading address...";
   };
 
-  const trackingEvents = trackingData?.events || [
-    {
-      id: "1",
-      status: "ordered",
-      location: "Order placed - Delhi Warehouse",
-      timestamp: "2024-12-20 10:00 AM",
-      txHash: "0x1234567890abcdef1234567890abcdef12345678",
-      metadata: "Order confirmed and processing started",
-    },
-    {
-      id: "2",
-      status: "in-transit",
-      location: "Package dispatched - Mumbai Hub",
-      timestamp: "2024-12-21 02:30 PM",
-      txHash: "0xabcdef1234567890abcdef1234567890abcdef12",
-      metadata: "In transit to destination",
-      isActive: true,
-    },
-    {
-      id: "3",
-      status: "in-transit",
-      location: "Arrival at Bangalore Distribution Center",
-      timestamp: "2024-12-22 09:15 AM",
-      txHash: "0x567890abcdef1234567890abcdef1234567890ab",
-    },
-  ];
+  // Generate tracking events based on actual order status
+  const generateTrackingEvents = () => {
+    if (!matchedOrder) return [];
+    
+    const createdDate = matchedOrder.createdAt 
+      ? new Date(matchedOrder.createdAt)
+      : new Date();
+    
+    const statusMap: { [key: string]: any[] } = {
+      "placed": [
+        {
+          id: "1",
+          status: "ordered",
+          location: "Order placed - Processing",
+          timestamp: createdDate.toLocaleString(),
+          metadata: "Order received and processing started",
+          isActive: true,
+        }
+      ],
+      "confirmed": [
+        {
+          id: "1",
+          status: "ordered",
+          location: "Order placed - Processing",
+          timestamp: createdDate.toLocaleString(),
+          metadata: "Order confirmed and processing started",
+        },
+        {
+          id: "2",
+          status: "in-transit",
+          location: "Package dispatched to delivery hub",
+          timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
+          metadata: "Confirmed and ready for shipping",
+          isActive: true,
+        }
+      ],
+      "in-transit": [
+        {
+          id: "1",
+          status: "ordered",
+          location: "Order placed - Processing",
+          timestamp: createdDate.toLocaleString(),
+          metadata: "Order confirmed and processing started",
+        },
+        {
+          id: "2",
+          status: "in-transit",
+          location: "Package in transit to destination",
+          timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
+          metadata: "Currently in transit",
+          isActive: true,
+        },
+        {
+          id: "3",
+          status: "shipped",
+          location: `Arriving at ${getDestinationAddress()}`,
+          timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
+          metadata: "Estimated delivery soon",
+        }
+      ],
+      "shipped": [
+        {
+          id: "1",
+          status: "ordered",
+          location: "Order placed - Processing",
+          timestamp: createdDate.toLocaleString(),
+          metadata: "Order confirmed",
+        },
+        {
+          id: "2",
+          status: "in-transit",
+          location: "Package in transit",
+          timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
+          metadata: "Shipped and on the way",
+        },
+        {
+          id: "3",
+          status: "shipped",
+          location: `Arriving at ${getDestinationAddress()}`,
+          timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
+          metadata: "Arriving soon",
+          isActive: true,
+        }
+      ],
+      "delivered": [
+        {
+          id: "1",
+          status: "ordered",
+          location: "Order placed - Processing",
+          timestamp: createdDate.toLocaleString(),
+          metadata: "Order confirmed",
+        },
+        {
+          id: "2",
+          status: "in-transit",
+          location: "Package in transit",
+          timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
+          metadata: "Shipped and on the way",
+        },
+        {
+          id: "3",
+          status: "delivered",
+          location: `Delivered at ${getDestinationAddress()}`,
+          timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
+          metadata: "Successfully delivered",
+          isActive: true,
+        }
+      ],
+      "cancelled": [
+        {
+          id: "1",
+          status: "ordered",
+          location: "Order placed",
+          timestamp: createdDate.toLocaleString(),
+          metadata: "Order has been cancelled",
+          isActive: true,
+        }
+      ]
+    };
+    
+    return statusMap[matchedOrder.status] || statusMap["placed"];
+  };
+
+  const trackingEvents = trackingData?.events || generateTrackingEvents();
 
   const handleSearch = () => {
     if (!searchId.trim()) return;
