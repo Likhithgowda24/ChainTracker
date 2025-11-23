@@ -83,7 +83,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
       >
         {/* Logo - Phase 1: Pop */}
         <motion.div
-          className="relative"
+          className="relative flex items-center justify-center"
           initial={{ scale: 0, opacity: 0 }}
           animate={
             phase === "logo"
@@ -107,18 +107,18 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
             ease: "easeOut",
           }}
         >
-          {/* Glow shadow effect */}
+          {/* Outer glow ring - animated circle */}
           <motion.div
-            className="absolute inset-0 rounded-full blur-2xl bg-gradient-to-r from-purple-500 via-purple-400 to-yellow-400"
+            className="absolute rounded-full bg-gradient-to-r from-purple-500 via-purple-400 to-yellow-400"
             animate={
               phase === "logo"
                 ? {
-                    opacity: [0.3, 1, 0.7],
-                    scale: [0.7, 1.3, 1],
+                    opacity: [0.4, 1, 0.6],
+                    scale: [0.8, 1.4, 1.1],
                   }
                 : {
                     opacity: 0.5,
-                    scale: 1,
+                    scale: 1.1,
                   }
             }
             transition={{
@@ -126,16 +126,32 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
               ease: "easeOut",
             }}
             style={{
-              width: "280px",
-              height: "280px",
+              width: "300px",
+              height: "300px",
+              filter: "blur(20px)",
             }}
           />
 
-          {/* Logo image with direct glowing effect */}
+          {/* Circular border ring */}
+          <motion.div
+            className="absolute rounded-full border-4 border-purple-400/40"
+            animate={{
+              opacity: phase === "logo" ? [0.3, 0.8, 0.5] : 0.6,
+            }}
+            transition={{
+              duration: phase === "logo" ? 0.9 : 0.5,
+            }}
+            style={{
+              width: "240px",
+              height: "240px",
+            }}
+          />
+
+          {/* Logo image centered with glowing effect */}
           <motion.img
             src={logoImage}
             alt="Supply Chain Tracker Logo"
-            className="relative w-56 h-56 object-contain drop-shadow-2xl"
+            className="relative w-56 h-56 object-contain drop-shadow-2xl z-10"
             animate={
               phase === "logo"
                 ? {
