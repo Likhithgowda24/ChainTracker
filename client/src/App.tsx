@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -43,6 +43,9 @@ function Router() {
 }
 
 function AuthenticatedApp() {
+  const [location] = useLocation();
+  const isLoadingPage = location === "/loading";
+
   const { data: userData } = useQuery<{
     id: string;
     username: string;
@@ -90,6 +93,17 @@ function AuthenticatedApp() {
     localStorage.removeItem("email");
     window.location.href = "/";
   };
+
+  if (isLoadingPage) {
+    return (
+      <ThemeProvider>
+        <TooltipProvider>
+          <Router />
+          <Toaster />
+        </TooltipProvider>
+      </ThemeProvider>
+    );
+  }
 
   return (
     <ThemeProvider>
