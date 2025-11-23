@@ -54,13 +54,14 @@ export default function Shop() {
   // Filter products: manufacturers see only their own products, customers see all
   const products = (dbProducts.length > 0 
     ? userRole === "manufacturer" 
-      ? dbProducts.filter((p: any) => p.manufacturerId === userId)
-      : dbProducts
+      ? dbProducts.filter((p: any) => p.manufacturerId === userId && p.image)
+      : dbProducts.filter((p: any) => p.image)
     : []);
 
   const filteredProducts = products.filter((p) =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.id.toLowerCase().includes(searchQuery.toLowerCase())
+    (p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.id.toLowerCase().includes(searchQuery.toLowerCase())) &&
+    p.image
   );
 
   // Check for scroll parameter and open product modal
