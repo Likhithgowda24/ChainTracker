@@ -643,9 +643,17 @@ export class DbStorage implements IStorage {
     for (const order of allOrders) {
       if (productIds.includes(order.productId)) {
         const product = await this.db.select().from(products).where(eq(products.productId, order.productId)).limit(1);
-        const user = await this.db.select().from(users).where(eq(users.id, order.userId)).limit(1);
+        const user = await this.db.select().from(users).where(eq(users.id, order.customerId)).limit(1);
+        const customerAddresses = await this.db.select().from(addresses).where(eq(addresses.userId, order.customerId));
         
         const totalPrice = (product[0]?.price || 0) * order.quantity;
+        
+        // Get customer address or use shipping address from order
+        let customerAddress = "N/A";
+        if (customerAddresses.length > 0) {
+          const addr = customerAddresses[0];
+          customerAddress = `${addr.street}, ${addr.city}, ${addr.state} ${addr.zipCode}, ${addr.country}`;
+        }
         
         allOrdersList.push({
           id: order.orderId,
@@ -653,6 +661,7 @@ export class DbStorage implements IStorage {
           productPrice: product[0]?.price || 0,
           customerName: user[0]?.username || "Unknown Customer",
           customerEmail: user[0]?.email || "Unknown Email",
+          customerAddress: customerAddress,
           quantity: order.quantity,
           totalPrice: totalPrice,
           status: order.status,

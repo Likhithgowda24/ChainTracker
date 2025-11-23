@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Package, Calendar, User, Mail, DollarSign } from "lucide-react";
+import { Package, Calendar, User, Mail, DollarSign, MapPin } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -18,6 +18,7 @@ interface ManufacturerOrder {
   productPrice: number;
   customerName: string;
   customerEmail: string;
+  customerAddress: string;
   quantity: number;
   totalPrice: number;
   status: string;
@@ -140,7 +141,7 @@ export default function ManufacturerOrders() {
                 data-testid={`card-manufacturer-order-${order.id}`}
               >
                 <CardContent className="pt-4">
-                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
                     {/* Order ID & Product */}
                     <div className="md:col-span-2">
                       <p className="text-xs font-semibold text-muted-foreground mb-1">Order</p>
@@ -151,28 +152,33 @@ export default function ManufacturerOrders() {
                     {/* Customer Info */}
                     <div>
                       <p className="text-xs font-semibold text-muted-foreground mb-1">Customer</p>
-                      <p className="font-medium text-foreground">{order.customerName}</p>
-                      <p className="text-xs text-muted-foreground">{order.customerEmail}</p>
+                      <p className="font-medium text-foreground text-sm">{order.customerName}</p>
+                      <p className="text-xs text-muted-foreground truncate">{order.customerEmail}</p>
+                    </div>
+
+                    {/* Location */}
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground mb-1">Location</p>
+                      <p className="text-xs text-foreground line-clamp-2">{order.customerAddress}</p>
                     </div>
 
                     {/* Quantity & Price */}
                     <div>
-                      <p className="text-xs font-semibold text-muted-foreground mb-1">Quantity</p>
+                      <p className="text-xs font-semibold text-muted-foreground mb-1">Qty & Price</p>
                       <p className="font-medium text-foreground">{order.quantity} units</p>
-                      <p className="text-xs text-primary mt-1">₹{order.productPrice.toFixed(2)} each</p>
+                      <p className="text-xs text-primary">₹{order.productPrice.toFixed(2)} each</p>
                     </div>
 
                     {/* Amount & Status */}
                     <div className="flex flex-col justify-between">
                       <div>
                         <p className="text-xs font-semibold text-muted-foreground mb-1">Total</p>
-                        <p className="font-bold text-primary text-lg">₹{order.totalPrice.toFixed(2)}</p>
+                        <p className="font-bold text-primary">₹{order.totalPrice.toFixed(2)}</p>
                       </div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Badge className={statusColors[order.status] || "bg-secondary/50"}>
+                      <div className="flex items-center gap-1">
+                        <Badge className={statusColors[order.status] || "bg-secondary/50"} className="text-xs">
                           {order.status}
                         </Badge>
-                        <span className="text-xs text-muted-foreground">{order.createdAt}</span>
                       </div>
                     </div>
                   </div>
@@ -213,6 +219,10 @@ export default function ManufacturerOrders() {
                   <div className="flex items-center gap-2">
                     <Mail className="w-4 h-4 text-muted-foreground" />
                     <span className="text-sm">{selectedOrder.customerEmail}</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-4 h-4 text-muted-foreground mt-0.5" />
+                    <span className="text-sm">{selectedOrder.customerAddress}</span>
                   </div>
                 </div>
               </div>
