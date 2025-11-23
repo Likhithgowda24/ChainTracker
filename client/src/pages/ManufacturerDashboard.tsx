@@ -347,20 +347,39 @@ export default function ManufacturerDashboard() {
                 whileHover={{ scale: 1.02 }}
                 className="hover:[animation:menu-zoom-glow_0.5s_ease-in-out] hover:[box-shadow:0_0_15px_rgba(147,51,234,0.6),0_0_25px_rgba(245,158,11,0.4)] transition-all duration-300"
               >
-                <Card className="p-3 cursor-pointer hover-elevate">
+                <Card className="p-3 cursor-pointer hover-elevate" data-testid={`card-order-${order.id}`}>
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                        <Package className="w-4 h-4 text-primary" />
+                    <div className="flex items-center gap-2 justify-between">
+                      <div className="flex items-center gap-2 flex-1">
+                        <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                          <Package className="w-4 h-4 text-primary" />
+                        </div>
+                        <span className="font-medium text-sm">{order.id}</span>
                       </div>
-                      <span className="font-medium text-sm">{order.id}</span>
                     </div>
-                    <div className="text-xs space-y-1">
-                      <p className="text-muted-foreground">{order.product}</p>
-                      <p className="text-foreground font-medium">{order.retailer}</p>
-                      <div className="flex items-center justify-between pt-2 border-t">
-                        <span className="text-primary font-semibold">Qty: {order.quantity}</span>
-                        <span className="text-xs text-muted-foreground">{order.dueDate}</span>
+                    <div className="text-xs space-y-1.5 pl-10">
+                      {/* Product Information */}
+                      <div className="bg-secondary/30 p-2 rounded">
+                        <p className="font-semibold text-foreground text-sm">{order.productName}</p>
+                        {order.productDescription && (
+                          <p className="text-muted-foreground text-xs mt-1 line-clamp-2">{order.productDescription}</p>
+                        )}
+                        <p className="text-primary font-medium text-xs mt-1">₹{order.productPrice?.toFixed(2) || 0}</p>
+                      </div>
+                      
+                      {/* Customer & Order Details */}
+                      <div className="space-y-1">
+                        <p className="text-muted-foreground"><span className="text-xs font-semibold text-foreground">Customer:</span> {order.customerName}</p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-primary font-semibold">Qty: {order.quantity}</span>
+                          <span className="font-semibold text-primary">Total: ₹{order.totalPrice?.toFixed(2) || 0}</span>
+                        </div>
+                        <div className="flex items-center justify-between pt-1 border-t">
+                          <span className="text-xs text-muted-foreground">Due: {order.dueDate}</span>
+                          <span className={`text-xs px-2 py-0.5 rounded-full ${order.status === 'pending' ? 'bg-yellow-500/20 text-yellow-700' : 'bg-blue-500/20 text-blue-700'}`}>
+                            {order.status}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>

@@ -610,11 +610,16 @@ export class DbStorage implements IStorage {
         const product = await this.db.select().from(products).where(eq(products.productId, order.productId)).limit(1);
         const user = await this.db.select().from(users).where(eq(users.id, order.userId)).limit(1);
         
+        const totalPrice = (product[0]?.price || 0) * order.quantity;
+        
         pendingOrdersList.push({
           id: order.orderId,
-          product: product[0]?.name || "Unknown Product",
-          retailer: user[0]?.username || "Unknown Retailer",
+          productName: product[0]?.name || "Unknown Product",
+          productDescription: product[0]?.description || "",
+          productPrice: product[0]?.price || 0,
+          customerName: user[0]?.username || "Unknown Customer",
           quantity: order.quantity,
+          totalPrice: totalPrice,
           dueDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
           status: order.status,
           createdAt: order.createdAt,
