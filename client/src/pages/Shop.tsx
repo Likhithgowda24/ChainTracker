@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { AddressDialog, type AddressData } from "@/components/AddressDialog";
 
 import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
 import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
@@ -20,6 +21,10 @@ export default function Shop() {
   // Check if user is logged in
   const accessToken = localStorage.getItem("accessToken");
   const isLoggedIn = !!accessToken;
+
+  // Address dialog state
+  const [addressDialogOpen, setAddressDialogOpen] = useState(false);
+  const [pendingOrder, setPendingOrder] = useState<{ productId: string; quantity: number } | null>(null);
 
   const products = [
     {
@@ -79,22 +84,36 @@ export default function Shop() {
 
   // Order mutation
   const orderMutation = useMutation({
-    mutationFn: async ({ productId, quantity }: { productId: string; quantity: number }) => {
+    mutationFn: async ({ productId, quantity, address }: { productId: string; quantity: number; address: AddressData }) => {
       const product = products.find(p => p.id === productId);
       if (!product) throw new Error("Product not found");
       
+      // Generate order ID
+      const orderId = `SCT-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
       return await apiRequest("POST", "/api/orders", {
+        orderId,
         productId,
         quantity,
-        totalAmount: product.price * quantity,
-        status: "pending",
+        totalPrice: (product.price * quantity).toString(),
+        status: "placed",
+        shippingAddress: {
+          street: address.building,
+          city: address.city,
+          state: address.state,
+          zipCode: address.pinCode,
+          country: address.country,
+        },
       });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/metrics"] });
+      setAddressDialogOpen(false);
+      setPendingOrder(null);
       toast({
-        title: "Order Placed",
-        description: "Your order has been successfully placed!",
+        title: "Order Placed Successfully!",
+        description: "Your order has been placed and will be processed soon.",
       });
     },
     onError: (error: any) => {
@@ -137,7 +156,18 @@ export default function Shop() {
       });
       return;
     }
-    orderMutation.mutate({ productId, quantity });
+    // Store pending order and open address dialog
+    setPendingOrder({ productId, quantity });
+    setAddressDialogOpen(true);
+  };
+
+  const handleAddressSubmit = (address: AddressData) => {
+    if (pendingOrder) {
+      orderMutation.mutate({
+        ...pendingOrder,
+        address,
+      });
+    }
   };
 
   const handleWishlist = (productId: string) => {
@@ -192,6 +222,13 @@ export default function Shop() {
           <p className="text-muted-foreground">No products found</p>
         </div>
       )}
+
+      <AddressDialog
+        open={addressDialogOpen}
+        onOpenChange={setAddressDialogOpen}
+        onSubmit={handleAddressSubmit}
+        isSubmitting={orderMutation.isPending}
+      />
     </motion.div>
   );
 }

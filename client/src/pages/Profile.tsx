@@ -69,17 +69,35 @@ export default function Profile() {
     }
   }, [userData, storedRole]);
 
-  // Fetch orders (mock data for now)
-  const orders = [
-    { id: "SCT-2024-001", product: "Wireless Headphones", status: "delivered", date: "Dec 20, 2024" },
-    { id: "SCT-2024-002", product: "Smart Watch", status: "in-transit", date: "Dec 22, 2024" },
-  ];
+  // Fetch orders from API
+  const { data: ordersData = [] } = useQuery<any[]>({
+    queryKey: ["/api/orders"],
+    enabled: !!userId,
+    retry: false,
+  });
 
-  // Fetch wishlist (mock data for now)
-  const wishlist = [
-    { id: "PROD-003", name: "Power Bank 20000mAh", price: 1899 },
-    { id: "PROD-006", name: "Mechanical Keyboard RGB", price: 4999 },
-  ];
+  // Fetch wishlist from API
+  const { data: wishlistData = [] } = useQuery<any[]>({
+    queryKey: ["/api/wishlist"],
+    enabled: !!userId,
+    retry: false,
+  });
+
+  // Fetch products from API to show product names in wishlist
+  const { data: productsData = [] } = useQuery<any[]>({
+    queryKey: ["/api/products"],
+    retry: false,
+  });
+
+  // Map wishlist with product details
+  const wishlistWithDetails = wishlistData.map((item: any) => {
+    const product = productsData.find((p: any) => p.productId === item.productId);
+    return {
+      ...item,
+      name: product?.name || "Unknown Product",
+      price: product?.price || 0,
+    };
+  });
 
   // Update profile mutation
   const updateProfileMutation = useMutation({
@@ -376,44 +394,95 @@ export default function Profile() {
 
             <TabsContent value="orders" className="mt-6">
               <div className="space-y-4">
-                {orders.map((order) => (
-                  <Card key={order.id} className="p-4 hover-elevate cursor-pointer" data-testid={`card-order-${order.id}`}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Package className="h-5 w-5 text-primary" />
-                        <div>
-                          <p className="font-mono text-sm">{order.id}</p>
-                          <p className="font-medium">{order.product}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <Badge className={order.status === "delivered" ? "bg-green-500/10 text-green-700 dark:text-green-400" : "bg-blue-500/10 text-blue-700 dark:text-blue-400"}>
-                          {order.status}
-                        </Badge>
-                        <p className="text-xs text-muted-foreground mt-1">{order.date}</p>
-                      </div>
-                    </div>
+                {ordersData.length === 0 ? (
+                  <Card className="p-12 text-center">
+                    <Package className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-xl font-semibold mb-2">No Orders Yet</h3>
+                    <p className="text-muted-foreground mb-6">
+                      You haven't placed any orders yet
+                    </p>
+                    <Button asChild>
+                      <a href="/shop">
+                        Start Shopping
+                      </a>
+                    </Button>
                   </Card>
-                ))}
+                ) : (
+                  ordersData.map((order: any) => {
+                    const product = productsData.find((p: any) => p.productId === order.productId);
+                    return (
+                      <Card key={order.id} className="p-4 hover-elevate cursor-pointer" data-testid={`card-order-${order.id}`}>
+                        <div className="flex flex-col gap-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <Package className="h-5 w-5 text-primary" />
+                              <div>
+                                <p className="font-mono text-sm">{order.orderId}</p>
+                                <p className="font-medium">{product?.name || "Product"}</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <Badge className="capitalize">
+                                {order.status}
+                              </Badge>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                {new Date(order.createdAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                          </div>
+                          {order.shippingAddress && (
+                            <div className="text-sm text-muted-foreground border-t pt-3">
+                              <p className="font-medium text-foreground mb-1">Shipping Address:</p>
+                              <p>{order.shippingAddress.street}</p>
+                              <p>{order.shippingAddress.city}, {order.shippingAddress.state} - {order.shippingAddress.zipCode}</p>
+                              <p>{order.shippingAddress.country}</p>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between border-t pt-3">
+                            <p className="text-sm text-muted-foreground">
+                              Quantity: {order.quantity}
+                            </p>
+                            <p className="text-lg font-bold">₹{parseFloat(order.totalPrice).toLocaleString()}</p>
+                          </div>
+                        </div>
+                      </Card>
+                    );
+                  })
+                )}
               </div>
             </TabsContent>
 
             <TabsContent value="wishlist" className="mt-6">
               <div className="space-y-4">
-                {wishlist.map((item) => (
-                  <Card key={item.id} className="p-4 hover-elevate cursor-pointer" data-testid={`card-wishlist-${item.id}`}>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Heart className="h-5 w-5 text-red-500 fill-red-500" />
-                        <div>
-                          <p className="font-mono text-xs text-muted-foreground">{item.id}</p>
-                          <p className="font-medium">{item.name}</p>
-                        </div>
-                      </div>
-                      <p className="text-lg font-bold">₹{item.price.toLocaleString()}</p>
-                    </div>
+                {wishlistWithDetails.length === 0 ? (
+                  <Card className="p-12 text-center">
+                    <Heart className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-xl font-semibold mb-2">No Wishlist Items</h3>
+                    <p className="text-muted-foreground mb-6">
+                      You haven't added any products to your wishlist
+                    </p>
+                    <Button asChild>
+                      <a href="/wishlist">
+                        View Wishlist Page
+                      </a>
+                    </Button>
                   </Card>
-                ))}
+                ) : (
+                  wishlistWithDetails.map((item: any) => (
+                    <Card key={item.id} className="p-4 hover-elevate cursor-pointer" data-testid={`card-wishlist-${item.id}`}>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Heart className="h-5 w-5 text-red-500 fill-red-500" />
+                          <div>
+                            <p className="font-mono text-xs text-muted-foreground">{item.productId}</p>
+                            <p className="font-medium">{item.name}</p>
+                          </div>
+                        </div>
+                        <p className="text-lg font-bold">₹{item.price.toLocaleString()}</p>
+                      </div>
+                    </Card>
+                  ))
+                )}
               </div>
             </TabsContent>
           </Tabs>
