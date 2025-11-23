@@ -7,7 +7,8 @@ import {
   MessageSquare, 
   Settings,
   MapPin,
-  Plus
+  Plus,
+  Box
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMemo } from "react";
@@ -42,6 +43,12 @@ const allMenuItems: MenuItem[] = [
     title: "Track Product",
     url: "/track",
     icon: MapPin,
+    roles: ["customer", "manufacturer", "retailer", "supplier", "admin"],
+  },
+  {
+    title: "Orders",
+    url: "/order",
+    icon: Box,
     roles: ["customer", "manufacturer", "retailer", "supplier", "admin"],
   },
   {
