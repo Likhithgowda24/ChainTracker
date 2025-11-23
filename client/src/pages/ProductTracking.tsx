@@ -114,6 +114,8 @@ export default function ProductTracking() {
       ? new Date(matchedOrder.createdAt)
       : new Date();
     
+    const dest = getDestinationAddress();
+    
     const statusMap: { [key: string]: any[] } = {
       "placed": [
         {
@@ -153,7 +155,7 @@ export default function ProductTracking() {
         {
           id: "2",
           status: "in-transit",
-          location: "Package in transit to destination",
+          location: `Package in transit to ${dest}`,
           timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
           metadata: "Currently in transit",
           isActive: true,
@@ -161,7 +163,7 @@ export default function ProductTracking() {
         {
           id: "3",
           status: "shipped",
-          location: `Arriving at ${getDestinationAddress()}`,
+          location: `Arriving at ${dest}`,
           timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
           metadata: "Estimated delivery soon",
         }
@@ -184,7 +186,7 @@ export default function ProductTracking() {
         {
           id: "3",
           status: "shipped",
-          location: `Arriving at ${getDestinationAddress()}`,
+          location: `Arriving at ${dest}`,
           timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
           metadata: "Arriving soon",
           isActive: true,
@@ -208,7 +210,7 @@ export default function ProductTracking() {
         {
           id: "3",
           status: "delivered",
-          location: `Delivered at ${getDestinationAddress()}`,
+          location: `Delivered at ${dest}`,
           timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
           metadata: "Successfully delivered",
           isActive: true,
