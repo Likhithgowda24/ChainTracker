@@ -1,9 +1,9 @@
-import { type User, type InsertUser, type Product, type Order, type Address } from "@shared/schema";
+import { type User, type InsertUser, type Product, type Order, type Address, type ChatMessage, type SupportConversation, type Wishlist } from "@shared/schema";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { users, otps, products, orders, addresses } from "@shared/schema";
+import { users, otps, products, orders, addresses, wishlist, supportConversations, chatMessages } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
@@ -44,6 +44,23 @@ export interface IStorage {
   getAddress(id: string): Promise<Address | undefined>;
   listAddressesByUser(userId: string): Promise<Address[]>;
   createAddress(address: any): Promise<Address>;
+  
+  // Wishlist
+  addToWishlist(userId: string, productId: string): Promise<Wishlist>;
+  removeFromWishlist(userId: string, productId: string): Promise<void>;
+  getWishlistByUser(userId: string): Promise<Wishlist[]>;
+  
+  // Support Conversations
+  createSupportConversation(customerId: string, subject?: string): Promise<SupportConversation>;
+  getSupportConversation(id: string): Promise<SupportConversation | undefined>;
+  listSupportConversationsByCustomer(customerId: string): Promise<SupportConversation[]>;
+  listAllSupportConversations(): Promise<SupportConversation[]>;
+  updateSupportConversationStatus(id: string, status: string): Promise<SupportConversation | undefined>;
+  
+  // Chat Messages
+  sendMessage(conversationId: string, senderId: string, content: string): Promise<ChatMessage>;
+  getMessagesByConversation(conversationId: string): Promise<ChatMessage[]>;
+  markMessagesAsRead(conversationId: string, userId: string): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -220,6 +237,45 @@ export class MemStorage implements IStorage {
     this.addresses.set(id, newAddress);
     return newAddress;
   }
+
+  // Wishlist (stub implementations for MemStorage)
+  async addToWishlist(userId: string, productId: string): Promise<Wishlist> {
+    throw new Error("MemStorage not implemented for wishlist");
+  }
+  async removeFromWishlist(userId: string, productId: string): Promise<void> {
+    throw new Error("MemStorage not implemented for wishlist");
+  }
+  async getWishlistByUser(userId: string): Promise<Wishlist[]> {
+    throw new Error("MemStorage not implemented for wishlist");
+  }
+
+  // Support Conversations (stub implementations)
+  async createSupportConversation(customerId: string, subject?: string): Promise<SupportConversation> {
+    throw new Error("MemStorage not implemented for support conversations");
+  }
+  async getSupportConversation(id: string): Promise<SupportConversation | undefined> {
+    throw new Error("MemStorage not implemented for support conversations");
+  }
+  async listSupportConversationsByCustomer(customerId: string): Promise<SupportConversation[]> {
+    throw new Error("MemStorage not implemented for support conversations");
+  }
+  async listAllSupportConversations(): Promise<SupportConversation[]> {
+    throw new Error("MemStorage not implemented for support conversations");
+  }
+  async updateSupportConversationStatus(id: string, status: string): Promise<SupportConversation | undefined> {
+    throw new Error("MemStorage not implemented for support conversations");
+  }
+
+  // Chat Messages (stub implementations)
+  async sendMessage(conversationId: string, senderId: string, content: string): Promise<ChatMessage> {
+    throw new Error("MemStorage not implemented for chat messages");
+  }
+  async getMessagesByConversation(conversationId: string): Promise<ChatMessage[]> {
+    throw new Error("MemStorage not implemented for chat messages");
+  }
+  async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
+    throw new Error("MemStorage not implemented for chat messages");
+  }
 }
 
 export class DbStorage implements IStorage {
@@ -369,6 +425,75 @@ export class DbStorage implements IStorage {
   async createAddress(address: any): Promise<Address> {
     const result = await this.db.insert(addresses).values(address).returning();
     return result[0];
+  }
+
+  // Wishlist
+  async addToWishlist(userId: string, productId: string): Promise<Wishlist> {
+    const result = await this.db.insert(wishlist).values({ userId, productId }).returning();
+    return result[0];
+  }
+
+  async removeFromWishlist(userId: string, productId: string): Promise<void> {
+    await this.db.delete(wishlist).where(and(eq(wishlist.userId, userId), eq(wishlist.productId, productId)));
+  }
+
+  async getWishlistByUser(userId: string): Promise<Wishlist[]> {
+    return await this.db.select().from(wishlist).where(eq(wishlist.userId, userId));
+  }
+
+  // Support Conversations
+  async createSupportConversation(customerId: string, subject?: string): Promise<SupportConversation> {
+    const result = await this.db.insert(supportConversations).values({
+      customerId,
+      subject: subject || "Support Request",
+      status: "open",
+    }).returning();
+    return result[0];
+  }
+
+  async getSupportConversation(id: string): Promise<SupportConversation | undefined> {
+    const result = await this.db.select().from(supportConversations).where(eq(supportConversations.id, id)).limit(1);
+    return result[0];
+  }
+
+  async listSupportConversationsByCustomer(customerId: string): Promise<SupportConversation[]> {
+    return await this.db.select().from(supportConversations).where(eq(supportConversations.customerId, customerId)).orderBy(desc(supportConversations.updatedAt));
+  }
+
+  async listAllSupportConversations(): Promise<SupportConversation[]> {
+    return await this.db.select().from(supportConversations).orderBy(desc(supportConversations.updatedAt));
+  }
+
+  async updateSupportConversationStatus(id: string, status: string): Promise<SupportConversation | undefined> {
+    const result = await this.db.update(supportConversations).set({ status, updatedAt: new Date() }).where(eq(supportConversations.id, id)).returning();
+    return result[0];
+  }
+
+  // Chat Messages
+  async sendMessage(conversationId: string, senderId: string, content: string): Promise<ChatMessage> {
+    const result = await this.db.insert(chatMessages).values({
+      conversationId,
+      senderId,
+      content,
+      read: false,
+    }).returning();
+    
+    await this.db.update(supportConversations).set({ updatedAt: new Date() }).where(eq(supportConversations.id, conversationId));
+    
+    return result[0];
+  }
+
+  async getMessagesByConversation(conversationId: string): Promise<ChatMessage[]> {
+    return await this.db.select().from(chatMessages).where(eq(chatMessages.conversationId, conversationId)).orderBy(chatMessages.createdAt);
+  }
+
+  async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
+    await this.db.update(chatMessages).set({ read: true }).where(
+      and(
+        eq(chatMessages.conversationId, conversationId),
+        eq(chatMessages.senderId, userId)
+      )
+    );
   }
 }
 
