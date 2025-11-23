@@ -34,7 +34,7 @@ export async function setupVite(app: Express, server: Server) {
   });
 
   // Middleware
-  app.use(express.json());
+  app.use(express.json({ limit: "10mb" }));
   
   // Register API routes first
   await registerRoutes(app as any);
