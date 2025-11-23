@@ -14,7 +14,6 @@ import ProductTracking from "@/pages/ProductTracking";
 import OrderTracking from "@/pages/OrderTracking";
 import LoadingPage from "@/pages/LoadingPage";
 import SplashScreen from "@/pages/SplashScreen";
-import PostLoginReload from "@/pages/PostLoginReload";
 import Shop from "@/pages/Shop";
 import Wishlist from "@/pages/Wishlist";
 import Customers from "@/pages/Customers";
@@ -207,14 +206,12 @@ function App() {
   if (showSplash && isAuthenticated) {
     return (
       <div className="fixed inset-0 overflow-hidden">
-        <QueryClientProvider client={queryClient}>
-          <ThemeProvider>
-            <TooltipProvider>
-              <PostLoginReload />
-              <Toaster />
-            </TooltipProvider>
-          </ThemeProvider>
-        </QueryClientProvider>
+        <ThemeProvider>
+          <TooltipProvider>
+            <SplashScreen onComplete={() => setShowSplash(false)} />
+            <Toaster />
+          </TooltipProvider>
+        </ThemeProvider>
       </div>
     );
   }
