@@ -474,7 +474,12 @@ export default function Profile() {
                   </Card>
                 ) : (
                   wishlistWithDetails.map((item: any) => (
-                    <Card key={item.id} className="p-4 hover-elevate cursor-pointer" data-testid={`card-wishlist-${item.id}`}>
+                    <Card
+                      key={item.id}
+                      className="p-4 hover-elevate cursor-pointer"
+                      onClick={() => window.location.href = `/shop?scroll=${item.productId}`}
+                      data-testid={`card-wishlist-${item.id}`}
+                    >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <Heart className="h-5 w-5 text-red-500 fill-red-500" />
