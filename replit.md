@@ -63,14 +63,16 @@ Preferred communication style: Simple, everyday language.
 - Environment-aware configuration
 
 **Authentication System**
-- OTP-based authentication via email or phone
+- Password-based authentication with email and password
 - JWT tokens for access (1h expiry) and refresh (7d expiry)
-- bcrypt for password hashing
-- Rate limiting on OTP requests
-- Session storage with attempts tracking
-- **SendGrid Integration**: Connected for email OTP delivery (sends OTP directly to user's email)
-- **Twilio Integration**: Optional SMS OTP delivery (requires TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER secrets)
-  - Note: SMS fallback to console logging when Twilio credentials not configured
+- bcrypt for password hashing with secure salt rounds
+- Two authentication modes:
+  - **Login**: Email + Password for existing users
+  - **Sign Up**: Username + Email + Password + Confirm Password + Role selection
+- Multi-role support: Customer, Manufacturer, Retailer, Supplier, Admin
+- Password requirements: Minimum 6 characters
+- Email uniqueness validation
+- Session management with localStorage (accessToken, userId, role, username, email)
 
 **API Design**
 - RESTful endpoints under `/api` prefix

@@ -147,7 +147,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Login with password (optional)
+  // Signup with password
+  app.post("/api/auth/signup", async (req, res) => {
+    try {
+      const { username, email, password, role } = req.body;
+      
+      if (!username || !email || !password) {
+        return res.status(400).json({ error: "Username, email, and password required" });
+      }
+
+      if (password.length < 6) {
+        return res.status(400).json({ error: "Password must be at least 6 characters" });
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ error: "Email already registered" });
+      }
+
+      // Hash password and create user
+      const hashedPassword = await hashPassword(password);
+      const user = await storage.createUser({
+        username,
+        email,
+        passwordHash: hashedPassword,
+        role: (role as any) || "customer",
+      });
+
+      const { accessToken, refreshToken } = generateTokens({
+        userId: user.id,
+        email: user.email,
+        role: user.role || "customer",
+      });
+
+      res.json({ accessToken, refreshToken, user });
+    } catch (error) {
+      console.error("Signup error:", error);
+      res.status(500).json({ error: "Signup failed" });
+    }
+  });
+
+  // Login with password
   app.post("/api/auth/login", async (req, res) => {
     try {
       const { email, password } = req.body;
