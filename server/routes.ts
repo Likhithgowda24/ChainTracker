@@ -365,18 +365,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const manufacturerProducts = await storage.listProducts(req.user.role === "admin" ? undefined : req.user.userId);
       const totalProducts = manufacturerProducts.length;
       const inStock = manufacturerProducts.filter(p => (p.stock ?? 0) > 0).length;
-      const inProduction = Math.ceil(totalProducts * 0.33);
+      const inProduction = manufacturerProducts.filter(p => (p.stock ?? 0) > 0 && (p.stock ?? 0) < 100).length;
 
-      // Mock: Get orders, retailers, and production metrics
-      const activeOrders = 47;
-      const pendingOrders = 23;
-      const inProgressOrders = 24;
-      const totalRetailers = 34;
-      const activeRetailers = 32;
-      const inactiveRetailers = 2;
-      const productionRate = 94;
-      const onScheduleRate = 89;
-      const delayedRate = 5;
+      // Get all orders for manufacturer's products
+      const allOrders = await storage.listOrdersByCustomer("");
+      const manufacturerOrderIds = new Set<string>();
+      const retailerOrdersMap = new Map<string, number>();
+      
+      for (const order of allOrders) {
+        const product = await storage.getProductByProductId(order.productId);
+        if (product && product.manufacturerId === req.user.userId) {
+          manufacturerOrderIds.add(order.id);
+          
+          // Count orders per user (retailer)
+          const currentCount = retailerOrdersMap.get(order.userId) || 0;
+          retailerOrdersMap.set(order.userId, currentCount + 1);
+        }
+      }
+
+      const activeOrders = manufacturerOrderIds.size;
+      const pendingOrders = allOrders.filter(o => 
+        manufacturerOrderIds.has(o.id) && (o.status === "pending" || o.status === "confirmed")
+      ).length;
+      const inProgressOrders = allOrders.filter(o => 
+        manufacturerOrderIds.has(o.id) && (o.status === "in-transit" || o.status === "processing")
+      ).length;
+
+      // Get retailers
+      const retailers = await storage.listRetailersByManufacturer(req.user.userId);
+      const totalRetailers = retailers.length;
+      const activeRetailers = retailers.filter(r => r.status === "active").length;
+      const inactiveRetailers = retailers.filter(r => r.status === "inactive").length;
+
+      // Calculate production metrics
+      const productionRate = totalProducts > 0 ? Math.min(100, Math.round((inStock / totalProducts) * 100)) : 0;
+      const onScheduleRate = activeOrders > 0 ? Math.round((inProgressOrders / activeOrders) * 100) : 0;
+      const delayedRate = activeOrders > 0 ? Math.round((pendingOrders / activeOrders) * 100) : 0;
+
+      // Production status breakdown
+      const readyToShip = allOrders.filter(o => 
+        manufacturerOrderIds.has(o.id) && o.status === "delivered"
+      ).length;
+      const qualityCheck = allOrders.filter(o => 
+        manufacturerOrderIds.has(o.id) && o.status === "processing"
+      ).length;
+
+      const total = pendingOrders + inProgressOrders + readyToShip;
+      const productionStatusBreakdown = {
+        inProduction: total > 0 ? Math.round((inProgressOrders / total) * 100) : 0,
+        qualityCheck: total > 0 ? Math.round((qualityCheck / total) * 100) : 0,
+        readyToShip: total > 0 ? Math.round((readyToShip / total) * 100) : 0,
+      };
+
+      // Top products (by stock)
+      const topProducts = manufacturerProducts
+        .sort((a, b) => (b.stock ?? 0) - (a.stock ?? 0))
+        .slice(0, 3)
+        .map(p => ({
+          name: p.name,
+          units: p.stock || 0,
+        }));
+
+      // Top retailers (by orders)
+      const topRetailers = retailers
+        .sort((a, b) => b.totalOrders - a.totalOrders)
+        .slice(0, 3)
+        .map(r => ({
+          name: r.name,
+          orders: r.totalOrders,
+        }));
 
       res.json({
         totalProducts,
@@ -391,20 +448,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         productionRate,
         onScheduleRate,
         delayedRate,
-        productionStatusBreakdown: {
-          inProduction: 45,
-          qualityCheck: 35,
-          readyToShip: 20,
-        },
-        topProducts: manufacturerProducts.slice(0, 3).map(p => ({
-          name: p.name,
-          units: p.stock || 0,
-        })),
-        topRetailers: [
-          { name: "Tech Retail Co", orders: 15 },
-          { name: "Global Supply", orders: 12 },
-          { name: "Electronics Hub", orders: 8 },
-        ],
+        productionStatusBreakdown,
+        topProducts,
+        topRetailers,
       });
     } catch (error) {
       console.error("Manufacturer stats error:", error);
@@ -757,6 +803,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Retailers fetch error:", error);
       res.status(500).json({ error: "Failed to fetch retailers" });
+    }
+  });
+
+  // ============ MANUFACTURER PENDING ORDERS ROUTES ============
+
+  // Get pending orders for manufacturer
+  app.get("/api/manufacturer/pending-orders", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can view pending orders" });
+      }
+
+      const pendingOrders = await storage.getManufacturerPendingOrders(req.user.userId);
+      res.json(pendingOrders);
+    } catch (error) {
+      console.error("Pending orders fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch pending orders" });
     }
   });
 

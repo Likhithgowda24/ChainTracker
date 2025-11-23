@@ -42,6 +42,13 @@ export default function ManufacturerDashboard() {
     staleTime: 2000, // Consider data stale after 2 seconds
   });
 
+  // Fetch pending orders with live polling
+  const { data: livePendingOrders = [] } = useQuery<any[]>({
+    queryKey: ["/api/manufacturer/pending-orders"],
+    refetchInterval: 5000, // Poll every 5 seconds for live updates
+    staleTime: 2000, // Consider data stale after 2 seconds
+  });
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -113,12 +120,6 @@ export default function ManufacturerDashboard() {
     { id: 4, name: "Circuit Board D", sku: "MFG-004", quantity: 150, status: "Pending Orders" },
   ];
 
-  const pendingOrders = [
-    { id: "ORD-001", product: "Industrial Component A", retailer: "Tech Retail Co", quantity: 100, dueDate: "2025-12-15" },
-    { id: "ORD-002", product: "Electronics Module B", retailer: "Global Supply", quantity: 75, dueDate: "2025-12-18" },
-    { id: "ORD-003", product: "Advanced Sensor C", retailer: "Electronics Hub", quantity: 50, dueDate: "2025-12-20" },
-  ];
-
   const renderStatDetails = () => {
     switch(selectedStat) {
       case "Total Products":
@@ -167,15 +168,19 @@ export default function ManufacturerDashboard() {
             <div className="space-y-2">
               <p className="font-semibold">Recent Orders:</p>
               <div className="space-y-2">
-                {pendingOrders.map((order) => (
-                  <div key={order.id} className="p-2 hover:bg-secondary/20 rounded text-sm">
-                    <div className="flex justify-between">
-                      <span className="font-medium">{order.id}</span>
-                      <span className="text-muted-foreground">{order.quantity} units</span>
+                {livePendingOrders.length > 0 ? (
+                  livePendingOrders.map((order) => (
+                    <div key={order.id} className="p-2 hover:bg-secondary/20 rounded text-sm">
+                      <div className="flex justify-between">
+                        <span className="font-medium">{order.id}</span>
+                        <span className="text-muted-foreground">{order.quantity} units</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{order.retailer}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground">{order.retailer}</p>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-xs text-muted-foreground">No pending orders</p>
+                )}
               </div>
             </div>
           </div>

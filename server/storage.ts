@@ -593,6 +593,38 @@ export class DbStorage implements IStorage {
     return Array.from(customerMap.values());
   }
 
+  // Get pending orders for a manufacturer's products
+  async getManufacturerPendingOrders(manufacturerId: string): Promise<any[]> {
+    // Get all products for this manufacturer
+    const manuProducts = await this.db.select().from(products).where(eq(products.manufacturerId, manufacturerId));
+    const productIds = manuProducts.map(p => p.productId);
+    
+    if (productIds.length === 0) return [];
+    
+    // Get all orders for these products with pending or confirmed status
+    const allOrders = await this.db.select().from(orders);
+    
+    const pendingOrdersList = [];
+    for (const order of allOrders) {
+      if (productIds.includes(order.productId) && (order.status === "pending" || order.status === "confirmed")) {
+        const product = await this.db.select().from(products).where(eq(products.productId, order.productId)).limit(1);
+        const user = await this.db.select().from(users).where(eq(users.id, order.userId)).limit(1);
+        
+        pendingOrdersList.push({
+          id: order.orderId,
+          product: product[0]?.name || "Unknown Product",
+          retailer: user[0]?.username || "Unknown Retailer",
+          quantity: order.quantity,
+          dueDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          status: order.status,
+          createdAt: order.createdAt,
+        });
+      }
+    }
+    
+    return pendingOrdersList.slice(0, 10);
+  }
+
   // Get retailers who ordered products from a manufacturer
   async listRetailersByManufacturer(manufacturerId: string): Promise<any[]> {
     // Get all products for this manufacturer
