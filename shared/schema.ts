@@ -5,7 +5,7 @@ import { z } from "zod";
 
 // Enums
 export const userRoleEnum = pgEnum("user_role", ["customer", "manufacturer", "retailer", "supplier", "admin"]);
-export const orderStatusEnum = pgEnum("order_status", ["placed", "confirmed", "shipped", "delivered", "cancelled"]);
+export const orderStatusEnum = pgEnum("order_status", ["placed", "confirmed", "shipped", "in-transit", "delivered", "cancelled"]);
 export const shipmentStatusEnum = pgEnum("shipment_status", ["pending", "in-transit", "delivered", "delayed"]);
 export const paymentMethodEnum = pgEnum("payment_method", ["cod", "online"]);
 export const paymentStatusEnum = pgEnum("payment_status", ["pending", "completed", "failed"]);
