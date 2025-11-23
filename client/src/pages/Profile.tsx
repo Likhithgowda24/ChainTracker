@@ -14,8 +14,25 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Camera, Package, Upload, X, Heart, Truck, MapPin } from "lucide-react";
+
+const cancelReasons = [
+  "Changed my mind",
+  "Found better price elsewhere",
+  "Product delayed",
+  "No longer needed",
+  "Ordered by mistake",
+  "Other",
+];
 import { motion } from "framer-motion";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -24,6 +41,12 @@ import ReactCrop, { type Crop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 
 function OrdersTab() {
+  const { toast } = useToast();
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelDetails, setCancelDetails] = useState("");
+
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ["/api/orders"],
     queryFn: async () => {
@@ -40,27 +63,194 @@ function OrdersTab() {
     retry: false,
   });
 
+  const cancelOrderMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("PATCH", `/api/orders/${selectedOrder.orderId}`, {
+        status: "cancelled",
+        cancelReason,
+        cancelDetails,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Order Cancelled",
+        description: "Your order has been successfully cancelled",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      setModalOpen(false);
+      setSelectedOrder(null);
+      setCancelReason("");
+      setCancelDetails("");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Cancellation Failed",
+        description: error.message || "Failed to cancel order",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleOrderClick = (order: any) => {
+    setSelectedOrder(order);
+    setModalOpen(true);
+    setCancelReason("");
+    setCancelDetails("");
+  };
+
+  const canCancel =
+    selectedOrder && selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled";
+
   if (isLoading) return <div className="text-muted-foreground">Loading orders...</div>;
   if (orders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
 
   return (
-    <div className="space-y-4">
-      {orders.map((order: any) => {
-        const product = products.find((p: any) => p.productId === order.productId);
-        return (
-          <Card key={order.id} className="p-4">
-            <div className="flex justify-between items-start">
-              <div className="flex-1">
-                <p className="font-semibold">{product?.name || "Unknown Product"}</p>
-                <p className="text-sm text-muted-foreground">Order ID: {order.orderId}</p>
-                <p className="text-sm text-muted-foreground">Quantity: {order.quantity}</p>
+    <>
+      <div className="space-y-4">
+        {orders.map((order: any) => {
+          const product = products.find((p: any) => p.productId === order.productId);
+          return (
+            <Card
+              key={order.id}
+              className="p-4 cursor-pointer hover-elevate"
+              onClick={() => handleOrderClick(order)}
+              data-testid="card-order"
+            >
+              <div className="flex justify-between items-start">
+                <div className="flex-1">
+                  <p className="font-semibold">{product?.name || "Unknown Product"}</p>
+                  <p className="text-sm text-muted-foreground">Order ID: {order.orderId}</p>
+                  <p className="text-sm text-muted-foreground">Quantity: {order.quantity}</p>
+                </div>
+                <Badge className="capitalize">{order.status}</Badge>
               </div>
-              <Badge className="capitalize">{order.status}</Badge>
+            </Card>
+          );
+        })}
+      </div>
+
+      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Order Details</DialogTitle>
+            <DialogDescription>
+              View order information and manage your order
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedOrder && (
+            <div className="space-y-4">
+              {(() => {
+                const product = products.find((p: any) => p.productId === selectedOrder.productId);
+                return (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Order ID</p>
+                        <p className="font-semibold">{selectedOrder.orderId}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Status</p>
+                        <Badge className="capitalize">{selectedOrder.status}</Badge>
+                      </div>
+                    </div>
+
+                    <div className="border-t pt-4">
+                      <h3 className="font-semibold mb-3">Product Information</h3>
+                      <div className="space-y-2">
+                        <p>
+                          <span className="text-muted-foreground">Name:</span>{" "}
+                          <span className="font-medium">{product?.name || "Unknown"}</span>
+                        </p>
+                        <p>
+                          <span className="text-muted-foreground">Quantity:</span>{" "}
+                          <span className="font-medium">{selectedOrder.quantity}</span>
+                        </p>
+                        <p>
+                          <span className="text-muted-foreground">Unit Price:</span>{" "}
+                          <span className="font-medium">
+                            ₹{parseFloat(product?.price || "0").toLocaleString()}
+                          </span>
+                        </p>
+                        <p>
+                          <span className="text-muted-foreground">Total Amount:</span>{" "}
+                          <span className="font-medium">
+                            ₹{parseFloat(selectedOrder.totalPrice).toLocaleString()}
+                          </span>
+                        </p>
+                        {product?.description && (
+                          <p>
+                            <span className="text-muted-foreground">Description:</span>{" "}
+                            <span className="text-sm">{product.description}</span>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="border-t pt-4">
+                      <p className="text-sm text-muted-foreground">
+                        Order Date: {new Date(selectedOrder.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+
+                    {canCancel && (
+                      <div className="border-t pt-4 space-y-3">
+                        <h3 className="font-semibold">Cancel Order</h3>
+                        <div className="space-y-2">
+                          <Label htmlFor="cancel-reason">Reason for Cancellation</Label>
+                          <Select value={cancelReason} onValueChange={setCancelReason}>
+                            <SelectTrigger id="cancel-reason" data-testid="select-cancel-reason">
+                              <SelectValue placeholder="Select a reason" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {cancelReasons.map((reason) => (
+                                <SelectItem key={reason} value={reason}>
+                                  {reason}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="cancel-details">Additional Details (Optional)</Label>
+                          <Textarea
+                            id="cancel-details"
+                            placeholder="Tell us more about why you want to cancel..."
+                            value={cancelDetails}
+                            onChange={(e) => setCancelDetails(e.target.value)}
+                            data-testid="textarea-cancel-details"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </div>
-          </Card>
-        );
-      })}
-    </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setModalOpen(false)}
+              data-testid="button-close-order-modal"
+            >
+              Close
+            </Button>
+            {canCancel && (
+              <Button
+                variant="destructive"
+                onClick={() => cancelOrderMutation.mutate()}
+                disabled={!cancelReason || cancelOrderMutation.isPending}
+                data-testid="button-confirm-cancel-order"
+              >
+                {cancelOrderMutation.isPending ? "Cancelling..." : "Cancel Order"}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
