@@ -17,6 +17,20 @@ The application provides:
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+**November 23, 2025 - Profile Page Implementation**
+- ✅ Profile data loading: Profile page now fetches actual user data from `/api/auth/me` endpoint
+- ✅ Profile updates: Save Changes button properly saves to database via `/api/users/profile` (PATCH)
+- ✅ Profile picture upload: Camera button opens file picker with image file selection
+- ✅ Image resize/crop: Integrated react-image-crop library with size validation (max 512x512, max 2MB)
+- ✅ Backend support: Added POST `/api/users/avatar` endpoint for base64 image storage
+- ✅ Authentication fixes: 
+  - Fixed localStorage key standardization from "token" to "accessToken" across Login.tsx, App.tsx
+  - Fixed queryClient to properly include Authorization header with Bearer token
+  - Removed incorrect "credentials" header property (it's a fetch option, not a header)
+- ✅ End-to-end testing: Full signup → profile load → update → persistence flow validated
+
 ## System Architecture
 
 ### Frontend Architecture
