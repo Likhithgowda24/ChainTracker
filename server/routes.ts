@@ -375,6 +375,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cancel order (customer only)
+  app.patch("/api/orders/:orderId", authMiddleware, async (req: any, res) => {
+    try {
+      const { status, cancelReason, cancelDetails } = req.body;
+      
+      if (status !== "cancelled") {
+        return res.status(400).json({ error: "Only cancellation allowed" });
+      }
+
+      const order = await storage.getOrderByOrderId(req.params.orderId);
+      if (!order) return res.status(404).json({ error: "Order not found" });
+
+      // Only the customer who placed the order can cancel
+      if (order.customerId !== req.user.userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      // Can only cancel if not already delivered or cancelled
+      if (order.status === "delivered" || order.status === "cancelled") {
+        return res.status(400).json({ error: "Cannot cancel this order" });
+      }
+
+      const updated = await storage.updateOrderWithCancellation(order.id, cancelReason, cancelDetails);
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to cancel order" });
+    }
+  });
+
   // ============ USERS ROUTES ============
 
   // Update user profile

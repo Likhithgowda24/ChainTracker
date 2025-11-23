@@ -62,6 +62,8 @@ export const orders = pgTable("orders", {
   paymentId: text("payment_id"),
   shippingAddress: json("shipping_address"),
   location: json("location"),
+  cancelReason: text("cancel_reason"),
+  cancelDetails: text("cancel_details"),
   createdAt: timestamp("created_at").default(sql`now()`),
   updatedAt: timestamp("updated_at").default(sql`now()`),
 });

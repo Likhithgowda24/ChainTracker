@@ -33,6 +33,7 @@ export interface IStorage {
   listOrdersByCustomer(customerId: string): Promise<Order[]>;
   createOrder(order: any): Promise<Order>;
   updateOrderStatus(id: string, status: string): Promise<Order | undefined>;
+  updateOrderWithCancellation(id: string, cancelReason: string, cancelDetails?: string): Promise<Order | undefined>;
   getCustomerDashboardMetrics(customerId: string): Promise<{
     ordersPlaced: number;
     inTransit: number;
@@ -203,13 +204,21 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
+  async updateOrderWithCancellation(id: string, cancelReason: string, cancelDetails?: string): Promise<Order | undefined> {
+    const order = this.orders.get(id);
+    if (!order) return undefined;
+    const updated = { ...order, status: "cancelled", cancelReason, cancelDetails, updatedAt: new Date() };
+    this.orders.set(id, updated);
+    return updated;
+  }
+
   async getCustomerDashboardMetrics(customerId: string): Promise<{
     ordersPlaced: number;
     inTransit: number;
     shipped: number;
     delivered: number;
   }> {
-    const customerOrders = Array.from(this.orders.values()).filter((o) => o.customerId === customerId);
+    const customerOrders = Array.from(this.orders.values()).filter((o) => o.customerId === customerId && o.status !== "cancelled");
     return {
       ordersPlaced: customerOrders.length,
       inTransit: customerOrders.filter((o) => o.status === "confirmed").length,
@@ -396,16 +405,31 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  async updateOrderWithCancellation(id: string, cancelReason: string, cancelDetails?: string): Promise<Order | undefined> {
+    const result = await this.db.update(orders).set({ 
+      status: "cancelled", 
+      cancelReason, 
+      cancelDetails: cancelDetails || null,
+      updatedAt: new Date()
+    }).where(eq(orders.id, id)).returning();
+    return result[0];
+  }
+
   async getCustomerDashboardMetrics(customerId: string): Promise<{
     ordersPlaced: number;
     inTransit: number;
     shipped: number;
     delivered: number;
   }> {
-    const customerOrders = await this.db.select().from(orders).where(eq(orders.customerId, customerId));
+    const customerOrders = await this.db.select().from(orders).where(and(
+      eq(orders.customerId, customerId),
+      // Exclude cancelled orders from the count
+    ));
+    
+    const activeOrders = customerOrders.filter((o) => o.status !== "cancelled");
     
     return {
-      ordersPlaced: customerOrders.length,
+      ordersPlaced: activeOrders.length,
       inTransit: customerOrders.filter((o) => o.status === "confirmed").length,
       shipped: customerOrders.filter((o) => o.status === "shipped").length,
       delivered: customerOrders.filter((o) => o.status === "delivered").length,
