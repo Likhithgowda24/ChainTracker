@@ -284,6 +284,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete product (manufacturer only)
+  app.delete("/api/products/:id", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can delete products" });
+      }
+
+      const product = await storage.getProduct(req.params.id);
+      if (!product) return res.status(404).json({ error: "Product not found" });
+
+      // Check ownership
+      if (product.manufacturerId !== req.user.userId && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      await storage.deleteProduct(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Product deletion error:", error);
+      res.status(500).json({ error: "Failed to delete product" });
+    }
+  });
+
   // ============ DASHBOARD ROUTES ============
 
   // Get customer dashboard metrics

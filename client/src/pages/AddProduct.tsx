@@ -7,10 +7,12 @@ import { useLocation } from "wouter";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function AddProduct() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -64,6 +66,11 @@ export default function AddProduct() {
           title: "Success",
           description: "Product added successfully!",
         });
+        
+        // Invalidate products query to refresh My Products page
+        const manufacturerId = localStorage.getItem("userId");
+        queryClient.invalidateQueries({ queryKey: ["/api/products", manufacturerId] });
+        queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/stats"] });
         
         // Reset form
         setFormData({

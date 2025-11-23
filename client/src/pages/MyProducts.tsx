@@ -1,4 +1,4 @@
-import { ArrowLeft, Trash2, Edit2 } from "lucide-react";
+import { ArrowLeft, Trash2, Edit2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLocation } from "wouter";

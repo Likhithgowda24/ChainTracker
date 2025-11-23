@@ -26,6 +26,7 @@ export interface IStorage {
   listProducts(manufacturerId?: string): Promise<Product[]>;
   createProduct(product: any): Promise<Product>;
   updateProduct(id: string, updates: Partial<Product>): Promise<Product | undefined>;
+  deleteProduct(id: string): Promise<void>;
   
   // Orders
   getOrder(id: string): Promise<Order | undefined>;
@@ -174,6 +175,10 @@ export class MemStorage implements IStorage {
     const updated = { ...product, ...updates };
     this.products.set(id, updated);
     return updated;
+  }
+
+  async deleteProduct(id: string): Promise<void> {
+    this.products.delete(id);
   }
 
   // Orders
