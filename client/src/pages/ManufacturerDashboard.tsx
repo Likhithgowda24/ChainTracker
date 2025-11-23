@@ -341,7 +341,7 @@ export default function ManufacturerDashboard() {
           <h2 className="text-xl font-semibold">Pending Orders</h2>
 
           <div className="space-y-3 max-h-96 overflow-y-auto pr-4">
-            {pendingOrders.map((order) => (
+            {livePendingOrders.map((order) => (
               <motion.div
                 key={order.id}
                 whileHover={{ scale: 1.02 }}
