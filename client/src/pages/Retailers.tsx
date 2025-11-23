@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
-import { Mail, Phone, MapPin, ShoppingCart } from "lucide-react";
+import { Mail, Phone, MapPin, ShoppingCart, Store } from "lucide-react";
 import {
   Dialog,
   DialogContent,
