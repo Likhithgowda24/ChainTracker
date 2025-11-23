@@ -13,6 +13,7 @@ import Dashboard from "@/pages/Dashboard";
 import ManufacturerDashboard from "@/pages/ManufacturerDashboard";
 import AddProduct from "@/pages/AddProduct";
 import MyProducts from "@/pages/MyProducts";
+import EditProduct from "@/pages/EditProduct";
 import ProductTracking from "@/pages/ProductTracking";
 import OrderTracking from "@/pages/OrderTracking";
 import LoadingPage from "@/pages/LoadingPage";
@@ -56,6 +57,7 @@ function Router() {
       <Route path="/settings" component={Settings} />
       <Route path="/add-product" component={AddProduct} />
       <Route path="/my-products" component={MyProducts} />
+      <Route path="/edit-product/:id" component={EditProduct} />
       <Route component={NotFound} />
     </Switch>
   );

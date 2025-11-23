@@ -285,6 +285,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update product (manufacturer only)
+  app.patch("/api/products/:id", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can update products" });
+      }
+
+      const product = await storage.getProduct(req.params.id);
+      if (!product) return res.status(404).json({ error: "Product not found" });
+
+      // Check ownership
+      if (product.manufacturerId !== req.user.userId && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      const { name, sku, description, quantity, unitPrice, image } = req.body;
+
+      const updated = await storage.updateProduct(req.params.id, {
+        name: name || product.name,
+        sku: sku || product.sku,
+        description: description !== undefined ? description : product.description,
+        stock: quantity !== undefined ? quantity : product.stock,
+        price: unitPrice !== undefined ? unitPrice : product.price,
+        image: image !== undefined ? image : product.image,
+      });
+
+      res.json(updated);
+    } catch (error) {
+      console.error("Product update error:", error);
+      res.status(500).json({ error: "Failed to update product" });
+    }
+  });
+
   // Delete product (manufacturer only)
   app.delete("/api/products/:id", authMiddleware, async (req: any, res) => {
     try {
