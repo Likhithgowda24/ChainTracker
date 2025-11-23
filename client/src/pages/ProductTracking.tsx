@@ -159,13 +159,6 @@ export default function ProductTracking() {
           timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
           metadata: "Currently in transit",
           isActive: true,
-        },
-        {
-          id: "3",
-          status: "shipped",
-          location: `Arriving at ${dest}`,
-          timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
-          metadata: "Estimated delivery soon",
         }
       ],
       "shipped": [
