@@ -24,6 +24,27 @@ export default function Dashboard() {
   const [orderDialogOpen, setOrderDialogOpen] = useState(false);
   const [shipmentDialogOpen, setShipmentDialogOpen] = useState(false);
   const [activityDialogOpen, setActivityDialogOpen] = useState(false);
+  
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.6,
+        ease: "easeInOut",
+        staggerChildren: 0.05,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 10 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.4, ease: "easeOut" },
+    },
+  };
 
   const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
   const isCustomer = userRole === "customer";

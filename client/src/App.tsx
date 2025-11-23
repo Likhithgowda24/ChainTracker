@@ -23,6 +23,7 @@ import Profile from "@/pages/Profile";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 import { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
 import { NotificationDetailDialog } from "@/components/NotificationDetailDialog";
 
 function Router() {
@@ -109,39 +110,46 @@ function AuthenticatedApp() {
   }
 
   return (
-    <ThemeProvider>
-      <TooltipProvider>
-        <SidebarProvider style={style as React.CSSProperties}>
-          <TutorialWrapper>
-            <div className="flex h-screen w-screen glowing-bg overflow-hidden">
-              <AppSidebar />
-              <div className="flex flex-col flex-1 overflow-hidden">
-                <TopBar
-                  user={user}
-                  notifications={notifications}
-                  onSearch={(query) => console.log("Search:", query)}
-                  onLogout={handleLogout}
-                  onNotificationClick={handleNotificationClick}
-                />
-                <main className="flex-1 overflow-auto">
-                  <div className="p-8 h-full">
-                    <Router />
-                  </div>
-                </main>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.8, ease: "easeInOut" }}
+      className="w-full h-full"
+    >
+      <ThemeProvider>
+        <TooltipProvider>
+          <SidebarProvider style={style as React.CSSProperties}>
+            <TutorialWrapper>
+              <div className="flex h-screen w-screen glowing-bg overflow-hidden">
+                <AppSidebar />
+                <div className="flex flex-col flex-1 overflow-hidden">
+                  <TopBar
+                    user={user}
+                    notifications={notifications}
+                    onSearch={(query) => console.log("Search:", query)}
+                    onLogout={handleLogout}
+                    onNotificationClick={handleNotificationClick}
+                  />
+                  <main className="flex-1 overflow-auto">
+                    <div className="p-8 h-full">
+                      <Router />
+                    </div>
+                  </main>
+                </div>
               </div>
-            </div>
-            <PrimeAIWidget />
-            {selectedNotification && (
-              <NotificationDetailDialog
-                notification={selectedNotification}
-                onClose={() => setSelectedNotification(null)}
-              />
-            )}
-          </TutorialWrapper>
-        </SidebarProvider>
-        <Toaster />
-      </TooltipProvider>
-    </ThemeProvider>
+              <PrimeAIWidget />
+              {selectedNotification && (
+                <NotificationDetailDialog
+                  notification={selectedNotification}
+                  onClose={() => setSelectedNotification(null)}
+                />
+              )}
+            </TutorialWrapper>
+          </SidebarProvider>
+          <Toaster />
+        </TooltipProvider>
+      </ThemeProvider>
+    </motion.div>
   );
 }
 
