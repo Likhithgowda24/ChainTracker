@@ -141,81 +141,83 @@ export default function WishlistPage() {
           </Button>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {wishlistProducts.map((product) => (
-            <Card
-              key={product.id}
-              className="overflow-hidden hover-elevate cursor-pointer"
-              data-testid={`card-wishlist-${product.id}`}
-              onClick={() => {
-                setSelectedProduct(product);
-                setModalOpen(true);
-              }}
-            >
-              <div className="relative h-48 bg-muted">
-                {product.image && (
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-full object-cover"
-                  />
-                )}
-                <Button
-                  size="icon"
-                  variant="destructive"
-                  className="absolute top-2 right-2"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    removeFromWishlistMutation.mutate(product.productId);
-                  }}
-                  data-testid={`button-remove-wishlist-${product.id}`}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <div className="p-6 space-y-4">
-                <div>
-                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="font-semibold text-lg">{product.name}</h3>
-                    <Badge variant="secondary" className="ml-2">
-                      ₹{product.price}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground line-clamp-2">
-                    {product.description}
-                  </p>
-                </div>
-
-                <div className="flex gap-2">
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {wishlistProducts.map((product) => (
+              <Card
+                key={product.id}
+                className="overflow-hidden hover-elevate cursor-pointer"
+                data-testid={`card-wishlist-${product.id}`}
+                onClick={() => {
+                  setSelectedProduct(product);
+                  setModalOpen(true);
+                }}
+              >
+                <div className="relative h-48 bg-muted">
+                  {product.image && (
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
                   <Button
-                    className="flex-1"
+                    size="icon"
+                    variant="destructive"
+                    className="absolute top-2 right-2"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setSelectedProduct(product);
-                      setModalOpen(true);
+                      removeFromWishlistMutation.mutate(product.productId);
                     }}
-                    data-testid={`button-order-wishlist-${product.id}`}
+                    data-testid={`button-remove-wishlist-${product.id}`}
                   >
-                    <ShoppingCart className="h-4 w-4 mr-2" />
-                    Order Now
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-        
-        {selectedProduct && (
-          <ProductDetailModal
-            product={selectedProduct}
-            isOpen={modalOpen}
-            onClose={() => {
-              setModalOpen(false);
-              setSelectedProduct(null);
-            }}
-          />
-        )}
+
+                <div className="p-6 space-y-4">
+                  <div>
+                    <div className="flex items-start justify-between mb-2">
+                      <h3 className="font-semibold text-lg">{product.name}</h3>
+                      <Badge variant="secondary" className="ml-2">
+                        ₹{product.price}
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground line-clamp-2">
+                      {product.description}
+                    </p>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      className="flex-1"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedProduct(product);
+                        setModalOpen(true);
+                      }}
+                      data-testid={`button-order-wishlist-${product.id}`}
+                    >
+                      <ShoppingCart className="h-4 w-4 mr-2" />
+                      Order Now
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+          
+          {selectedProduct && (
+            <ProductDetailModal
+              product={selectedProduct}
+              isOpen={modalOpen}
+              onClose={() => {
+                setModalOpen(false);
+                setSelectedProduct(null);
+              }}
+            />
+          )}
+        </>
       )}
 
       <div className="text-center">
