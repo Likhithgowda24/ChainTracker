@@ -43,13 +43,25 @@ export function TrackingTimeline({ events }: TrackingTimelineProps) {
     });
   };
 
-  // Determine current stage index
-  const currentStageIndex = Math.max(
-    0,
-    routeStages.findIndex(stage =>
-      events.some(e => e.status.toLowerCase().includes(stage))
-    )
-  );
+  // Determine current stage index based on events
+  const currentStageIndex = (() => {
+    // Find the highest stage that has an active event
+    for (let i = routeStages.length - 1; i >= 0; i--) {
+      const stage = routeStages[i];
+      if (events.some(e => e.status.toLowerCase() === stage.toLowerCase())) {
+        return i;
+      }
+    }
+    // Check for active event marker
+    const activeEvent = events.find(e => e.isActive);
+    if (activeEvent) {
+      const index = routeStages.findIndex(stage => 
+        activeEvent.status.toLowerCase() === stage.toLowerCase()
+      );
+      return index >= 0 ? index : 0;
+    }
+    return 0;
+  })();
 
   return (
     <div className="space-y-8" data-testid="timeline-tracking">
