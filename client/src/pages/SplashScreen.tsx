@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import logoImage from "@assets/generated_images/sct_logo_with_chain.png";
 
 interface SplashScreenProps {
   onComplete: () => void;
@@ -32,7 +33,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
   }, [onComplete]);
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-gradient-to-br from-background via-background to-background overflow-hidden">
+    <div className="fixed inset-0 flex items-center justify-center bg-black dark:bg-black overflow-hidden">
       {/* Animated background glow orbs */}
       <motion.div
         className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl"
@@ -132,7 +133,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
 
           {/* Logo circle background with intense glow */}
           <motion.div
-            className="relative w-40 h-40 rounded-full bg-gradient-to-br from-purple-600 to-purple-900 flex items-center justify-center border-2 border-purple-400/50 shadow-2xl"
+            className="relative w-48 h-48 rounded-full bg-gradient-to-br from-purple-600 to-purple-900 flex items-center justify-center border-2 border-purple-400/50 shadow-2xl"
             animate={{
               boxShadow:
                 phase === "logo"
@@ -148,8 +149,11 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
               ease: "easeOut",
             }}
           >
-            {/* Logo icon */}
-            <motion.div
+            {/* Logo image */}
+            <motion.img
+              src={logoImage}
+              alt="Supply Chain Tracker Logo"
+              className="w-40 h-40 object-contain drop-shadow-lg"
               animate={
                 phase === "logo"
                   ? {
@@ -165,10 +169,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
                 duration: phase === "logo" ? 0.8 : 0.6,
                 ease: "easeOut",
               }}
-              className="text-6xl font-bold bg-gradient-to-r from-yellow-200 via-purple-200 to-yellow-300 bg-clip-text text-transparent drop-shadow-lg"
-            >
-              ⚡
-            </motion.div>
+            />
           </motion.div>
         </motion.div>
 
@@ -240,7 +241,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
             delay: 0.5,
           }}
           style={{
-            background: "linear-gradient(to bottom, transparent, rgba(0,0,0,0.3))",
+            background: "linear-gradient(to bottom, transparent, rgba(0,0,0,0.5))",
           }}
         />
       </motion.div>
