@@ -129,20 +129,20 @@ export default function Login() {
         initial={{ opacity: 0, scale: 0.98, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 1.2, ease: "easeInOut" }}
-        className="w-full max-w-md"
+        className="w-full max-w-sm"
       >
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
+        <div className="text-center mb-4">
+          <div className="flex justify-center mb-2">
             <motion.div whileHover={{ scale: 1.1 }} transition={{ duration: 0.3 }}>
-              <Logo size="lg" showText={false} />
+              <Logo size="md" showText={false} />
             </motion.div>
           </div>
-          <h1 className="text-3xl font-bold glowing-text">Supply Chain Tracker</h1>
-          <p className="text-muted-foreground mt-2">Blockchain-powered logistics management</p>
+          <h1 className="text-2xl font-bold glowing-text">Supply Chain Tracker</h1>
+          <p className="text-xs text-muted-foreground mt-1">Blockchain-powered logistics</p>
         </div>
 
-        <Card className="p-6 zoom-pop space-y-4">
-          <div className="flex gap-2 mb-4">
+        <Card className="p-4 zoom-pop space-y-2">
+          <div className="flex gap-2 mb-2">
             <Button
               type="button"
               variant={mode === "login" ? "default" : "outline"}
@@ -150,7 +150,8 @@ export default function Login() {
                 setMode("login");
                 setError("");
               }}
-              className="flex-1"
+              className="flex-1 text-sm"
+              size="sm"
               data-testid="button-mode-login"
             >
               Login
@@ -162,32 +163,33 @@ export default function Login() {
                 setMode("signup");
                 setError("");
               }}
-              className="flex-1"
+              className="flex-1 text-sm"
+              size="sm"
               data-testid="button-mode-signup"
             >
               Sign Up
             </Button>
           </div>
 
-          <form onSubmit={mode === "login" ? handleLogin : handleSignup} className="space-y-4">
+          <form onSubmit={mode === "login" ? handleLogin : handleSignup} className="space-y-2">
             {mode === "signup" && (
-              <div className="space-y-2">
-                <Label htmlFor="username">Username</Label>
+              <div className="space-y-1">
+                <Label htmlFor="username" className="text-xs">Username</Label>
                 <Input
                   id="username"
-                  placeholder="Enter your username"
+                  placeholder="Username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   disabled={isLoading}
-                  className="zoom-pop"
+                  className="zoom-pop text-sm h-8"
                   data-testid="input-username"
                   required={mode === "signup"}
                 />
               </div>
             )}
 
-            <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+            <div className="space-y-1">
+              <Label htmlFor="email" className="text-xs">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -195,22 +197,22 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
-                className="zoom-pop"
+                className="zoom-pop text-sm h-8"
                 data-testid="input-email"
                 required
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+            <div className="space-y-1">
+              <Label htmlFor="password" className="text-xs">Password</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="Enter your password"
+                placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
-                className="zoom-pop"
+                className="zoom-pop text-sm h-8"
                 data-testid="input-password"
                 required
               />
@@ -218,26 +220,26 @@ export default function Login() {
 
             {mode === "signup" && (
               <>
-                <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <div className="space-y-1">
+                  <Label htmlFor="confirmPassword" className="text-xs">Confirm Password</Label>
                   <Input
                     id="confirmPassword"
                     type="password"
-                    placeholder="Confirm your password"
+                    placeholder="Confirm password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     disabled={isLoading}
-                    className="zoom-pop"
+                    className="zoom-pop text-sm h-8"
                     data-testid="input-confirm-password"
                     required
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="role">Your Role</Label>
+                <div className="space-y-1">
+                  <Label htmlFor="role" className="text-xs">Role</Label>
                   <Select value={role} onValueChange={(value: any) => setRole(value)}>
-                    <SelectTrigger className="zoom-pop" data-testid="select-role">
-                      <SelectValue placeholder="Select your role" />
+                    <SelectTrigger className="zoom-pop text-sm h-8" data-testid="select-role">
+                      <SelectValue placeholder="Select role" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="customer">Customer</SelectItem>
@@ -251,26 +253,27 @@ export default function Login() {
               </>
             )}
 
-            {error && <p className="text-xs text-destructive bg-destructive/10 p-2 rounded">{error}</p>}
+            {error && <p className="text-xs text-destructive bg-destructive/10 p-1 rounded">{error}</p>}
 
             <Button
               type="submit"
-              className="w-full zoom-pop font-semibold text-base py-2"
+              className="w-full zoom-pop font-semibold text-sm"
+              size="sm"
               disabled={isLoading}
               data-testid={mode === "login" ? "button-login" : "button-signup"}
             >
               {isLoading 
-                ? (mode === "login" ? "Logging in..." : "Creating account...") 
+                ? (mode === "login" ? "Logging in..." : "Creating...") 
                 : (mode === "login" ? "Login" : "Create Account")
               }
             </Button>
           </form>
 
-          <div className="text-center text-xs text-muted-foreground">
+          <div className="text-center text-xs text-muted-foreground mt-2">
             <p>
               {mode === "login" 
-                ? "Don't have an account? Click Sign Up above" 
-                : "Already have an account? Click Login above"
+                ? "No account? Click Sign Up" 
+                : "Have account? Click Login"
               }
             </p>
           </div>
