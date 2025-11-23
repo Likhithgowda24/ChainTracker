@@ -27,10 +27,16 @@ interface ManufacturerOrder {
 export default function ManufacturerOrders() {
   const [selectedOrder, setSelectedOrder] = useState<ManufacturerOrder | null>(null);
 
-  const { data: orders = [], isLoading } = useQuery<ManufacturerOrder[]>({
+  const { data: rawOrders = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/manufacturer/all-orders"],
     refetchInterval: 5000,
   });
+
+  const orders = rawOrders.map((order) => ({
+    ...order,
+    productPrice: Number(order.productPrice) || 0,
+    totalPrice: Number(order.totalPrice) || 0,
+  }));
 
   const statusColors: Record<string, string> = {
     "pending": "bg-yellow-500/20 text-yellow-700",
@@ -162,7 +168,7 @@ export default function ManufacturerOrders() {
                         <p className="text-xs font-semibold text-muted-foreground mb-1">Total</p>
                         <p className="font-bold text-primary text-lg">₹{order.totalPrice.toFixed(2)}</p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <Badge className={statusColors[order.status] || "bg-secondary/50"}>
                           {order.status}
                         </Badge>
