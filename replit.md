@@ -25,6 +25,15 @@ Preferred communication style: Simple, everyday language.
   - Switched from @neondatabase/serverless to standard pg driver for compatibility
   - All CRUD operations now backed by PostgreSQL database
   - End-to-end testing verified: signup → logout → login → profile persistence
+- ✅ **Login/Signup Bug Fixes**: Fixed button getting stuck in loading state
+  - Improved error handling to always reset loading state
+  - Better error messages for users when login/signup fails
+  - Tested complete flow: signup → logout → login working perfectly
+- ✅ **Role-Based Navigation**: Implemented dynamic sidebar based on user role
+  - Customers see: Dashboard, Track Product, Shop, Settings
+  - Manufacturers/Retailers/Suppliers/Admins see: All menu items (Dashboard, Track Product, Shop, Customers, Analytics, Support, Settings)
+  - Navigation automatically filters based on user's role from localStorage
+  - End-to-end tested for both customer and manufacturer roles
 - ✅ Profile data loading: Profile page now fetches actual user data from `/api/auth/me` endpoint
 - ✅ Profile updates: Save Changes button properly saves to database via `/api/users/profile` (PATCH)
 - ✅ Profile picture upload: Camera button opens file picker with image file selection

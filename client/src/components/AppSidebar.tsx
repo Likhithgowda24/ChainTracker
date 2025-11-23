@@ -9,6 +9,7 @@ import {
   MapPin
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { useMemo } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -22,41 +23,59 @@ import {
 } from "@/components/ui/sidebar";
 import { Logo } from "./Logo";
 
-const menuItems = [
+type MenuItem = {
+  title: string;
+  url: string;
+  icon: any;
+  roles: string[];
+};
+
+const allMenuItems: MenuItem[] = [
   {
     title: "Dashboard",
     url: "/",
     icon: LayoutDashboard,
+    roles: ["customer", "manufacturer", "retailer", "supplier", "admin"],
   },
   {
     title: "Track Product",
     url: "/track",
     icon: MapPin,
+    roles: ["customer", "manufacturer", "retailer", "supplier", "admin"],
   },
   {
     title: "Shop",
     url: "/shop",
     icon: ShoppingCart,
+    roles: ["customer", "manufacturer", "retailer", "supplier", "admin"],
   },
   {
     title: "Customers",
     url: "/customers",
     icon: Users,
+    roles: ["manufacturer", "retailer", "supplier", "admin"],
   },
   {
     title: "Analytics",
     url: "/analytics",
     icon: BarChart3,
+    roles: ["manufacturer", "retailer", "supplier", "admin"],
   },
   {
     title: "Support",
     url: "/support",
     icon: MessageSquare,
+    roles: ["manufacturer", "retailer", "supplier", "admin"],
   },
 ];
 
 export function AppSidebar() {
   const [location] = useLocation();
+  const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
+
+  const menuItems = useMemo(() => {
+    return allMenuItems.filter((item) => item.roles.includes(userRole));
+  }, [userRole]);
 
   return (
     <Sidebar>
