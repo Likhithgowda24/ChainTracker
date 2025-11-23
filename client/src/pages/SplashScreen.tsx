@@ -34,43 +34,88 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black dark:bg-black overflow-hidden">
-      {/* Animated background glow orbs */}
+      {/* Full screen glowing background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-950 via-black to-black" />
+      
+      {/* Animated background glow orbs - Full Screen Coverage */}
+      {/* Top Left Purple Glow */}
       <motion.div
-        className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl"
+        className="absolute -top-1/3 -left-1/4 w-full h-full rounded-full blur-3xl"
         style={{
           background:
-            "radial-gradient(circle, rgba(147, 51, 234, 0.4) 0%, transparent 70%)",
+            "radial-gradient(circle, rgba(147, 51, 234, 0.5) 0%, transparent 60%)",
         }}
         animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.3, 0.6, 0.3],
-          x: [-50, 50, -50],
-          y: [-50, 50, -50],
+          scale: [1, 1.3, 1],
+          opacity: [0.4, 0.8, 0.4],
+          x: [-100, 100, -100],
+          y: [-100, 100, -100],
         }}
         transition={{
-          duration: 4,
+          duration: 6,
           repeat: Infinity,
           ease: "easeInOut",
         }}
       />
 
+      {/* Bottom Right Gold Glow */}
       <motion.div
-        className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full blur-3xl"
+        className="absolute -bottom-1/4 -right-1/3 w-full h-full rounded-full blur-3xl"
         style={{
           background:
-            "radial-gradient(circle, rgba(245, 158, 11, 0.35) 0%, transparent 70%)",
+            "radial-gradient(circle, rgba(245, 158, 11, 0.45) 0%, transparent 60%)",
         }}
         animate={{
           scale: [1, 1.2, 1],
-          opacity: [0.2, 0.5, 0.2],
-          x: [50, -50, 50],
-          y: [50, -50, 50],
+          opacity: [0.3, 0.7, 0.3],
+          x: [100, -100, 100],
+          y: [100, -100, 100],
         }}
         transition={{
-          duration: 5,
+          duration: 7,
           repeat: Infinity,
           ease: "easeInOut",
           delay: 0.5,
+        }}
+      />
+
+      {/* Center Top Purple Glow */}
+      <motion.div
+        className="absolute -top-1/2 left-1/3 w-screen h-screen rounded-full blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, transparent 70%)",
+        }}
+        animate={{
+          scale: [1, 1.15, 1],
+          opacity: [0.2, 0.5, 0.2],
+          x: [50, -50, 50],
+        }}
+        transition={{
+          duration: 8,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1,
+        }}
+      />
+
+      {/* Bottom Center Gold Glow */}
+      <motion.div
+        className="absolute -bottom-1/2 right-1/4 w-screen h-screen rounded-full blur-3xl"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(217, 119, 6, 0.3) 0%, transparent 70%)",
+        }}
+        animate={{
+          scale: [1, 1.1, 1],
+          opacity: [0.25, 0.6, 0.25],
+          y: [50, -50, 50],
+        }}
+        transition={{
+          duration: 9,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 1.5,
         }}
       />
 
