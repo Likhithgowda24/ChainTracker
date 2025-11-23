@@ -378,6 +378,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Upload user avatar
+  app.post("/api/users/avatar", authMiddleware, async (req: any, res) => {
+    try {
+      const { avatar } = req.body;
+      if (!avatar) {
+        return res.status(400).json({ error: "Avatar data required" });
+      }
+
+      // Validate base64 image
+      if (!avatar.startsWith('data:image/')) {
+        return res.status(400).json({ error: "Invalid image format" });
+      }
+
+      const user = await storage.updateUser(req.user.userId, {
+        avatar,
+      });
+      res.json(user);
+    } catch (error) {
+      console.error("Avatar upload error:", error);
+      res.status(500).json({ error: "Failed to upload avatar" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

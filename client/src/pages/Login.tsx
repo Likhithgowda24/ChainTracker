@@ -53,7 +53,7 @@ export default function Login() {
       }
 
       if (response.ok) {
-        localStorage.setItem("token", data.accessToken);
+        localStorage.setItem("accessToken", data.accessToken);
         localStorage.setItem("userId", data.user.id);
         localStorage.setItem("role", data.user.role);
         localStorage.setItem("username", data.user.username);
@@ -109,7 +109,7 @@ export default function Login() {
       }
 
       if (response.ok) {
-        localStorage.setItem("token", data.accessToken);
+        localStorage.setItem("accessToken", data.accessToken);
         localStorage.setItem("userId", data.user.id);
         localStorage.setItem("role", data.user.role);
         localStorage.setItem("username", data.user.username);

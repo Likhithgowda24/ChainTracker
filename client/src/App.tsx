@@ -41,7 +41,7 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("accessToken");
     const username = localStorage.getItem("username");
     setIsAuthenticated(!!(token && username));
     setLoading(false);
@@ -102,7 +102,7 @@ function App() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+    localStorage.removeItem("accessToken");
     localStorage.removeItem("userId");
     localStorage.removeItem("role");
     localStorage.removeItem("username");
