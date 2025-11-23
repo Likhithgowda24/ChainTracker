@@ -9,31 +9,6 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Wishlist, Product } from "@shared/schema";
 
-import laptopImage from "@assets/generated_images/modern_aluminum_laptop.png";
-import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
-import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
-import smartwatchImage from "@assets/generated_images/elegant_smartwatch.png";
-import speakerImage from "@assets/generated_images/premium_portable_speaker.png";
-
-const productImages: Record<string, string> = {
-  "PROD-001": headphonesImage,
-  "PROD-002": smartwatchImage,
-  "PROD-003": smartphoneImage,
-  "PROD-004": laptopImage,
-  "PROD-005": speakerImage,
-  "PROD-006": headphonesImage,
-};
-
-// Mock product data to use as fallback when backend products aren't available
-const mockProducts = [
-  { id: "uuid-1", productId: "PROD-001", name: "Wireless Bluetooth Headphones", price: 2499, category: "Electronics", description: "Premium wireless headphones" },
-  { id: "uuid-2", productId: "PROD-002", name: "Smart Watch Series 5", price: 12999, category: "Wearables", description: "Advanced smartwatch with health tracking" },
-  { id: "uuid-3", productId: "PROD-003", name: "Premium Smartphone Pro Max", price: 89999, category: "Electronics", description: "Latest flagship smartphone" },
-  { id: "uuid-4", productId: "PROD-004", name: "Ultra-thin Aluminum Laptop", price: 84999, category: "Computers", description: "Lightweight professional laptop" },
-  { id: "uuid-5", productId: "PROD-005", name: "Premium Portable Speaker", price: 4999, category: "Audio", description: "High-quality portable speaker" },
-  { id: "uuid-6", productId: "PROD-006", name: "Wireless Gaming Mouse", price: 1499, category: "Accessories", description: "Precision gaming mouse" },
-];
-
 export default function WishlistPage() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -48,14 +23,14 @@ export default function WishlistPage() {
     retry: false,
   });
 
-  // Fetch products from backend (fallback to mock if unavailable)
+  // Fetch products from backend
   const { data: backendProducts = [] } = useQuery<Product[]>({
     queryKey: ["/api/products"],
     retry: false,
   });
 
-  // Use backend products if available, otherwise use mock
-  const allProducts = backendProducts.length > 0 ? backendProducts : mockProducts;
+  // Use only backend products (no mock data)
+  const allProducts = backendProducts;
 
   const removeFromWishlistMutation = useMutation({
     mutationFn: async (productId: string) => {
