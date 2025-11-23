@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Package, Calendar, User, Mail, DollarSign, MapPin } from "lucide-react";
+import { Package, Calendar, User, Mail, DollarSign, MapPin, Truck } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 interface ManufacturerOrder {
   id: string;
@@ -27,6 +29,7 @@ interface ManufacturerOrder {
 
 export default function ManufacturerOrders() {
   const [selectedOrder, setSelectedOrder] = useState<ManufacturerOrder | null>(null);
+  const { toast } = useToast();
 
   const { data: rawOrders = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/manufacturer/all-orders"],
@@ -38,6 +41,35 @@ export default function ManufacturerOrders() {
     productPrice: Number(order.productPrice) || 0,
     totalPrice: Number(order.totalPrice) || 0,
   }));
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      const response = await fetch(`/api/orders/${orderId}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+        },
+        body: JSON.stringify({ status: "in-transit" }),
+      });
+      if (!response.ok) throw new Error("Failed to update order status");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Order status updated to In-Transit",
+      });
+      setSelectedOrder(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update order status",
+        variant: "destructive",
+      });
+    },
+  });
 
   const statusColors: Record<string, string> = {
     "pending": "bg-yellow-500/20 text-yellow-700",
@@ -259,6 +291,19 @@ export default function ManufacturerOrders() {
                   </div>
                 </div>
               </div>
+
+              {/* Update Status Button */}
+              {selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled" && (
+                <Button
+                  onClick={() => updateStatusMutation.mutate(selectedOrder.orderId)}
+                  disabled={updateStatusMutation.isPending}
+                  className="w-full gap-2"
+                  data-testid="button-update-status"
+                >
+                  <Truck className="w-4 h-4" />
+                  {updateStatusMutation.isPending ? "Updating..." : "Mark as In-Transit"}
+                </Button>
+              )}
             </div>
           )}
         </DialogContent>
