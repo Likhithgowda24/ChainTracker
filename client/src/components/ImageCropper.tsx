@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { X, Crop, RotateCcw } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { X, Crop, RotateCcw, Maximize2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface ImageCropperProps {
@@ -22,28 +24,36 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
   const imageRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [imageDimensions, setImageDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [originalImageDimensions, setOriginalImageDimensions] = useState<{ width: number; height: number } | null>(null);
   const [cropArea, setCropArea] = useState<CropArea>({ x: 0, y: 0, width: 0, height: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragHandle, setDragHandle] = useState<string | null>(null);
   const [gridType, setGridType] = useState<"rule-of-thirds" | "grid-3x3" | "grid-4x4">("rule-of-thirds");
+  const [maintainAspect, setMaintainAspect] = useState(false);
+  const [cropWidth, setCropWidth] = useState(0);
+  const [cropHeight, setCropHeight] = useState(0);
 
   // Load image and initialize crop area
   useEffect(() => {
     const img = new Image();
     img.onload = () => {
-      const maxWidth = 500;
-      const maxHeight = 400;
+      setOriginalImageDimensions({ width: img.width, height: img.height });
+      const maxWidth = 600;
+      const maxHeight = 450;
       const scale = Math.min(maxWidth / img.width, maxHeight / img.height);
       const displayWidth = img.width * scale;
       const displayHeight = img.height * scale;
 
       setImageDimensions({ width: displayWidth, height: displayHeight });
-      setCropArea({
+      const defaultCrop = {
         x: displayWidth * 0.1,
         y: displayHeight * 0.1,
         width: displayWidth * 0.8,
         height: displayHeight * 0.8,
-      });
+      };
+      setCropArea(defaultCrop);
+      setCropWidth(Math.round(defaultCrop.width));
+      setCropHeight(Math.round(defaultCrop.height));
     };
     img.src = imageSrc;
   }, [imageSrc]);
@@ -61,7 +71,7 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    const minSize = 50;
+    const minSize = 20;
     const maxWidth = imageDimensions.width;
     const maxHeight = imageDimensions.height;
 
@@ -71,25 +81,32 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
       setCropArea((prev) => ({ ...prev, x: newX, y: newY }));
     } else {
       const newArea = { ...cropArea };
+      const aspectRatio = cropArea.height / cropArea.width;
 
       if (dragHandle.includes("n")) {
         const newY = Math.max(0, Math.min(y, cropArea.y + cropArea.height - minSize));
         newArea.height = cropArea.y + cropArea.height - newY;
         newArea.y = newY;
+        if (maintainAspect) newArea.width = newArea.height / aspectRatio;
       }
       if (dragHandle.includes("s")) {
         newArea.height = Math.max(minSize, Math.min(y - cropArea.y, maxHeight - cropArea.y));
+        if (maintainAspect) newArea.width = newArea.height / aspectRatio;
       }
       if (dragHandle.includes("w")) {
         const newX = Math.max(0, Math.min(x, cropArea.x + cropArea.width - minSize));
         newArea.width = cropArea.x + cropArea.width - newX;
         newArea.x = newX;
+        if (maintainAspect) newArea.height = newArea.width * aspectRatio;
       }
       if (dragHandle.includes("e")) {
         newArea.width = Math.max(minSize, Math.min(x - cropArea.x, maxWidth - cropArea.x));
+        if (maintainAspect) newArea.height = newArea.width * aspectRatio;
       }
 
       setCropArea(newArea);
+      setCropWidth(Math.round(newArea.width));
+      setCropHeight(Math.round(newArea.height));
     }
   };
 
@@ -99,7 +116,7 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
   };
 
   const applyCrop = () => {
-    if (!imageRef.current || !canvasRef.current) return;
+    if (!imageRef.current || !canvasRef.current || !originalImageDimensions) return;
 
     const img = new Image();
     img.onload = () => {
@@ -128,12 +145,75 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
 
   const resetCrop = () => {
     if (!imageDimensions) return;
-    setCropArea({
+    const newCrop = {
       x: imageDimensions.width * 0.1,
       y: imageDimensions.height * 0.1,
       width: imageDimensions.width * 0.8,
       height: imageDimensions.height * 0.8,
+    };
+    setCropArea(newCrop);
+    setCropWidth(Math.round(newCrop.width));
+    setCropHeight(Math.round(newCrop.height));
+  };
+
+  const expandToFull = () => {
+    if (!imageDimensions) return;
+    const newCrop = {
+      x: 0,
+      y: 0,
+      width: imageDimensions.width,
+      height: imageDimensions.height,
+    };
+    setCropArea(newCrop);
+    setCropWidth(Math.round(newCrop.width));
+    setCropHeight(Math.round(newCrop.height));
+  };
+
+  const applyPreset = (aspectRatio: number) => {
+    if (!imageDimensions) return;
+    const currentRatio = cropArea.width / cropArea.height;
+    let newWidth, newHeight;
+
+    if (currentRatio > aspectRatio) {
+      newHeight = cropArea.height;
+      newWidth = newHeight * aspectRatio;
+    } else {
+      newWidth = cropArea.width;
+      newHeight = newWidth / aspectRatio;
+    }
+
+    // Center the crop area
+    const newX = cropArea.x + (cropArea.width - newWidth) / 2;
+    const newY = cropArea.y + (cropArea.height - newHeight) / 2;
+
+    const newCrop = {
+      x: Math.max(0, Math.min(newX, imageDimensions.width - newWidth)),
+      y: Math.max(0, Math.min(newY, imageDimensions.height - newHeight)),
+      width: newWidth,
+      height: newHeight,
+    };
+    setCropArea(newCrop);
+    setCropWidth(Math.round(newCrop.width));
+    setCropHeight(Math.round(newCrop.height));
+  };
+
+  const handleDimensionChange = (width: number, height: number) => {
+    if (!imageDimensions) return;
+    const maxWidth = imageDimensions.width;
+    const maxHeight = imageDimensions.height;
+    const clampedWidth = Math.max(20, Math.min(width, maxWidth));
+    const clampedHeight = Math.max(20, Math.min(height, maxHeight));
+    const clampedX = Math.max(0, Math.min(cropArea.x, maxWidth - clampedWidth));
+    const clampedY = Math.max(0, Math.min(cropArea.y, maxHeight - clampedHeight));
+
+    setCropArea({
+      x: clampedX,
+      y: clampedY,
+      width: clampedWidth,
+      height: clampedHeight,
     });
+    setCropWidth(clampedWidth);
+    setCropHeight(clampedHeight);
   };
 
   const renderGrid = () => {
@@ -143,7 +223,6 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
     const { width, height } = imageDimensions;
 
     if (gridType === "rule-of-thirds") {
-      // Draw 2 vertical and 2 horizontal lines for rule of thirds
       for (let i = 1; i <= 2; i++) {
         lines.push(
           <line
@@ -237,9 +316,9 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto"
     >
-      <Card className="w-full max-w-2xl p-6 space-y-4">
+      <Card className="w-full max-w-3xl p-6 space-y-4 my-8">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold">Crop Image</h2>
           <Button
@@ -254,7 +333,7 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
 
         <div className="space-y-3">
           {/* Grid Type Selection */}
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
               variant={gridType === "rule-of-thirds" ? "default" : "outline"}
@@ -281,10 +360,55 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
             </Button>
           </div>
 
+          {/* Aspect Ratio Presets */}
+          <div className="flex flex-wrap gap-2">
+            <Label className="w-full text-sm font-semibold">Aspect Ratios:</Label>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => applyPreset(1)}
+              data-testid="button-aspect-square"
+            >
+              1:1 Square
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => applyPreset(16 / 9)}
+              data-testid="button-aspect-16x9"
+            >
+              16:9
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => applyPreset(4 / 3)}
+              data-testid="button-aspect-4x3"
+            >
+              4:3
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => applyPreset(3 / 2)}
+              data-testid="button-aspect-3x2"
+            >
+              3:2
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => applyPreset(9 / 16)}
+              data-testid="button-aspect-9x16"
+            >
+              9:16 Portrait
+            </Button>
+          </div>
+
           {/* Crop Preview with Grid */}
           <div
             ref={containerRef}
-            className="relative bg-black rounded-lg overflow-hidden inline-block"
+            className="relative bg-black rounded-lg overflow-hidden inline-block border-2 border-blue-500"
             style={{
               width: imageDimensions.width,
               height: imageDimensions.height,
@@ -394,14 +518,14 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
             >
               {/* Corner and Edge Handles */}
               {[
-                { name: "nw", top: -6, left: -6, cursor: "nwse-resize" },
-                { name: "n", top: -6, left: "50%", cursor: "ns-resize", transform: "translateX(-50%)" },
-                { name: "ne", top: -6, right: -6, cursor: "nesw-resize" },
-                { name: "w", top: "50%", left: -6, cursor: "ew-resize", transform: "translateY(-50%)" },
-                { name: "e", top: "50%", right: -6, cursor: "ew-resize", transform: "translateY(-50%)" },
-                { name: "sw", bottom: -6, left: -6, cursor: "nesw-resize" },
-                { name: "s", bottom: -6, left: "50%", cursor: "ns-resize", transform: "translateX(-50%)" },
-                { name: "se", bottom: -6, right: -6, cursor: "nwse-resize" },
+                { name: "nw", top: -8, left: -8, cursor: "nwse-resize" },
+                { name: "n", top: -8, left: "50%", cursor: "ns-resize", transform: "translateX(-50%)" },
+                { name: "ne", top: -8, right: -8, cursor: "nesw-resize" },
+                { name: "w", top: "50%", left: -8, cursor: "ew-resize", transform: "translateY(-50%)" },
+                { name: "e", top: "50%", right: -8, cursor: "ew-resize", transform: "translateY(-50%)" },
+                { name: "sw", bottom: -8, left: -8, cursor: "nesw-resize" },
+                { name: "s", bottom: -8, left: "50%", cursor: "ns-resize", transform: "translateX(-50%)" },
+                { name: "se", bottom: -8, right: -8, cursor: "nwse-resize" },
               ].map((handle) => (
                 <div
                   key={handle.name}
@@ -411,11 +535,11 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
                     left: handle.left,
                     right: handle.right,
                     bottom: handle.bottom,
-                    width: 12,
-                    height: 12,
+                    width: 16,
+                    height: 16,
                     backgroundColor: "#3b82f6",
-                    border: "1px solid white",
-                    borderRadius: "2px",
+                    border: "2px solid white",
+                    borderRadius: "3px",
                     cursor: handle.cursor,
                     transform: handle.transform as any,
                     zIndex: 10,
@@ -427,16 +551,67 @@ export function ImageCropper({ imageSrc, onCrop, onClose }: ImageCropperProps) {
             </div>
           </div>
 
+          {/* Dimensions and Options */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="width-input">Width (px)</Label>
+              <Input
+                id="width-input"
+                type="number"
+                min="20"
+                value={cropWidth}
+                onChange={(e) => handleDimensionChange(parseInt(e.target.value) || cropWidth, cropHeight)}
+                data-testid="input-crop-width"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="height-input">Height (px)</Label>
+              <Input
+                id="height-input"
+                type="number"
+                min="20"
+                value={cropHeight}
+                onChange={(e) => handleDimensionChange(cropWidth, parseInt(e.target.value) || cropHeight)}
+                data-testid="input-crop-height"
+              />
+            </div>
+          </div>
+
+          {/* Maintain Aspect Ratio */}
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="aspectRatio"
+              checked={maintainAspect}
+              onChange={(e) => setMaintainAspect(e.target.checked)}
+              data-testid="checkbox-aspect-ratio"
+            />
+            <Label htmlFor="aspectRatio" className="cursor-pointer">
+              Lock Aspect Ratio
+            </Label>
+          </div>
+
           {/* Actions */}
-          <div className="flex gap-2 pt-4">
+          <div className="flex flex-wrap gap-2 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={resetCrop}
               data-testid="button-reset-crop"
+              size="sm"
             >
               <RotateCcw className="w-4 h-4 mr-2" />
               Reset
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={expandToFull}
+              data-testid="button-expand-full"
+              size="sm"
+            >
+              <Maximize2 className="w-4 h-4 mr-2" />
+              Full Image
             </Button>
             <Button
               type="button"
