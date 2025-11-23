@@ -559,29 +559,35 @@ export class DbStorage implements IStorage {
 
   // Get customers who ordered products from a manufacturer
   async listCustomersByManufacturer(manufacturerId: string): Promise<any[]> {
-    const result = await this.db
-      .select()
-      .from(orders)
-      .innerJoin(users, eq(orders.userId, users.id))
-      .innerJoin(products, eq(orders.productId, products.id))
-      .where(eq(products.manufacturerId, manufacturerId));
-
-    // Process results to count orders and format joined date
+    // Get all products for this manufacturer
+    const manuProducts = await this.db.select().from(products).where(eq(products.manufacturerId, manufacturerId));
+    const productIds = manuProducts.map(p => p.productId);
+    
+    if (productIds.length === 0) return [];
+    
+    // Get all orders for these products
+    const allOrders = await this.db.select().from(orders).where(
+      (col: any) => productIds.includes(col.productId)
+    );
+    
+    // Get unique user IDs from orders
+    const userIds = [...new Set(allOrders.map(o => o.userId))];
+    
+    // Get user details for these users
     const customerMap = new Map<string, any>();
-    for (const row of result) {
-      const userId = row.orders.userId;
-      if (!customerMap.has(userId)) {
+    for (const userId of userIds) {
+      const user = await this.db.select().from(users).where(eq(users.id, userId)).limit(1);
+      if (user[0]) {
+        const orderCount = allOrders.filter(o => o.userId === userId).length;
         customerMap.set(userId, {
           id: userId,
-          name: row.users.username,
-          email: row.users.email,
-          totalOrders: 0,
-          joinedDate: new Date(row.users.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
+          name: user[0].username,
+          email: user[0].email,
+          totalOrders: orderCount,
+          joinedDate: new Date(user[0].createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
           status: 'active' as const,
         });
       }
-      const customer = customerMap.get(userId)!;
-      customer.totalOrders += 1;
     }
 
     return Array.from(customerMap.values());
