@@ -560,11 +560,10 @@ export class DbStorage implements IStorage {
   // Get customers who ordered products from a manufacturer
   async listCustomersByManufacturer(manufacturerId: string): Promise<any[]> {
     const result = await this.db
-      .selectDistinct({
+      .select({
         id: users.id,
         name: users.username,
         email: users.email,
-        totalOrders: orders.id,
         joinedDate: users.createdAt,
       })
       .from(orders)
