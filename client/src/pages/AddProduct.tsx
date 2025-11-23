@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,12 +14,14 @@ export default function AddProduct() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     sku: "",
     description: "",
     quantity: "",
     unitPrice: "",
+    image: "",
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -28,6 +30,41 @@ export default function AddProduct() {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Check file size (limit to 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "Error",
+        description: "Image size must be less than 5MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Read file and convert to base64
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      setFormData((prev) => ({
+        ...prev,
+        image: base64String,
+      }));
+      setImagePreview(base64String);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeImage = () => {
+    setFormData((prev) => ({
+      ...prev,
+      image: "",
+    }));
+    setImagePreview(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -57,6 +94,7 @@ export default function AddProduct() {
           description: formData.description,
           quantity: parseInt(formData.quantity),
           unitPrice: parseFloat(formData.unitPrice),
+          image: formData.image,
           manufacturerId: localStorage.getItem("userId"),
         }),
       });
@@ -79,7 +117,9 @@ export default function AddProduct() {
           description: "",
           quantity: "",
           unitPrice: "",
+          image: "",
         });
+        setImagePreview(null);
 
         // Redirect to dashboard
         setTimeout(() => {
@@ -129,6 +169,42 @@ export default function AddProduct() {
 
       <Card className="p-6 space-y-6">
         <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-2">
+            <Label>Product Image</Label>
+            <div className="flex items-center gap-4">
+              {imagePreview ? (
+                <div className="relative w-32 h-32 rounded-lg overflow-hidden bg-secondary flex items-center justify-center">
+                  <img src={imagePreview} alt="Product" className="w-full h-full object-cover" />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={removeImage}
+                    className="absolute top-2 right-2 bg-red-500 hover:bg-red-600"
+                    data-testid="button-remove-image"
+                  >
+                    <X className="w-4 h-4 text-white" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="w-32 h-32 rounded-lg border-2 border-dashed border-muted-foreground flex items-center justify-center bg-secondary/50">
+                  <Upload className="w-6 h-6 text-muted-foreground" />
+                </div>
+              )}
+              <div className="flex-1">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  disabled={isLoading}
+                  data-testid="input-product-image"
+                  className="cursor-pointer"
+                />
+                <p className="text-xs text-muted-foreground mt-2">Supported formats: JPG, PNG, GIF (Max 5MB)</p>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="name">Product Name *</Label>

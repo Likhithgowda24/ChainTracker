@@ -259,7 +259,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Only manufacturers can create products" });
       }
 
-      const { name, sku, description, quantity, unitPrice } = req.body;
+      const { name, sku, description, quantity, unitPrice, image } = req.body;
       
       if (!name || !sku || quantity === undefined || unitPrice === undefined) {
         return res.status(400).json({ error: "Name, SKU, quantity, and unit price are required" });
@@ -274,6 +274,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description,
         price: unitPrice,
         stock: quantity,
+        image: image || null,
         manufacturerId: req.user.userId,
       });
 
