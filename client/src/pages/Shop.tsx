@@ -4,16 +4,10 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { AddressDialog, type AddressData } from "@/components/AddressDialog";
-
-import smartphoneImage from "@assets/generated_images/premium_smartphone_device.png";
-import headphonesImage from "@assets/generated_images/premium_wireless_headphones.png";
-import laptopImage from "@assets/generated_images/modern_aluminum_laptop.png";
-import smartwatchImage from "@assets/generated_images/elegant_smartwatch.png";
-import speakerImage from "@assets/generated_images/premium_portable_speaker.png";
 
 export default function Shop() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -31,56 +25,31 @@ export default function Shop() {
   const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  const products = [
-    {
-      id: "PROD-001",
-      name: "Wireless Bluetooth Headphones",
-      price: 2499,
-      category: "Electronics",
-      stock: 45,
-      image: headphonesImage,
+  // Fetch all products from database
+  const { data: dbProducts = [], isLoading } = useQuery({
+    queryKey: ["/api/products"],
+    queryFn: async () => {
+      const response = await fetch("/api/products", {
+        headers: isLoggedIn ? { "Authorization": `Bearer ${accessToken}` } : {},
+      });
+      if (!response.ok) throw new Error("Failed to fetch products");
+      return response.json().then((data: any[]) =>
+        data.map((p: any) => ({
+          id: p.productId,
+          name: p.name,
+          price: typeof p.price === 'number' ? p.price : parseFloat(String(p.price) || '0'),
+          category: p.category || "General",
+          stock: typeof p.stock === 'number' ? p.stock : parseInt(String(p.stock) || '0'),
+          image: p.image,
+          productId: p.productId,
+          description: p.description,
+          manufacturerId: p.manufacturerId,
+        }))
+      );
     },
-    {
-      id: "PROD-002",
-      name: "Smart Watch Series 5",
-      price: 12999,
-      category: "Wearables",
-      stock: 23,
-      image: smartwatchImage,
-    },
-    {
-      id: "PROD-003",
-      name: "Premium Smartphone Pro Max",
-      price: 89999,
-      category: "Electronics",
-      stock: 15,
-      image: smartphoneImage,
-    },
-    {
-      id: "PROD-004",
-      name: "Ultra-thin Aluminum Laptop",
-      price: 84999,
-      category: "Computers",
-      stock: 8,
-      image: laptopImage,
-    },
-    {
-      id: "PROD-005",
-      name: "Premium Portable Speaker",
-      price: 4999,
-      category: "Audio",
-      stock: 34,
-      image: speakerImage,
-    },
-    {
-      id: "PROD-006",
-      name: "Wireless Gaming Mouse",
-      price: 1499,
-      category: "Accessories",
-      stock: 67,
-      image: headphonesImage,
-    },
-  ];
+  });
+
+  const products = dbProducts.length > 0 ? dbProducts : [];
 
   const filteredProducts = products.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -216,20 +185,30 @@ export default function Shop() {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredProducts.map((product) => (
-          <ProductCard
-            key={product.id}
-            {...product}
-            onOrder={handleOrder}
-            onWishlist={handleWishlist}
-          />
-        ))}
-      </div>
-
-      {filteredProducts.length === 0 && (
+      {isLoading ? (
+        <div className="flex items-center justify-center h-64">
+          <p className="text-muted-foreground">Loading products...</p>
+        </div>
+      ) : products.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-muted-foreground">No products found</p>
+          <p className="text-muted-foreground">No products available yet</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredProducts.length > 0 ? (
+            filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                {...product}
+                onOrder={handleOrder}
+                onWishlist={handleWishlist}
+              />
+            ))
+          ) : (
+            <div className="text-center py-12 col-span-full">
+              <p className="text-muted-foreground">No products found</p>
+            </div>
+          )}
         </div>
       )}
 

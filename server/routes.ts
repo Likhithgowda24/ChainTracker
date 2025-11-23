@@ -472,6 +472,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         stock: currentStock - quantity,
       });
 
+      // Create notification for manufacturer
+      if (product.manufacturerId) {
+        const customer = await storage.getUser(req.user.userId);
+        await storage.createNotification(
+          product.manufacturerId,
+          "order",
+          `New Order - ${product.name}`,
+          `Customer ${customer?.username || "A customer"} ordered ${quantity} units of "${product.name}"`,
+          { orderId, productId, quantity, customerId: req.user.userId }
+        );
+      }
+
       res.status(201).json(order);
     } catch (error) {
       res.status(500).json({ error: "Failed to create order" });
