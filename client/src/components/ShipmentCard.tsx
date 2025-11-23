@@ -30,7 +30,7 @@ export function ShipmentCard({
   onClick,
 }: ShipmentCardProps) {
   return (
-    <Card className="p-4 hover-elevate cursor-pointer" onClick={onClick} data-testid={`card-shipment-${shipmentId}`}>
+    <Card className="p-4 hover-elevate cursor-pointer hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300" onClick={onClick} data-testid={`card-shipment-${shipmentId}`}>
       <div className="space-y-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">

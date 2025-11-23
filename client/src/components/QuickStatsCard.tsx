@@ -18,9 +18,10 @@ export function QuickStatsCard({ title, value, icon: Icon, trend, onClick }: Qui
     <motion.div
       whileHover={{ scale: 1.02 }}
       transition={{ duration: 0.2 }}
+      className="hover:[animation:menu-zoom-glow_0.5s_ease-in-out]"
     >
       <Card
-        className="p-6 cursor-pointer hover-elevate"
+        className="p-6 cursor-pointer hover-elevate transition-all duration-300"
         onClick={onClick}
         data-testid={`card-stat-${title.toLowerCase().replace(/\s+/g, '-')}`}
       >

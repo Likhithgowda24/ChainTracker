@@ -34,7 +34,7 @@ export function ProductCard({
   };
 
   return (
-    <Card className="overflow-hidden hover-elevate zoom-pop transition-all" data-testid={`card-product-${id}`}>
+    <Card className="overflow-hidden hover-elevate zoom-pop transition-all hover:[animation:menu-zoom-glow_0.5s_ease-in-out] duration-300" data-testid={`card-product-${id}`}>
       <div className="aspect-square bg-muted relative">
         {image ? (
           <img src={image} alt={name} className="object-cover w-full h-full" />
