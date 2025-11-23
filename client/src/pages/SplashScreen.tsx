@@ -7,7 +7,7 @@ interface SplashScreenProps {
 }
 
 export default function SplashScreen({ onComplete }: SplashScreenProps) {
-  const [phase, setPhase] = useState<"logo" | "transform" | "complete">("logo");
+  const [phase, setPhase] = useState<"logo" | "transform" | "complete" | "fadeout">("logo");
 
   useEffect(() => {
     // Phase 1: Logo pops for 1.5s
@@ -20,20 +20,34 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
       setPhase("complete");
     }, 3300);
 
-    // Phase 3: Complete animation and move to login
+    // Phase 3: Fade out transition - starts at 3.7s, completes at 4.3s
     const timer3 = setTimeout(() => {
+      setPhase("fadeout");
+    }, 3700);
+
+    // Phase 4: Move to login after fade completes
+    const timer4 = setTimeout(() => {
       onComplete();
-    }, 4200);
+    }, 4300);
 
     return () => {
       clearTimeout(timer1);
       clearTimeout(timer2);
       clearTimeout(timer3);
+      clearTimeout(timer4);
     };
   }, [onComplete]);
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black dark:bg-black overflow-hidden">
+    <motion.div
+      className="fixed inset-0 flex items-center justify-center bg-black dark:bg-black overflow-hidden"
+      initial={{ opacity: 1 }}
+      animate={phase === "fadeout" ? { opacity: 0 } : { opacity: 1 }}
+      transition={{
+        duration: phase === "fadeout" ? 0.6 : 0,
+        ease: "easeInOut",
+      }}
+    >
       {/* Full screen glowing background */}
       <div className="absolute inset-0 bg-gradient-to-br from-purple-950 via-black to-black" />
       
@@ -325,6 +339,6 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
           }}
         />
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
