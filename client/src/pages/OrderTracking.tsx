@@ -88,21 +88,8 @@ export default function OrderTracking() {
   const order = filteredOrders.find((o) => o.orderId === selectedOrderId);
   const isLoading = ordersLoading;
 
-  // Fetch product details
-  const { data: product } = useQuery<any>({
-    queryKey: ["/api/products", order?.productId],
-    queryFn: async () => {
-      const response = await fetch(`/api/products`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
-        },
-      });
-      if (!response.ok) throw new Error("Product not found");
-      const products = await response.json();
-      return products.find((p: any) => p.productId === order.productId);
-    },
-    enabled: !!order?.productId,
-  });
+  // Get product details from already fetched dbProducts
+  const product = dbProducts.find((p: any) => p.productId === order?.productId);
 
   // Cancel order mutation
   const cancelOrderMutation = useMutation({
