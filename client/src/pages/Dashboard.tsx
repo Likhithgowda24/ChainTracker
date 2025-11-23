@@ -105,6 +105,67 @@ export default function Dashboard() {
         { title: "Delivered", value: "15,672", icon: CheckCircle, trend: { value: 15.3, isPositive: true } },
       ];
 
+  // Generate activities from real orders and shipments
+  const generateActivities = () => {
+    const acts: any[] = [];
+    
+    // Add order placed activities from recent orders
+    if (orders && orders.length > 0) {
+      orders.slice(0, 3).forEach((order, index) => {
+        const createdAt = new Date(order.createdAt || new Date());
+        const now = new Date();
+        const diffMs = now.getTime() - createdAt.getTime();
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        
+        let timeStr = diffMins < 60 ? `${diffMins} min ago` : `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+        
+        acts.push({
+          id: `order-${order.id}`,
+          type: "order" as const,
+          title: "New Order Placed",
+          description: `Order ${order.orderId} - Qty: ${order.quantity}`,
+          timestamp: timeStr,
+          order: order,
+        });
+      });
+    }
+    
+    // Add shipment in transit activities
+    if (orders && orders.length > 0) {
+      const transitOrders = orders.filter((o: Order) => o.status === "confirmed" || o.status === "shipped");
+      transitOrders.slice(0, 2).forEach((order) => {
+        acts.push({
+          id: `shipment-${order.id}`,
+          type: "shipment" as const,
+          title: "Shipment in Transit",
+          description: `Order ${order.orderId} is on the way to ${order.shippingAddress?.city || 'destination'}`,
+          timestamp: "In Progress",
+          order: order,
+        });
+      });
+    }
+    
+    return acts.length > 0 ? acts : [
+      {
+        id: "1",
+        type: "order" as const,
+        title: "New Order Placed",
+        description: "No orders yet",
+        timestamp: "N/A",
+      },
+      {
+        id: "2",
+        type: "shipment" as const,
+        title: "Shipment in Transit",
+        description: "No shipments in transit",
+        timestamp: "N/A",
+      },
+    ];
+  };
+
+  const activities = generateActivities();
+
   const recentShipments = [
     {
       shipmentId: "SCT-2024-001",
@@ -121,23 +182,6 @@ export default function Dashboard() {
       currentLocation: "Bangalore Delivery Hub",
       destination: "Bangalore, Karnataka",
       estimatedDelivery: "Dec 20, 2024",
-    },
-  ];
-
-  const activities = [
-    {
-      id: "1",
-      type: "order" as const,
-      title: "New Order Placed",
-      description: "Order #SCT-2024-001 placed by John Doe",
-      timestamp: "5 min ago",
-    },
-    {
-      id: "2",
-      type: "shipment" as const,
-      title: "Shipment in Transit",
-      description: "Order #SCT-2024-002 has left Mumbai",
-      timestamp: "1 hour ago",
     },
   ];
 
@@ -259,6 +303,10 @@ export default function Dashboard() {
               if (activity) {
                 setSelectedActivity(activity);
                 setActivityDialogOpen(true);
+                // If activity has an order, select it for dialog display
+                if ((activity as any)?.order) {
+                  setSelectedOrder((activity as any).order);
+                }
               }
             }}
           />
