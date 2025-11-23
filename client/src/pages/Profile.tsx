@@ -60,8 +60,20 @@ function OrdersTab() {
 
   const { data: products = [] } = useQuery({
     queryKey: ["/api/products"],
+    queryFn: async () => {
+      const response = await fetch("/api/products");
+      if (!response.ok) throw new Error("Failed to fetch products");
+      return response.json().then((data: any[]) =>
+        data.filter((p: any) => p.image)
+      );
+    },
     retry: false,
   });
+
+  // Filter orders to only include those with products that have images (Shop products)
+  const filteredOrders = orders.filter((order) =>
+    products.some((product) => product.productId === order.productId)
+  );
 
   const cancelOrderMutation = useMutation({
     mutationFn: async () => {
@@ -103,12 +115,12 @@ function OrdersTab() {
     selectedOrder && selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled";
 
   if (isLoading) return <div className="text-muted-foreground">Loading orders...</div>;
-  if (orders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
+  if (filteredOrders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
 
   return (
     <>
       <div className="space-y-4">
-        {orders.map((order: any) => {
+        {filteredOrders.map((order: any) => {
           const product = products.find((p: any) => p.productId === order.productId);
           return (
             <Card
@@ -263,9 +275,17 @@ function WishlistTab() {
 
   const { data: products = [] } = useQuery({
     queryKey: ["/api/products"],
+    queryFn: async () => {
+      const response = await fetch("/api/products");
+      if (!response.ok) throw new Error("Failed to fetch products");
+      return response.json().then((data: any[]) =>
+        data.filter((p: any) => p.image)
+      );
+    },
     retry: false,
   });
 
+  // Filter wishlist products to only include those with images (Shop products)
   const wishlistProducts = products.filter((p: any) =>
     wishlistItems.some((item: any) => item.productId === p.productId)
   );
