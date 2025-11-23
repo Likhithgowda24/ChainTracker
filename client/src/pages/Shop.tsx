@@ -16,6 +16,8 @@ export default function Shop() {
   // Check if user is logged in
   const accessToken = localStorage.getItem("accessToken");
   const isLoggedIn = !!accessToken;
+  const userId = localStorage.getItem("userId");
+  const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
 
   // Address dialog state
   const [addressDialogOpen, setAddressDialogOpen] = useState(false);
@@ -49,7 +51,12 @@ export default function Shop() {
     },
   });
 
-  const products = dbProducts.length > 0 ? dbProducts : [];
+  // Filter products: manufacturers see only their own products, customers see all
+  const products = (dbProducts.length > 0 
+    ? userRole === "manufacturer" 
+      ? dbProducts.filter((p: any) => p.manufacturerId === userId)
+      : dbProducts
+    : []);
 
   const filteredProducts = products.filter((p) =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
