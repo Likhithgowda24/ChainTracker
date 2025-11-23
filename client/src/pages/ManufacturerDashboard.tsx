@@ -6,11 +6,41 @@ import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
+interface ManufacturerStats {
+  totalProducts: number;
+  inStock: number;
+  inProduction: number;
+  activeOrders: number;
+  pendingOrders: number;
+  inProgressOrders: number;
+  totalRetailers: number;
+  activeRetailers: number;
+  inactiveRetailers: number;
+  productionRate: number;
+  onScheduleRate: number;
+  delayedRate: number;
+  productionStatusBreakdown: {
+    inProduction: number;
+    qualityCheck: number;
+    readyToShip: number;
+  };
+  topProducts: Array<{ name: string; units: number }>;
+  topRetailers: Array<{ name: string; orders: number }>;
+}
 
 export default function ManufacturerDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStat, setSelectedStat] = useState<string | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+
+  // Fetch live stats with polling every 5 seconds
+  const { data: liveStats, isLoading: statsLoading } = useQuery<ManufacturerStats>({
+    queryKey: ["/api/manufacturer/stats"],
+    refetchInterval: 5000, // Poll every 5 seconds for live updates
+    staleTime: 2000, // Consider data stale after 2 seconds
+  });
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -36,7 +66,7 @@ export default function ManufacturerDashboard() {
   const stats = [
     { 
       title: "Total Products", 
-      value: "128", 
+      value: liveStats?.totalProducts?.toString() || "0", 
       icon: Package, 
       trend: { value: 15.3, isPositive: true },
       onClick: () => {
@@ -46,7 +76,7 @@ export default function ManufacturerDashboard() {
     },
     { 
       title: "Active Orders", 
-      value: "47", 
+      value: liveStats?.activeOrders?.toString() || "0", 
       icon: TrendingUp, 
       trend: { value: 8.2, isPositive: true },
       onClick: () => {
@@ -56,7 +86,7 @@ export default function ManufacturerDashboard() {
     },
     { 
       title: "Total Retailers", 
-      value: "34", 
+      value: liveStats?.totalRetailers?.toString() || "0", 
       icon: Users, 
       trend: { value: 5.1, isPositive: true },
       onClick: () => {
@@ -66,7 +96,7 @@ export default function ManufacturerDashboard() {
     },
     { 
       title: "Production Rate", 
-      value: "94%", 
+      value: `${liveStats?.productionRate || 0}%`, 
       icon: Factory, 
       trend: { value: 2.3, isPositive: true },
       onClick: () => {
@@ -97,28 +127,26 @@ export default function ManufacturerDashboard() {
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">In Stock</p>
-                <p className="text-2xl font-bold text-primary">85</p>
+                <p className="text-2xl font-bold text-primary">{liveStats?.inStock || 0}</p>
               </div>
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">In Production</p>
-                <p className="text-2xl font-bold text-primary">43</p>
+                <p className="text-2xl font-bold text-primary">{liveStats?.inProduction || 0}</p>
               </div>
             </div>
             <div className="space-y-2">
               <p className="font-semibold">Top Products:</p>
               <div className="space-y-2">
-                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
-                  <span>Industrial Component A</span>
-                  <span className="font-medium">500 units</span>
-                </div>
-                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
-                  <span>Electronics Module B</span>
-                  <span className="font-medium">250 units</span>
-                </div>
-                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
-                  <span>Advanced Sensor C</span>
-                  <span className="font-medium">150 units</span>
-                </div>
+                {liveStats?.topProducts?.length ? (
+                  liveStats.topProducts.map((product, idx) => (
+                    <div key={idx} className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
+                      <span>{product.name}</span>
+                      <span className="font-medium">{product.units} units</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground">No product data available</p>
+                )}
               </div>
             </div>
           </div>
@@ -129,11 +157,11 @@ export default function ManufacturerDashboard() {
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">Pending</p>
-                <p className="text-2xl font-bold text-yellow-600">23</p>
+                <p className="text-2xl font-bold text-yellow-600">{liveStats?.pendingOrders || 0}</p>
               </div>
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">In Progress</p>
-                <p className="text-2xl font-bold text-blue-600">24</p>
+                <p className="text-2xl font-bold text-blue-600">{liveStats?.inProgressOrders || 0}</p>
               </div>
             </div>
             <div className="space-y-2">
@@ -158,28 +186,26 @@ export default function ManufacturerDashboard() {
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">Active</p>
-                <p className="text-2xl font-bold text-primary">32</p>
+                <p className="text-2xl font-bold text-primary">{liveStats?.activeRetailers || 0}</p>
               </div>
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">Inactive</p>
-                <p className="text-2xl font-bold text-muted-foreground">2</p>
+                <p className="text-2xl font-bold text-muted-foreground">{liveStats?.inactiveRetailers || 0}</p>
               </div>
             </div>
             <div className="space-y-2">
               <p className="font-semibold">Top Retailers by Orders:</p>
               <div className="space-y-2">
-                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
-                  <span>Tech Retail Co</span>
-                  <span className="font-medium">15 orders</span>
-                </div>
-                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
-                  <span>Global Supply</span>
-                  <span className="font-medium">12 orders</span>
-                </div>
-                <div className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
-                  <span>Electronics Hub</span>
-                  <span className="font-medium">8 orders</span>
-                </div>
+                {liveStats?.topRetailers?.length ? (
+                  liveStats.topRetailers.map((retailer, idx) => (
+                    <div key={idx} className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
+                      <span>{retailer.name}</span>
+                      <span className="font-medium">{retailer.orders} orders</span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground">No retailer data available</p>
+                )}
               </div>
             </div>
           </div>
@@ -190,11 +216,11 @@ export default function ManufacturerDashboard() {
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">On Schedule</p>
-                <p className="text-2xl font-bold text-green-600">89%</p>
+                <p className="text-2xl font-bold text-green-600">{liveStats?.onScheduleRate || 0}%</p>
               </div>
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">Delayed</p>
-                <p className="text-2xl font-bold text-red-600">5%</p>
+                <p className="text-2xl font-bold text-red-600">{liveStats?.delayedRate || 0}%</p>
               </div>
             </div>
             <div className="space-y-2">
@@ -203,28 +229,28 @@ export default function ManufacturerDashboard() {
                 <div className="p-2 hover:bg-secondary/20 rounded">
                   <div className="flex justify-between text-sm mb-1">
                     <span>In Production</span>
-                    <span className="font-medium">45%</span>
+                    <span className="font-medium">{liveStats?.productionStatusBreakdown?.inProduction || 0}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-blue-500 h-2 rounded-full" style={{width: '45%'}}></div>
+                    <div className="bg-blue-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.inProduction || 0}%`}}></div>
                   </div>
                 </div>
                 <div className="p-2 hover:bg-secondary/20 rounded">
                   <div className="flex justify-between text-sm mb-1">
                     <span>Quality Check</span>
-                    <span className="font-medium">35%</span>
+                    <span className="font-medium">{liveStats?.productionStatusBreakdown?.qualityCheck || 0}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: '35%'}}></div>
+                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.qualityCheck || 0}%`}}></div>
                   </div>
                 </div>
                 <div className="p-2 hover:bg-secondary/20 rounded">
                   <div className="flex justify-between text-sm mb-1">
                     <span>Ready to Ship</span>
-                    <span className="font-medium">20%</span>
+                    <span className="font-medium">{liveStats?.productionStatusBreakdown?.readyToShip || 0}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-green-500 h-2 rounded-full" style={{width: '20%'}}></div>
+                    <div className="bg-green-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.readyToShip || 0}%`}}></div>
                   </div>
                 </div>
               </div>
