@@ -7,11 +7,17 @@ import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 import type { Wishlist, Product } from "@shared/schema";
+import { ProductDetailModal } from "@/components/ProductDetailModal";
 
 export default function WishlistPage() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  
+  // Product detail modal state
+  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
   
   // Check if user is logged in
   const accessToken = localStorage.getItem("accessToken");
@@ -141,14 +147,19 @@ export default function WishlistPage() {
               key={product.id}
               className="overflow-hidden hover-elevate cursor-pointer"
               data-testid={`card-wishlist-${product.id}`}
-              onClick={() => setLocation(`/loading?redirect=${encodeURIComponent(`/shop?scroll=${product.productId}`)}`)}
+              onClick={() => {
+                setSelectedProduct(product);
+                setModalOpen(true);
+              }}
             >
               <div className="relative h-48 bg-muted">
-                <img
-                  src={productImages[product.productId] || laptopImage}
-                  alt={product.name}
-                  className="w-full h-full object-cover"
-                />
+                {product.image && (
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="w-full h-full object-cover"
+                  />
+                )}
                 <Button
                   size="icon"
                   variant="destructive"
@@ -181,7 +192,8 @@ export default function WishlistPage() {
                     className="flex-1"
                     onClick={(e) => {
                       e.stopPropagation();
-                      window.location.href = `/shop?scroll=${product.productId}`;
+                      setSelectedProduct(product);
+                      setModalOpen(true);
                     }}
                     data-testid={`button-order-wishlist-${product.id}`}
                   >
@@ -193,6 +205,17 @@ export default function WishlistPage() {
             </Card>
           ))}
         </div>
+        
+        {selectedProduct && (
+          <ProductDetailModal
+            product={selectedProduct}
+            isOpen={modalOpen}
+            onClose={() => {
+              setModalOpen(false);
+              setSelectedProduct(null);
+            }}
+          />
+        )}
       )}
 
       <div className="text-center">
