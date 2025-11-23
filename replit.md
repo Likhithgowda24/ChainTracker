@@ -60,16 +60,22 @@ Preferred communication style: Simple, everyday language.
   - Changed from console.log to real API calls using apiRequest
   - Backend route uses `getProductByProductId` to find products by text ID
   - Orders persist to PostgreSQL database
-- ✅ **Wishlist Add/Remove**: Fixed wishlist functionality end-to-end
-  - POST `/api/wishlist` now accepts `productId` in request body (not URL param)
-  - Wishlist items save to database with user_id and product_id
-  - Fixed product matching logic: compares `product.productId` fields (not `product.id`)
-  - Fixed image display: uses `productImages[product.productId]` for correct lookup
-  - Fixed mock products: added `productId` field to all mock product entries
-  - Delete button passes correct `productId` (text field like "PROD-003", not UUID)
-  - Backend `removeFromWishlist` deletes by `wishlist.productId` field
-  - Wishlist page displays products by matching on productId field
-  - ✅ **End-to-end tested**: Add → Display → Remove → Empty state all working
+- ✅ **Wishlist Complete Overhaul**: Fixed all wishlist bugs and added authentication
+  - **Authentication Guards**: Added login checks to prevent 401 errors
+    - Wishlist page shows "Please login to view your wishlist" when not authenticated
+    - Shop page shows "Login Required" toast when trying to add without login
+    - Queries disabled when user not logged in (`enabled: isLoggedIn`)
+  - **Product Matching Fix**: Changed from UUID comparison to text field comparison
+    - Now compares `product.productId` fields (not `product.id`)
+    - Fixed image display: uses `productImages[product.productId]` for correct lookup
+    - Fixed mock products: added `productId` field to all mock entries
+  - **Delete Operation Fix**: Delete button passes correct `productId` (text like "PROD-003")
+    - Backend `removeFromWishlist` deletes by `wishlist.productId` field
+    - DELETE /api/wishlist/:productId works correctly
+  - **Database Integration**: POST `/api/wishlist` accepts `productId` in request body
+    - Wishlist items save with user_id and product_id
+    - All operations persist to PostgreSQL database
+  - ✅ **End-to-end tested**: Not logged in → Login prompts | Logged in → Add → Display → Remove → Empty state
 - ✅ **Support Chat Messages**: Support message sending works correctly
   - POST `/api/support/messages` with Authorization header
   - Messages persist to database and display after page refresh

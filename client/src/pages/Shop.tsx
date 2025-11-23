@@ -16,6 +16,10 @@ import speakerImage from "@assets/generated_images/premium_portable_speaker.png"
 export default function Shop() {
   const [searchQuery, setSearchQuery] = useState("");
   const { toast } = useToast();
+  
+  // Check if user is logged in
+  const accessToken = localStorage.getItem("accessToken");
+  const isLoggedIn = !!accessToken;
 
   const products = [
     {
@@ -124,10 +128,28 @@ export default function Shop() {
   });
 
   const handleOrder = (productId: string, quantity: number) => {
+    // Check if user is logged in
+    if (!isLoggedIn) {
+      toast({
+        title: "Login Required",
+        description: "Please login to place an order",
+        variant: "destructive",
+      });
+      return;
+    }
     orderMutation.mutate({ productId, quantity });
   };
 
   const handleWishlist = (productId: string) => {
+    // Check if user is logged in
+    if (!isLoggedIn) {
+      toast({
+        title: "Login Required",
+        description: "Please login to add products to your wishlist",
+        variant: "destructive",
+      });
+      return;
+    }
     wishlistMutation.mutate(productId);
   };
 

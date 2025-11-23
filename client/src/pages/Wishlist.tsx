@@ -35,9 +35,15 @@ const mockProducts = [
 
 export default function WishlistPage() {
   const { toast } = useToast();
+  
+  // Check if user is logged in
+  const accessToken = localStorage.getItem("accessToken");
+  const isLoggedIn = !!accessToken;
 
-  const { data: wishlistItems = [], isLoading } = useQuery<Wishlist[]>({
+  const { data: wishlistItems = [], isLoading, error } = useQuery<Wishlist[]>({
     queryKey: ["/api/wishlist"],
+    enabled: isLoggedIn,
+    retry: false,
   });
 
   // Fetch products from backend (fallback to mock if unavailable)
@@ -73,6 +79,41 @@ export default function WishlistPage() {
   const wishlistProducts = allProducts.filter((product) =>
     wishlistItems.some((item) => item.productId === product.productId)
   );
+
+  // Show login prompt if not authenticated
+  if (!isLoggedIn) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="space-y-8"
+      >
+        <div>
+          <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
+            <Heart className="h-10 w-10 text-primary fill-primary" />
+            My Wishlist
+          </h1>
+          <p className="text-muted-foreground">
+            Products you've saved for later
+          </p>
+        </div>
+
+        <Card className="p-12 text-center">
+          <Heart className="h-16 w-16 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-xl font-semibold mb-2">Please login to view your wishlist</h3>
+          <p className="text-muted-foreground mb-6">
+            You need to be logged in to save and view your favorite products
+          </p>
+          <Button asChild data-testid="button-login">
+            <a href="/login">
+              Login to Continue
+            </a>
+          </Button>
+        </Card>
+      </motion.div>
+    );
+  }
 
   if (isLoading) {
     return (
