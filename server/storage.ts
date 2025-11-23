@@ -1,10 +1,10 @@
 import { type User, type InsertUser, type Product, type Order, type Address } from "@shared/schema";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
-import { drizzle } from "drizzle-orm/neon-serverless";
-import { Pool } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import { users, otps, products, orders, addresses } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -246,7 +246,7 @@ export class DbStorage implements IStorage {
   }
 
   async getOTP(email: string): Promise<{ code: string; expiresAt: Date; attempts: number } | undefined> {
-    const result = await this.db.select().from(otps).where(eq(otps.email, email)).orderBy(otps.createdAt).limit(1);
+    const result = await this.db.select().from(otps).where(eq(otps.email, email)).orderBy(desc(otps.createdAt)).limit(1);
     if (!result[0]) return undefined;
     return {
       code: result[0].code,
