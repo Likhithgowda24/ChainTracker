@@ -41,6 +41,7 @@ export interface IStorage {
     shipped: number;
     delivered: number;
   }>;
+  listCustomersByManufacturer(manufacturerId: string): Promise<any[]>;
   
   // Addresses
   getAddress(id: string): Promise<Address | undefined>;
@@ -554,6 +555,41 @@ export class DbStorage implements IStorage {
   async markNotificationAsRead(notificationId: string): Promise<any | undefined> {
     const result = await this.db.update(notifications).set({ read: true }).where(eq(notifications.id, notificationId)).returning();
     return result[0];
+  }
+
+  // Get customers who ordered products from a manufacturer
+  async listCustomersByManufacturer(manufacturerId: string): Promise<any[]> {
+    const result = await this.db
+      .selectDistinct({
+        id: users.id,
+        name: users.username,
+        email: users.email,
+        totalOrders: orders.id,
+        joinedDate: users.createdAt,
+      })
+      .from(orders)
+      .innerJoin(users, eq(orders.customerId, users.id))
+      .innerJoin(products, eq(orders.productId, products.id))
+      .where(eq(products.manufacturerId, manufacturerId));
+
+    // Process results to count orders and format joined date
+    const customerMap = new Map<string, any>();
+    for (const row of result) {
+      if (!customerMap.has(row.id)) {
+        customerMap.set(row.id, {
+          id: row.id,
+          name: row.name,
+          email: row.email,
+          totalOrders: 0,
+          joinedDate: new Date(row.joinedDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }),
+          status: 'active' as const,
+        });
+      }
+      const customer = customerMap.get(row.id)!;
+      customer.totalOrders += 1;
+    }
+
+    return Array.from(customerMap.values());
   }
 }
 
