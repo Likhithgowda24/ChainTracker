@@ -20,15 +20,15 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
       setPhase("complete");
     }, 3300);
 
-    // Phase 3: Fade out transition - starts at 3.7s, completes at 4.3s
+    // Phase 3: Fade out transition - starts at 3.5s, completes at 4.5s (1s fade)
     const timer3 = setTimeout(() => {
       setPhase("fadeout");
-    }, 3700);
+    }, 3500);
 
     // Phase 4: Move to login after fade completes
     const timer4 = setTimeout(() => {
       onComplete();
-    }, 4300);
+    }, 4500);
 
     return () => {
       clearTimeout(timer1);
@@ -44,7 +44,7 @@ export default function SplashScreen({ onComplete }: SplashScreenProps) {
       initial={{ opacity: 1 }}
       animate={phase === "fadeout" ? { opacity: 0 } : { opacity: 1 }}
       transition={{
-        duration: phase === "fadeout" ? 0.6 : 0,
+        duration: phase === "fadeout" ? 1 : 0,
         ease: "easeInOut",
       }}
     >

@@ -121,9 +121,9 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center glowing-bg p-4">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        initial={{ opacity: 0, scale: 0.98, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+        transition={{ duration: 1.2, ease: "easeInOut" }}
         className="w-full max-w-md"
       >
         <div className="text-center mb-8">
