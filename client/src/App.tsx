@@ -161,20 +161,9 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem("accessToken");
     const username = localStorage.getItem("username");
-    const showSplashAfterLogin = localStorage.getItem("showSplashAfterLogin");
     
     setIsAuthenticated(!!(token && username));
-    
-    // Show splash if after login reload
-    if (token && username) {
-      if (showSplashAfterLogin === "true") {
-        setShowSplash(true);
-        localStorage.removeItem("showSplashAfterLogin");
-      } else {
-        setShowSplash(false);
-      }
-    }
-    
+    setShowSplash(false);
     setLoading(false);
   }, []);
 

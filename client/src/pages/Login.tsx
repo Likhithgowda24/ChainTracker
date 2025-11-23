@@ -52,11 +52,10 @@ export default function Login() {
         localStorage.setItem("role", data.user.role);
         localStorage.setItem("username", data.user.username);
         localStorage.setItem("email", data.user.email);
-        localStorage.setItem("showSplashAfterLogin", "true");
         toast({ title: "Success", description: "Login successful!" });
         setTimeout(() => {
           window.location.href = "/";
-        }, 1500);
+        }, 800);
       } else {
         setError(data.error || "Invalid credentials");
       }
@@ -103,11 +102,10 @@ export default function Login() {
         localStorage.setItem("role", data.user.role);
         localStorage.setItem("username", data.user.username);
         localStorage.setItem("email", data.user.email);
-        localStorage.setItem("showSplashAfterLogin", "true");
         toast({ title: "Success", description: "Account created successfully!" });
         setTimeout(() => {
           window.location.href = "/";
-        }, 1500);
+        }, 800);
       } else {
         setError(data.error || "Signup failed");
       }
