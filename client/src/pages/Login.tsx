@@ -238,23 +238,16 @@ export default function Login() {
                 <div className="space-y-1">
                   <Label htmlFor="role" className="text-xs">Role</Label>
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
+                    initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
-                    whileHover={{ scale: 1.05 }}
-                    className="relative"
+                    transition={{ duration: 0.3, ease: "easeOut" }}
                   >
-                    <motion.div
-                      className="absolute inset-0 rounded-xl bg-gradient-to-r from-purple-500/30 to-pink-500/30 opacity-0 blur-md pointer-events-none"
-                      whileHover={{ opacity: 1 }}
-                      transition={{ duration: 0.3 }}
-                    />
                     <select 
                       id="role"
                       value={role} 
                       onChange={(e) => setRole(e.target.value as any)}
                       disabled={isLoading}
-                      className="relative w-full px-3 py-1 text-sm border border-input rounded-xl bg-background text-foreground h-8 cursor-pointer hover:border-purple-500/60 hover:shadow-[0_0_15px_rgba(168,85,247,0.4)] transition-all duration-300"
+                      className="w-full px-3 py-1 text-sm border border-input rounded-md bg-background text-foreground h-8 cursor-pointer hover:border-primary/50 transition-colors"
                       data-testid="select-role"
                     >
                       <option value="customer">Customer</option>
