@@ -25,6 +25,7 @@ interface ChatMessage {
   id: string;
   senderId: string;
   senderName: string;
+  senderEmail: string;
   content: string;
   createdAt: string;
 }
@@ -55,7 +56,7 @@ export default function Suppliers() {
 
   // Add supplier mutation
   const addSupplierMutation = useMutation({
-    mutationFn: async (data) => {
+    mutationFn: async (data: any) => {
       return await apiRequest("POST", "/api/manufacturer/suppliers", data);
     },
     onSuccess: () => {
@@ -105,8 +106,10 @@ export default function Suppliers() {
         content: message,
       });
     },
-    onSuccess: (data) => {
-      setChatMessages([...chatMessages, data]);
+    onSuccess: (data: any) => {
+      if (data && data.id) {
+        setChatMessages([...chatMessages, data]);
+      }
       setChatInput("");
     },
     onError: () => {
