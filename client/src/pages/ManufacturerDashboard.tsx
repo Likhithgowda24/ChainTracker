@@ -1,9 +1,10 @@
-import { Package, TrendingUp, Users, Factory, Plus, Search, X } from "lucide-react";
+import { Package, TrendingUp, Users, Factory, Plus, Search, X, Send } from "lucide-react";
 import { QuickStatsCard } from "@/components/QuickStatsCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose, DialogDescription } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -42,6 +43,9 @@ export default function ManufacturerDashboard() {
   const [inProduction, setInProduction] = useState(0);
   const [qualityCheck, setQualityCheck] = useState(0);
   const [readyToShip, setReadyToShip] = useState(0);
+  const [sendOrderDialogOpen, setSendOrderDialogOpen] = useState(false);
+  const [selectedOrderForSending, setSelectedOrderForSending] = useState<any>(null);
+  const [selectedSupplierForOrder, setSelectedSupplierForOrder] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -67,6 +71,14 @@ export default function ManufacturerDashboard() {
     refetchOnReconnect: true, // Refetch when reconnecting to network
     retry: 1, // Retry once on failure
     enabled: true, // Always enabled
+  });
+
+  // Fetch suppliers
+  const { data: suppliers = [] } = useQuery<any[]>({
+    queryKey: ["/api/manufacturer/suppliers"],
+    refetchInterval: 2000,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   // Sync local state with liveStats when data arrives
@@ -101,6 +113,36 @@ export default function ManufacturerDashboard() {
       toast({
         title: "Error",
         description: "Failed to update production status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Send order to supplier mutation
+  const sendOrderMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedOrderForSending || !selectedSupplierForOrder) {
+        throw new Error("Order and supplier required");
+      }
+      return await apiRequest("POST", "/api/manufacturer/send-order", {
+        orderId: selectedOrderForSending.id,
+        supplierId: selectedSupplierForOrder,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Order sent to supplier successfully!",
+      });
+      setSendOrderDialogOpen(false);
+      setSelectedOrderForSending(null);
+      setSelectedSupplierForOrder("");
+      queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/pending-orders"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send order to supplier",
         variant: "destructive",
       });
     },
@@ -245,6 +287,19 @@ export default function ManufacturerDashboard() {
                         <p><span className="font-semibold">Qty:</span> {order.quantity} units @ ₹{(typeof order.productPrice === 'number' ? order.productPrice : parseFloat(String(order.productPrice || 0))).toFixed(2)}</p>
                         <p className="font-semibold text-primary">Total: ₹{(typeof order.totalPrice === 'number' ? order.totalPrice : parseFloat(String(order.totalPrice || 0))).toFixed(2)}</p>
                       </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mt-2 w-full text-xs"
+                        onClick={() => {
+                          setSelectedOrderForSending(order);
+                          setSendOrderDialogOpen(true);
+                        }}
+                        data-testid={`button-send-order-${order.id}`}
+                      >
+                        <Send className="w-3 h-3 mr-1" />
+                        Send to Supplier
+                      </Button>
                     </div>
                   ))
                 ) : (
