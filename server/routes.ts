@@ -1149,7 +1149,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const customer = await storage.getUser(order.customerId);
       const supplier = await storage.getUser(supplierId);
 
-      console.log(`🔵 [SEND ORDER] Supplier found: ${supplier?.username} (ID: ${supplier?.id})`);
+      console.log(`🔵 [SEND ORDER] Supplier found: ${supplier?.username} (ID: ${supplier?.id}, Email: ${supplier?.email})`);
 
       const orderDetails = {
         orderId: order.orderId,
@@ -1164,7 +1164,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Assign order to supplier
       await storage.assignOrderToSupplier(req.user.userId, supplierId, orderId, orderDetails);
-      console.log(`🟢 [SEND ORDER] Assigned successfully to supplier ${supplierId}`);
+      console.log(`🟢 [SEND ORDER] Assigned successfully to supplier ${supplierId} (${supplier?.email})`);
 
       // Create notification for supplier
       if (supplier) {
@@ -1176,13 +1176,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             `Order ${orderId} for ${orderDetails.productName} (₹${orderDetails.totalPrice}) has been assigned to you`,
             { orderId, manufacturerId: req.user.userId, productName: orderDetails.productName }
           );
-          console.log(`✅ Notification created for supplier ${supplierId}`);
+          console.log(`✅ [NOTIFICATION] Created notification for supplier ${supplierId} (ID: ${notification.id})`);
         } catch (notifError) {
-          console.error("Failed to create notification:", notifError);
+          console.error("❌ Failed to create notification:", notifError);
         }
       }
 
-      res.json({ success: true, message: "Order assigned to supplier successfully" });
+      res.json({ success: true, message: "Order assigned to supplier successfully", notificationId: notification?.id });
     } catch (error) {
       console.error("❌ Send order error:", error);
       res.status(500).json({ error: "Failed to send order to supplier" });
