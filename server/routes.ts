@@ -372,7 +372,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Calculate real revenue from user's orders - sum all order totalPrices (same as orders section)
       const totalRevenue = userOrders.reduce((sum, o) => sum + o.totalPrice, 0);
-      console.log("Analytics - User ID:", req.user.userId, "Orders count:", userOrders.length, "Total Revenue:", totalRevenue, "Orders:", userOrders.map(o => ({ orderId: o.orderId, totalPrice: o.totalPrice })));
       
       // Count active shipments in transit
       const inTransitCount = userOrders.filter(o => o.status === "in-transit").length;
