@@ -151,7 +151,7 @@ export const wishlist = pgTable("wishlist", {
 // Ratings table (customer ratings for products)
 export const ratings = pgTable("ratings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orderId: varchar("order_id").notNull(),
+  orderId: varchar("order_id"),
   productId: varchar("product_id").notNull(),
   userId: varchar("user_id").notNull(),
   rating: integer("rating").notNull(),
