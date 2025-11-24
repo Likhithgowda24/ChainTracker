@@ -2,7 +2,7 @@ import { Plus, Trash2, Boxes } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -41,7 +41,7 @@ export default function Inventory() {
 
   // Add product mutation
   const addProductMutation = useMutation({
-    mutationFn: async (data) => {
+    mutationFn: async (data: any) => {
       return await apiRequest("POST", "/api/products", data);
     },
     onSuccess: () => {
@@ -229,6 +229,9 @@ export default function Inventory() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Add New Product</DialogTitle>
+            <DialogDescription>
+              Fill in the product details below to add a new product to your inventory.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
