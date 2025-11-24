@@ -207,7 +207,6 @@ export default function Suppliers() {
           </div>
         </DialogContent>
       </Dialog>
-      </motion.div>
 
       {/* Suppliers Table */}
       {isLoading ? (
