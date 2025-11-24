@@ -7,6 +7,8 @@ import { OrderDetailsDialog } from "@/components/OrderDetailsDialog";
 import { ShipmentDetailsDialog } from "@/components/ShipmentDetailsDialog";
 import { ActivityDetailsDialog } from "@/components/ActivityDetailsDialog";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -86,6 +88,14 @@ export default function Dashboard() {
           }))
       );
     },
+  });
+
+  const { data: pendingOrders = [] } = useQuery<any[]>({
+    queryKey: ["/api/manufacturer/all-orders"],
+    enabled: !isCustomer,
+    refetchInterval: 2000,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   // Calculate filtered orders count (only orders with products that have images)
@@ -294,6 +304,50 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
+          {!isCustomer && (
+            <div>
+              <h2 className="text-2xl font-semibold mb-4">Pending Orders</h2>
+              {(() => {
+                const placedOrders = pendingOrders.filter(o => o.status === "placed");
+                return placedOrders.length === 0 ? (
+                  <Card className="border border-primary/20 bg-background/50">
+                    <CardContent className="pt-8 pb-8 text-center">
+                      <Package className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+                      <p className="text-muted-foreground">No pending orders</p>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {placedOrders.slice(0, 4).map((order) => (
+                      <Card
+                        key={order.id}
+                        className="border border-primary/20 bg-background/50 hover:border-primary/40 cursor-pointer transition-colors hover-elevate"
+                        onClick={() => setSelectedOrder(order)}
+                        data-testid={`card-pending-order-${order.id}`}
+                      >
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium text-muted-foreground">
+                            {order.orderId}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="font-semibold text-foreground mb-2">{order.productName}</p>
+                          <p className="text-sm text-muted-foreground mb-3">Customer: {order.customerName}</p>
+                          <div className="flex items-center justify-between">
+                            <p className="font-bold text-primary">₹{Number(order.totalPrice).toFixed(2)}</p>
+                            <Badge className="bg-yellow-500/20 text-yellow-700 text-xs">
+                              {order.quantity} units
+                            </Badge>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
           <div>
             <h2 className="text-2xl font-semibold mb-4">Recent Shipments</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
