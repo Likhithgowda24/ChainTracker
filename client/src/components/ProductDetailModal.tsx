@@ -3,7 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { ShoppingCart, Heart, X } from "lucide-react";
+import { ShoppingCart, Heart, X, Star } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface ProductDetailModalProps {
   open: boolean;
@@ -29,6 +32,33 @@ export function ProductDetailModal({
 }: ProductDetailModalProps) {
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [hoveredRating, setHoveredRating] = useState(0);
+  const { toast } = useToast();
+
+  const ratingMutation = useMutation({
+    mutationFn: async (ratingValue: number) => {
+      return await apiRequest("POST", "/api/ratings", {
+        productId: product?.id,
+        rating: ratingValue,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+      setRating(0);
+      toast({
+        title: "Rating Submitted",
+        description: "Thank you for rating this product!",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to submit rating",
+        variant: "destructive",
+      });
+    },
+  });
 
   if (!product) return null;
 
@@ -149,6 +179,41 @@ export function ProductDetailModal({
                   +
                 </Button>
               </div>
+            </motion.div>
+
+            {/* Rating Section */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: 0.25 }}
+              className="space-y-3 p-4 bg-muted/30 rounded-lg"
+            >
+              <p className="text-sm font-medium">Rate this product</p>
+              <div className="flex items-center gap-2">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => ratingMutation.mutate(star)}
+                    onMouseEnter={() => setHoveredRating(star)}
+                    onMouseLeave={() => setHoveredRating(0)}
+                    className="transition-transform hover:scale-110"
+                    data-testid={`button-rating-${star}`}
+                  >
+                    <Star
+                      className={`h-6 w-6 transition-colors ${
+                        star <= (hoveredRating || rating)
+                          ? "fill-yellow-400 text-yellow-400"
+                          : "text-muted-foreground"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+              {rating > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  You rated this {rating} star{rating !== 1 ? "s" : ""}
+                </p>
+              )}
             </motion.div>
 
             {/* Action Buttons */}

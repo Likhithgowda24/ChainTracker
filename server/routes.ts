@@ -339,6 +339,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create product rating (customer)
+  app.post("/api/ratings", authMiddleware, async (req: any, res) => {
+    try {
+      const { productId, rating } = req.body;
+      if (!productId || !rating || rating < 1 || rating > 5) {
+        return res.status(400).json({ error: "Valid productId and rating (1-5) required" });
+      }
+
+      const ratingRecord = await storage.createRating({
+        customerId: req.user.userId,
+        productId,
+        rating,
+      });
+
+      // Get product and manufacturer details
+      const product = await storage.getProductByProductId(productId);
+      if (product) {
+        // Notify manufacturer
+        await storage.createNotification(
+          product.manufacturerId,
+          "rating",
+          "New Product Rating",
+          `Customer rated your product "${product.name}" with ${rating} star${rating !== 1 ? "s" : ""}`,
+          { productId, rating }
+        );
+      }
+
+      res.status(201).json(ratingRecord);
+    } catch (error) {
+      console.error("Rating creation error:", error);
+      res.status(500).json({ error: "Failed to submit rating" });
+    }
+  });
+
   // ============ DASHBOARD ROUTES ============
 
   // Get customer dashboard metrics
