@@ -1126,6 +1126,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Send order to supplier
+  app.post("/api/manufacturer/send-order", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can send orders to suppliers" });
+      }
+
+      const { orderId, supplierId } = req.body;
+      if (!orderId || !supplierId) {
+        return res.status(400).json({ error: "Order ID and Supplier ID are required" });
+      }
+
+      const order = await storage.getOrderByOrderId(orderId);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      const product = await storage.getProductByProductId(order.productId);
+      const customer = await storage.getUser(order.customerId);
+
+      const orderDetails = {
+        orderId: order.orderId,
+        productName: product?.name || "Unknown",
+        productPrice: product?.price || 0,
+        customerName: customer?.username || "Unknown",
+        customerEmail: customer?.email || "Unknown",
+        quantity: order.quantity,
+        totalPrice: (product?.price || 0) * order.quantity,
+        status: order.status,
+      };
+
+      await storage.assignOrderToSupplier(req.user.userId, supplierId, orderId, orderDetails);
+
+      res.json({ success: true, message: "Order assigned to supplier successfully" });
+    } catch (error) {
+      console.error("Send order error:", error);
+      res.status(500).json({ error: "Failed to send order to supplier" });
+    }
+  });
+
+  // Get assigned orders for a supplier
+  app.get("/api/manufacturer/supplier-orders/:supplierId", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can view supplier orders" });
+      }
+
+      const supplierId = req.params.supplierId;
+      const orders = await storage.getSupplierAssignedOrders(req.user.userId, supplierId);
+      res.json(orders);
+    } catch (error) {
+      console.error("Fetch supplier orders error:", error);
+      res.status(500).json({ error: "Failed to fetch supplier orders" });
+    }
+  });
+
   // Delete supplier
   app.delete("/api/manufacturer/suppliers/:supplierId", authMiddleware, async (req: any, res) => {
     try {

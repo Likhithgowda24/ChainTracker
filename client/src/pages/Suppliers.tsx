@@ -30,6 +30,16 @@ interface ChatMessage {
   createdAt: string;
 }
 
+interface AssignedOrder {
+  orderId: string;
+  productName: string;
+  customerName: string;
+  quantity: number;
+  totalPrice: number;
+  status: string;
+  assignedAt: string;
+}
+
 export default function Suppliers() {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
@@ -38,6 +48,7 @@ export default function Suppliers() {
   const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
+  const [selectedTab, setSelectedTab] = useState<"chat" | "orders">("chat");
   const [newSupplier, setNewSupplier] = useState({
     name: "",
     email: "",
@@ -124,13 +135,27 @@ export default function Suppliers() {
   // Fetch chat messages
   const { data: messages = [] } = useQuery<ChatMessage[]>({
     queryKey: ["/api/supplier/chat", selectedSupplier?.email],
-    enabled: isChatOpen && !!selectedSupplier?.email,
+    enabled: isChatOpen && !!selectedSupplier?.email && selectedTab === "chat",
     queryFn: async () => {
       if (!selectedSupplier?.email) return [];
       const response = await apiRequest("GET", `/api/supplier/chat?supplierEmail=${encodeURIComponent(selectedSupplier.email)}`);
       return response.json();
     },
     refetchInterval: 1500,
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  // Fetch assigned orders for supplier
+  const { data: assignedOrders = [] } = useQuery<AssignedOrder[]>({
+    queryKey: ["/api/manufacturer/supplier-orders", selectedSupplier?.id],
+    enabled: isChatOpen && !!selectedSupplier?.id && selectedTab === "orders",
+    queryFn: async () => {
+      if (!selectedSupplier?.id) return [];
+      const response = await fetch(`/api/manufacturer/supplier-orders/${selectedSupplier.id}`);
+      return response.json();
+    },
+    refetchInterval: 2000,
     staleTime: 0,
     gcTime: 0,
   });
@@ -425,70 +450,131 @@ export default function Suppliers() {
         </DialogContent>
       </Dialog>
 
-      {/* Chat Dialog */}
+      {/* Chat/Orders Dialog */}
       <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
-        <DialogContent className="max-w-md h-96 flex flex-col">
+        <DialogContent className="max-w-2xl max-h-screen flex flex-col">
           <DialogHeader>
-            <DialogTitle>Chat with {selectedSupplier?.name}</DialogTitle>
-            <DialogDescription>
-              Send and receive messages with your supplier
-            </DialogDescription>
+            <DialogTitle>{selectedSupplier?.name}</DialogTitle>
+            <DialogDescription>{selectedSupplier?.email}</DialogDescription>
           </DialogHeader>
-          
-          {/* Messages Area */}
-          <div className="flex-1 overflow-y-auto space-y-4 mb-4 border rounded-md p-4 bg-muted/10">
-            {messages && messages.length > 0 ? (
-              messages.map((message) => {
-                const isManufacturer = message.senderEmail !== selectedSupplier?.email;
-                return (
-                  <motion.div
-                    key={message.id}
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`flex ${isManufacturer ? "justify-end" : "justify-start"}`}
-                  >
-                    <div
-                      className={`max-w-xs px-4 py-2 rounded-lg ${
-                        isManufacturer
-                          ? "bg-primary text-primary-foreground rounded-br-none"
-                          : "bg-muted text-muted-foreground rounded-bl-none"
-                      }`}
-                    >
-                      <p className="text-xs font-semibold opacity-75 mb-1">{message.senderName}</p>
-                      <p className="text-sm break-words">{message.content}</p>
-                      <p className="text-xs opacity-60 mt-1">
-                        {new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                      </p>
-                    </div>
-                  </motion.div>
-                );
-              })
-            ) : (
-              <p className="text-xs text-muted-foreground text-center py-8">
-                No messages yet. Start a conversation!
-              </p>
-            )}
+
+          {/* Tabs */}
+          <div className="flex gap-2 border-b">
+            <button
+              onClick={() => setSelectedTab("chat")}
+              className={`px-4 py-2 text-sm font-medium transition ${
+                selectedTab === "chat"
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+              data-testid="tab-chat"
+            >
+              Messages
+            </button>
+            <button
+              onClick={() => setSelectedTab("orders")}
+              className={`px-4 py-2 text-sm font-medium transition ${
+                selectedTab === "orders"
+                  ? "border-b-2 border-primary text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+              data-testid="tab-orders"
+            >
+              Assigned Orders ({assignedOrders.length})
+            </button>
           </div>
 
-          {/* Message Input */}
-          <div className="flex gap-2">
-            <Input
-              placeholder="Type your message..."
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
-              className="text-sm h-9"
-              data-testid="input-chat-message"
-            />
-            <Button
-              onClick={handleSendMessage}
-              size="icon"
-              disabled={sendMessageMutation.isPending || !chatInput.trim()}
-              data-testid="button-send-message"
-            >
-              <Send className="w-4 h-4" />
-            </Button>
-          </div>
+          {/* Chat Tab */}
+          {selectedTab === "chat" && (
+            <div className="flex-1 flex flex-col">
+              {/* Messages Area */}
+              <div className="flex-1 overflow-y-auto space-y-4 mb-4 border rounded-md p-4 bg-muted/10">
+                {messages && messages.length > 0 ? (
+                  messages.map((message) => {
+                    const isManufacturer = message.senderEmail !== selectedSupplier?.email;
+                    return (
+                      <motion.div
+                        key={message.id}
+                        initial={{ opacity: 0, y: 5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className={`flex ${isManufacturer ? "justify-end" : "justify-start"}`}
+                      >
+                        <div
+                          className={`max-w-xs px-4 py-2 rounded-lg ${
+                            isManufacturer
+                              ? "bg-primary text-primary-foreground rounded-br-none"
+                              : "bg-muted text-muted-foreground rounded-bl-none"
+                          }`}
+                        >
+                          <p className="text-xs font-semibold opacity-75 mb-1">{message.senderName}</p>
+                          <p className="text-sm break-words">{message.content}</p>
+                          <p className="text-xs opacity-60 mt-1">
+                            {new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          </p>
+                        </div>
+                      </motion.div>
+                    );
+                  })
+                ) : (
+                  <p className="text-xs text-muted-foreground text-center py-8">
+                    No messages yet. Start a conversation!
+                  </p>
+                )}
+              </div>
+
+              {/* Message Input */}
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Type your message..."
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+                  className="text-sm h-9"
+                  data-testid="input-chat-message"
+                />
+                <Button
+                  onClick={handleSendMessage}
+                  size="icon"
+                  disabled={sendMessageMutation.isPending || !chatInput.trim()}
+                  data-testid="button-send-message"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Orders Tab */}
+          {selectedTab === "orders" && (
+            <div className="flex-1 overflow-y-auto">
+              {assignedOrders && assignedOrders.length > 0 ? (
+                <div className="space-y-3">
+                  {assignedOrders.map((order) => (
+                    <div key={order.orderId} className="p-3 bg-secondary/10 border border-secondary/30 rounded-lg">
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <p className="font-medium text-sm">{order.orderId}</p>
+                          <p className="text-xs text-primary">{order.productName}</p>
+                        </div>
+                        <span className="text-xs px-2 py-1 bg-blue-500/20 text-blue-700 rounded">
+                          {order.status}
+                        </span>
+                      </div>
+                      <div className="text-xs space-y-1 text-muted-foreground">
+                        <p><span className="font-semibold">Customer:</span> {order.customerName}</p>
+                        <p><span className="font-semibold">Qty:</span> {order.quantity} @ ₹{order.productPrice.toFixed(2)}</p>
+                        <p className="font-semibold text-primary">Total: ₹{order.totalPrice.toFixed(2)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  No orders assigned to this supplier yet
+                </p>
+              )}
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </motion.div>

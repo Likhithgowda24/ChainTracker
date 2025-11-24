@@ -794,6 +794,38 @@ export class DbStorage implements IStorage {
     return;
   }
 
+  async assignOrderToSupplier(manufacturerId: string, supplierId: string, orderId: string, orderDetails: any): Promise<any> {
+    const manufacturerUser = await this.getUser(manufacturerId);
+    if (!manufacturerUser) throw new Error("Manufacturer not found");
+
+    const bio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { suppliers: [] };
+    if (!bio.assignedOrders) bio.assignedOrders = {};
+    if (!bio.assignedOrders[supplierId]) bio.assignedOrders[supplierId] = [];
+
+    const assignment = {
+      orderId,
+      ...orderDetails,
+      assignedAt: new Date().toISOString(),
+    };
+
+    bio.assignedOrders[supplierId].push(assignment);
+    await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+
+    return assignment;
+  }
+
+  async getSupplierAssignedOrders(manufacturerId: string, supplierId: string): Promise<any[]> {
+    const manufacturerUser = await this.getUser(manufacturerId);
+    if (!manufacturerUser || !manufacturerUser.bio) return [];
+
+    try {
+      const bio = JSON.parse(manufacturerUser.bio);
+      return bio.assignedOrders?.[supplierId] || [];
+    } catch {
+      return [];
+    }
+  }
+
   // Supplier Chat
   async sendSupplierMessage(manufacturerId: string, supplierId: string, senderName: string, content: string): Promise<any> {
     const manufacturerUser = await this.getUser(manufacturerId);
