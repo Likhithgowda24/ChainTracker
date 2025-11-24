@@ -374,7 +374,7 @@ export default function ManufacturerDashboard() {
                         {order.productDescription && (
                           <p className="text-muted-foreground text-xs mt-1 line-clamp-2">{order.productDescription}</p>
                         )}
-                        <p className="text-primary font-medium text-xs mt-1">₹{order.productPrice?.toFixed(2) || 0}</p>
+                        <p className="text-primary font-medium text-xs mt-1">₹{(typeof order.productPrice === 'number' ? order.productPrice : parseFloat(String(order.productPrice || 0))).toFixed(2)}</p>
                       </div>
                       
                       {/* Customer & Order Details */}
@@ -382,7 +382,7 @@ export default function ManufacturerDashboard() {
                         <p className="text-muted-foreground"><span className="text-xs font-semibold text-foreground">Customer:</span> {order.customerName}</p>
                         <div className="flex items-center justify-between">
                           <span className="text-primary font-semibold">Qty: {order.quantity}</span>
-                          <span className="font-semibold text-primary">Total: ₹{order.totalPrice?.toFixed(2) || 0}</span>
+                          <span className="font-semibold text-primary">Total: ₹{(typeof order.totalPrice === 'number' ? order.totalPrice : parseFloat(String(order.totalPrice || 0))).toFixed(2)}</span>
                         </div>
                         <div className="flex items-center justify-between pt-1 border-t">
                           <span className="text-xs text-muted-foreground">Due: {order.dueDate}</span>
