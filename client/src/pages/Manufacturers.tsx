@@ -420,17 +420,17 @@ export default function Manufacturers() {
           <div className="flex-1 overflow-y-auto space-y-4 mb-4 border rounded-md p-4 bg-muted/10">
             {messages && messages.length > 0 ? (
               messages.map((message) => {
-                const isManufacturer = message.senderEmail === selectedManufacturer?.email;
+                const isSupplier = message.senderEmail !== selectedManufacturer?.email;
                 return (
                   <motion.div
                     key={message.id}
                     initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`flex ${isManufacturer ? "justify-end" : "justify-start"}`}
+                    className={`flex ${isSupplier ? "justify-end" : "justify-start"}`}
                   >
                     <div
                       className={`max-w-xs px-4 py-2 rounded-lg ${
-                        isManufacturer
+                        isSupplier
                           ? "bg-primary text-primary-foreground rounded-br-none"
                           : "bg-muted text-muted-foreground rounded-bl-none"
                       }`}
