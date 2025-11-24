@@ -81,6 +81,12 @@ const allMenuItems: MenuItem[] = [
     roles: ["manufacturer", "admin"],
   },
   {
+    title: "Manufacturers",
+    url: "/manufacturers",
+    icon: Store,
+    roles: ["supplier", "admin"],
+  },
+  {
     title: "Analytics",
     url: "/analytics",
     icon: BarChart3,

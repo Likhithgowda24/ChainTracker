@@ -78,6 +78,11 @@ export interface IStorage {
   // Supplier Chat
   sendSupplierMessage(manufacturerId: string, supplierId: string, senderName: string, content: string): Promise<any>;
   getSupplierChatMessages(manufacturerId: string, supplierId: string): Promise<any[]>;
+
+  // Manufacturers (for suppliers)
+  addManufacturer(supplierId: string, manufacturer: any): Promise<any>;
+  getManufacturersBySupplier(supplierId: string): Promise<any[]>;
+  deleteManufacturer(manufacturerId: string): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -827,6 +832,50 @@ export class DbStorage implements IStorage {
     } catch {
       return [];
     }
+  }
+
+  // Manufacturers (for suppliers)
+  async addManufacturer(supplierId: string, manufacturer: any): Promise<any> {
+    const supplierUser = await this.getUser(supplierId);
+    
+    if (!supplierUser) {
+      throw new Error("Supplier not found");
+    }
+
+    const bio = supplierUser.bio ? JSON.parse(supplierUser.bio) : { manufacturers: [] };
+    if (!bio.manufacturers) bio.manufacturers = [];
+
+    const newManufacturer = {
+      id: randomUUID(),
+      ...manufacturer,
+      createdAt: new Date().toISOString(),
+    };
+
+    bio.manufacturers.push(newManufacturer);
+    await this.updateUser(supplierId, { bio: JSON.stringify(bio) });
+
+    return newManufacturer;
+  }
+
+  async getManufacturersBySupplier(supplierId: string): Promise<any[]> {
+    const supplierUser = await this.getUser(supplierId);
+    
+    if (!supplierUser || !supplierUser.bio) {
+      return [];
+    }
+
+    try {
+      const bio = JSON.parse(supplierUser.bio);
+      return bio.manufacturers || [];
+    } catch {
+      return [];
+    }
+  }
+
+  async deleteManufacturer(manufacturerId: string): Promise<void> {
+    // This is a simplified implementation. In production, you'd query all users
+    // For now, we'll just return since the actual deletion happens in routes
+    return;
   }
 }
 
