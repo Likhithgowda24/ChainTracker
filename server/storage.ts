@@ -830,6 +830,8 @@ export class DbStorage implements IStorage {
 
   async getAssignedOrdersForSupplier(supplierId: string): Promise<any[]> {
     try {
+      console.log(`🔍 [GET ASSIGNED] Fetching orders for supplier: ${supplierId}`);
+      
       // Get all manufacturers and find orders assigned to this supplier
       const allUsers = await this.db.select().from(users);
       const allOrders: any[] = [];
@@ -839,9 +841,18 @@ export class DbStorage implements IStorage {
 
         try {
           const bio = JSON.parse(user.bio);
-          const orders = bio.assignedOrders?.[supplierId] || [];
+          const assignedOrdersObj = bio.assignedOrders || {};
+          
+          // Log what keys exist in assignedOrders for debugging
+          const keys = Object.keys(assignedOrdersObj);
+          if (keys.length > 0) {
+            console.log(`🔍 [GET ASSIGNED] Manufacturer ${user.username} has assigned orders for keys:`, keys);
+          }
+          
+          const orders = assignedOrdersObj[supplierId] || [];
           
           if (orders.length > 0) {
+            console.log(`✅ Found ${orders.length} orders for supplier ${supplierId} from ${user.username}`);
             for (const order of orders) {
               allOrders.push({
                 ...order,
@@ -851,11 +862,12 @@ export class DbStorage implements IStorage {
             }
           }
         } catch (e) {
+          console.error(`Error parsing bio for manufacturer ${user.username}:`, e);
           continue;
         }
       }
 
-      console.log(`📦 Supplier ${supplierId} has ${allOrders.length} assigned orders`);
+      console.log(`📦 Total: Supplier ${supplierId} has ${allOrders.length} assigned orders`);
       return allOrders;
     } catch (error) {
       console.error("Error fetching assigned orders:", error);

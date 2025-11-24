@@ -1134,6 +1134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { orderId, supplierId } = req.body;
+      console.log(`🔵 [SEND ORDER] Received: orderId=${orderId}, supplierId=${supplierId}`);
       
       if (!orderId || !supplierId) {
         return res.status(400).json({ error: "Order ID and Supplier ID are required" });
@@ -1148,6 +1149,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const customer = await storage.getUser(order.customerId);
       const supplier = await storage.getUser(supplierId);
 
+      console.log(`🔵 [SEND ORDER] Supplier found: ${supplier?.username} (ID: ${supplier?.id})`);
+
       const orderDetails = {
         orderId: order.orderId,
         productName: product?.name || "Unknown",
@@ -1161,6 +1164,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Assign order to supplier
       await storage.assignOrderToSupplier(req.user.userId, supplierId, orderId, orderDetails);
+      console.log(`🟢 [SEND ORDER] Assigned successfully to supplier ${supplierId}`);
 
       // Create notification for supplier
       if (supplier) {
@@ -1172,16 +1176,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             `Order ${orderId} for ${orderDetails.productName} (₹${orderDetails.totalPrice}) has been assigned to you`,
             { orderId, manufacturerId: req.user.userId, productName: orderDetails.productName }
           );
-          console.log(`✅ Notification created successfully for supplier:`, supplierId, notification?.id);
+          console.log(`✅ Notification created for supplier ${supplierId}`);
         } catch (notifError) {
           console.error("Failed to create notification:", notifError);
-          // Don't fail the entire request if notification fails
         }
       }
 
       res.json({ success: true, message: "Order assigned to supplier successfully" });
     } catch (error) {
-      console.error("Send order error:", error);
+      console.error("❌ Send order error:", error);
       res.status(500).json({ error: "Failed to send order to supplier" });
     }
   });
