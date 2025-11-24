@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { randomUUID } from "crypto";
 import { storage } from "./storage";
 import { generateTokens, verifyToken, generateOTP, hashPassword, verifyPassword, generateOrderId, generateProductId, generateShipmentId } from "./auth";
 import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@shared/schema";
@@ -1366,7 +1367,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Send message - use email as identifier
       const message = {
-        id: require("crypto").randomUUID(),
+        id: randomUUID(),
         senderId: req.user.userId,
         senderName: currentUser?.username || "Supplier",
         senderEmail: currentUser?.email,
