@@ -60,13 +60,13 @@ const allMenuItems: MenuItem[] = [
     title: "Shop",
     url: "/shop",
     icon: ShoppingCart,
-    roles: ["customer", "retailer", "supplier", "admin"],
+    roles: ["customer", "retailer", "admin"],
   },
   {
     title: "Customers",
     url: "/customers",
     icon: Users,
-    roles: ["retailer", "supplier", "admin"],
+    roles: ["retailer", "admin"],
   },
   {
     title: "Retailers",
