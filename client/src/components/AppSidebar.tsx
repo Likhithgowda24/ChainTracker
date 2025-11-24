@@ -65,7 +65,7 @@ const allMenuItems: MenuItem[] = [
     title: "Customers",
     url: "/customers",
     icon: Users,
-    roles: ["manufacturer", "retailer", "supplier", "admin"],
+    roles: ["retailer", "supplier", "admin"],
   },
   {
     title: "Retailers",
