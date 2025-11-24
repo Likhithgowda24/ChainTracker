@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 import { storage } from "./storage";
 import { generateTokens, verifyToken, generateOTP, hashPassword, verifyPassword, generateOrderId, generateProductId, generateShipmentId } from "./auth";
 import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@shared/schema";
-import { sendOTPEmail } from "./sendgrid";
+import { sendOTPEmail, sendOrderAssignmentEmail } from "./sendgrid";
 import { sendOTPSMS } from "./twilio";
 
 const OTP_EXPIRY_MINUTES = 5;
@@ -1166,10 +1166,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.assignOrderToSupplier(req.user.userId, supplierId, orderId, orderDetails);
       console.log(`🟢 [SEND ORDER] Assigned successfully to supplier ${supplierId} (${supplier?.email})`);
 
-      // Create notification for supplier
+      // Create notification for supplier in database
+      let notification = null;
       if (supplier) {
         try {
-          const notification = await storage.createNotification(
+          notification = await storage.createNotification(
             supplierId,
             "order_assigned",
             "New Order Assignment",
@@ -1182,7 +1183,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      res.json({ success: true, message: "Order assigned to supplier successfully", notificationId: notification?.id });
+      // Send email notification to supplier
+      if (supplier?.email) {
+        try {
+          const manufacturerUser = await storage.getUser(req.user.userId);
+          await sendOrderAssignmentEmail(
+            supplier.email,
+            supplier.username || "Supplier",
+            orderDetails,
+            manufacturerUser?.username || "Manufacturer"
+          );
+          console.log(`✅ [EMAIL] Order assignment email sent to ${supplier.email}`);
+        } catch (emailError) {
+          console.error("⚠️  Failed to send email notification:", emailError);
+          // Don't fail the request if email fails - the order is still assigned
+        }
+      }
+
+      res.json({ success: true, message: "Order assigned to supplier successfully and notification sent", notificationId: notification?.id });
     } catch (error) {
       console.error("❌ Send order error:", error);
       res.status(500).json({ error: "Failed to send order to supplier" });
