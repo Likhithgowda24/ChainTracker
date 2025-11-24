@@ -72,10 +72,10 @@ export default function Analytics() {
     { name: "Delayed", value: 89 },
   ];
 
-  const totalRevenue = analyticsData?.totalRevenue || 8640000;
-  const activeShipments = analyticsData?.activeShipments || 1243;
-  const avgDeliveryTime = analyticsData?.avgDeliveryTime || 3.2;
-  const satisfaction = analyticsData?.satisfaction || 4.8;
+  const totalRevenue = analyticsData?.totalRevenue !== undefined ? analyticsData.totalRevenue : 8640000;
+  const activeShipments = analyticsData?.activeShipments !== undefined ? analyticsData.activeShipments : 1243;
+  const avgDeliveryTime = analyticsData?.avgDeliveryTime !== undefined ? analyticsData.avgDeliveryTime : 3.2;
+  const satisfaction = analyticsData?.satisfaction !== undefined ? analyticsData.satisfaction : 4.8;
 
   return (
     <motion.div
