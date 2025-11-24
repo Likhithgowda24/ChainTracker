@@ -101,7 +101,7 @@ export default function Manufacturers() {
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
       return await apiRequest("POST", "/api/supplier/manufacturers/chat", {
-        manufacturerId: selectedManufacturer?.id,
+        manufacturerEmail: selectedManufacturer?.email,
         content: message,
       });
     },
@@ -120,11 +120,11 @@ export default function Manufacturers() {
 
   // Fetch chat messages
   const { data: messages = [] } = useQuery<ChatMessage[]>({
-    queryKey: ["/api/supplier/manufacturers/chat", selectedManufacturer?.id],
-    enabled: isChatOpen && !!selectedManufacturer?.id,
+    queryKey: ["/api/supplier/manufacturers/chat", selectedManufacturer?.email],
+    enabled: isChatOpen && !!selectedManufacturer?.email,
     queryFn: async () => {
-      if (!selectedManufacturer?.id) return [];
-      const response = await apiRequest("GET", `/api/supplier/manufacturers/chat?manufacturerId=${selectedManufacturer.id}`);
+      if (!selectedManufacturer?.email) return [];
+      const response = await apiRequest("GET", `/api/supplier/manufacturers/chat?manufacturerEmail=${encodeURIComponent(selectedManufacturer.email)}`);
       return response.json();
     },
     refetchInterval: 1500,
