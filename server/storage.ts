@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { users, otps, products, orders, addresses, wishlist, supportConversations, chatMessages, notifications } from "@shared/schema";
+import { users, otps, products, orders, addresses, wishlist, supportConversations, chatMessages, notifications, ratings } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
@@ -469,22 +469,19 @@ export class DbStorage implements IStorage {
 
   // Ratings
   async createRating(rating: any): Promise<any> {
-    const id = randomUUID();
-    const newRating = { id, ...rating };
-    this.ratings.set(id, newRating);
-    return newRating;
+    const result = await this.db.insert(ratings).values(rating).returning();
+    return result[0];
   }
 
   async getRatingsByUser(userId: string): Promise<any[]> {
-    return Array.from(this.ratings.values()).filter(r => r.userId === userId);
+    return await this.db.select().from(ratings).where(eq(ratings.userId, userId));
   }
 
   async getAverageRating(): Promise<number> {
-    if (!this.ratings) return 0;
-    const allRatings = Array.from(this.ratings.values());
-    if (allRatings.length === 0) return 0;
-    const sum = allRatings.reduce((acc, r) => acc + r.rating, 0);
-    return Number((sum / allRatings.length).toFixed(1));
+    const result = await this.db.select().from(ratings);
+    if (result.length === 0) return 0;
+    const sum = result.reduce((acc: number, r: any) => acc + (r.rating || 0), 0);
+    return Number((sum / result.length).toFixed(1));
   }
 
   // Wishlist
