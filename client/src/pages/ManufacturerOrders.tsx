@@ -203,7 +203,7 @@ export default function ManufacturerOrders() {
                         <p className="font-bold text-primary">₹{order.totalPrice.toFixed(2)}</p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Badge className={statusColors[order.status] || "bg-secondary/50"} className="text-xs">
+                        <Badge className={`${statusColors[order.status] || "bg-secondary/50"} text-xs`}>
                           {order.status}
                         </Badge>
                       </div>
