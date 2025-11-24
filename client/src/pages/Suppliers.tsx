@@ -1,0 +1,345 @@
+import { Users, Plus, Trash2, Mail, Phone } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { motion } from "framer-motion";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+interface Supplier {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  company?: string;
+  location?: string;
+  createdAt: string;
+}
+
+export default function Suppliers() {
+  const { toast } = useToast();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [newSupplier, setNewSupplier] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    company: "",
+    location: "",
+  });
+
+  // Fetch suppliers
+  const { data: suppliers = [], isLoading, refetch } = useQuery<Supplier[]>({
+    queryKey: ["/api/manufacturer/suppliers"],
+    refetchInterval: 2000,
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  // Add supplier mutation
+  const addSupplierMutation = useMutation({
+    mutationFn: async (data) => {
+      return await apiRequest("POST", "/api/manufacturer/suppliers", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Supplier added successfully!",
+      });
+      setNewSupplier({ name: "", email: "", phone: "", company: "", location: "" });
+      setIsAddDialogOpen(false);
+      refetch();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to add supplier",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete supplier mutation
+  const deleteSupplierMutation = useMutation({
+    mutationFn: async (supplierId: string) => {
+      return await apiRequest("DELETE", `/api/manufacturer/suppliers/${supplierId}`, {});
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Supplier removed successfully!",
+      });
+      refetch();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to remove supplier",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAddSupplier = () => {
+    if (!newSupplier.name || !newSupplier.email) {
+      toast({
+        title: "Error",
+        description: "Name and email are required",
+        variant: "destructive",
+      });
+      return;
+    }
+    addSupplierMutation.mutate(newSupplier);
+  };
+
+  const filteredSuppliers = suppliers.filter(
+    (supplier) =>
+      supplier.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      supplier.email.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { duration: 0.6, ease: "easeInOut", staggerChildren: 0.05 },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 10 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } },
+  };
+
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+      className="space-y-6"
+    >
+      {/* Header */}
+      <motion.div variants={itemVariants} className="space-y-1">
+        <h1 className="text-3xl font-bold glowing-text flex items-center gap-2">
+          <Users className="w-8 h-8" />
+          Suppliers
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Manage your supplier network and relationships
+        </p>
+      </motion.div>
+
+      {/* Search and Add */}
+      <motion.div variants={itemVariants} className="flex gap-2">
+        <div className="relative flex-1">
+          <Input
+            placeholder="Search suppliers by name or email..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="zoom-pop text-sm h-9"
+            data-testid="input-search-suppliers"
+          />
+        </div>
+        <Button
+          onClick={() => setIsAddDialogOpen(true)}
+          className="zoom-pop"
+          size="sm"
+          data-testid="button-add-supplier"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Add Supplier
+        </Button>
+      </motion.div>
+
+      {/* Suppliers Table */}
+      <motion.div variants={itemVariants}>
+        <Card className="glowing-border overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 border-b">
+                <tr>
+                  <th className="px-4 py-3 text-left font-semibold">Sl No.</th>
+                  <th className="px-4 py-3 text-left font-semibold">Name</th>
+                  <th className="px-4 py-3 text-left font-semibold">Email</th>
+                  <th className="px-4 py-3 text-left font-semibold">Phone</th>
+                  <th className="px-4 py-3 text-left font-semibold">Company</th>
+                  <th className="px-4 py-3 text-left font-semibold">Location</th>
+                  <th className="px-4 py-3 text-left font-semibold">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
+                      Loading suppliers...
+                    </td>
+                  </tr>
+                ) : filteredSuppliers.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
+                      No suppliers found. Add one to get started!
+                    </td>
+                  </tr>
+                ) : (
+                  filteredSuppliers.map((supplier, index) => (
+                    <motion.tr
+                      key={supplier.id}
+                      variants={itemVariants}
+                      className="hover:bg-muted/30 transition-colors"
+                      data-testid={`row-supplier-${supplier.id}`}
+                    >
+                      <td className="px-4 py-3 text-muted-foreground">{index + 1}</td>
+                      <td className="px-4 py-3 font-medium">{supplier.name}</td>
+                      <td className="px-4 py-3 flex items-center gap-2">
+                        <Mail className="w-4 h-4 text-muted-foreground" />
+                        <a
+                          href={`mailto:${supplier.email}`}
+                          className="text-primary hover:underline"
+                          data-testid={`link-email-${supplier.id}`}
+                        >
+                          {supplier.email}
+                        </a>
+                      </td>
+                      <td className="px-4 py-3">
+                        {supplier.phone ? (
+                          <span className="flex items-center gap-2">
+                            <Phone className="w-4 h-4 text-muted-foreground" />
+                            {supplier.phone}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {supplier.company || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {supplier.location || "—"}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Button
+                          onClick={() => deleteSupplierMutation.mutate(supplier.id)}
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                          data-testid={`button-delete-${supplier.id}`}
+                          disabled={deleteSupplierMutation.isPending}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </td>
+                    </motion.tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </motion.div>
+
+      {/* Add Supplier Dialog */}
+      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add New Supplier</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="name" className="text-sm">
+                Name *
+              </Label>
+              <Input
+                id="name"
+                placeholder="Supplier name"
+                value={newSupplier.name}
+                onChange={(e) => setNewSupplier({ ...newSupplier, name: e.target.value })}
+                className="zoom-pop text-sm h-8 mt-1"
+                data-testid="input-supplier-name"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="email" className="text-sm">
+                Email *
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="supplier@example.com"
+                value={newSupplier.email}
+                onChange={(e) => setNewSupplier({ ...newSupplier, email: e.target.value })}
+                className="zoom-pop text-sm h-8 mt-1"
+                data-testid="input-supplier-email"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="phone" className="text-sm">
+                Phone
+              </Label>
+              <Input
+                id="phone"
+                placeholder="+1 (555) 000-0000"
+                value={newSupplier.phone}
+                onChange={(e) => setNewSupplier({ ...newSupplier, phone: e.target.value })}
+                className="zoom-pop text-sm h-8 mt-1"
+                data-testid="input-supplier-phone"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="company" className="text-sm">
+                Company
+              </Label>
+              <Input
+                id="company"
+                placeholder="Company name"
+                value={newSupplier.company}
+                onChange={(e) => setNewSupplier({ ...newSupplier, company: e.target.value })}
+                className="zoom-pop text-sm h-8 mt-1"
+                data-testid="input-supplier-company"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="location" className="text-sm">
+                Location
+              </Label>
+              <Input
+                id="location"
+                placeholder="City, Country"
+                value={newSupplier.location}
+                onChange={(e) => setNewSupplier({ ...newSupplier, location: e.target.value })}
+                className="zoom-pop text-sm h-8 mt-1"
+                data-testid="input-supplier-location"
+              />
+            </div>
+
+            <div className="flex gap-2 justify-end pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setIsAddDialogOpen(false)}
+                size="sm"
+                data-testid="button-cancel"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleAddSupplier}
+                size="sm"
+                disabled={addSupplierMutation.isPending}
+                data-testid="button-save-supplier"
+              >
+                {addSupplierMutation.isPending ? "Adding..." : "Add Supplier"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </motion.div>
+  );
+}
