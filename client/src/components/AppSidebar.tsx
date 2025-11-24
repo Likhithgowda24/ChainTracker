@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Badge } from "@/components/ui/badge";
 import {
   Sidebar,
   SidebarContent,
@@ -101,6 +103,16 @@ export function AppSidebar() {
   const [location] = useLocation();
   const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
 
+  const { data: rawOrders = [] } = useQuery<any[]>({
+    queryKey: ["/api/manufacturer/all-orders"],
+    refetchInterval: 5000,
+    enabled: userRole === "manufacturer" || userRole === "admin",
+  });
+
+  const pendingOrdersCount = (rawOrders || []).filter(
+    (order) => order.status === "pending" || order.status === "confirmed"
+  ).length;
+
   const menuItems = useMemo(() => {
     return allMenuItems.filter((item) => item.roles.includes(userRole));
   }, [userRole]);
@@ -131,6 +143,11 @@ export function AppSidebar() {
                     <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
+                      {item.title === "Orders" && (userRole === "manufacturer" || userRole === "admin") && pendingOrdersCount > 0 && (
+                        <Badge className="ml-auto h-5 min-w-5 flex items-center justify-center text-xs bg-yellow-500/20 text-yellow-700">
+                          {pendingOrdersCount}
+                        </Badge>
+                      )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
