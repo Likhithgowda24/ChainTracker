@@ -124,9 +124,12 @@ export default function ManufacturerDashboard() {
       if (!selectedOrderForSending || !selectedSupplierForOrder) {
         throw new Error("Order and supplier required");
       }
+      // Find the selected supplier to get their email
+      const selectedSupplier = suppliers.find(s => s.id === selectedSupplierForOrder);
       return await apiRequest("POST", "/api/manufacturer/send-order", {
         orderId: selectedOrderForSending.id,
         supplierId: selectedSupplierForOrder,
+        supplierEmail: selectedSupplier?.email,
       });
     },
     onSuccess: () => {

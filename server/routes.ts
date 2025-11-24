@@ -1133,11 +1133,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Only manufacturers can send orders to suppliers" });
       }
 
-      const { orderId, supplierId } = req.body;
-      console.log(`🔵 [SEND ORDER] Received: orderId=${orderId}, supplierId=${supplierId}`);
+      const { orderId, supplierId, supplierEmail } = req.body;
+      console.log(`🔵 [SEND ORDER] Received: orderId=${orderId}, supplierId=${supplierId}, supplierEmail=${supplierEmail}`);
       
-      if (!orderId || !supplierId) {
-        return res.status(400).json({ error: "Order ID and Supplier ID are required" });
+      if (!orderId || (!supplierId && !supplierEmail)) {
+        return res.status(400).json({ error: "Order ID and Supplier ID/Email are required" });
       }
 
       const order = await storage.getOrderByOrderId(orderId);
@@ -1147,9 +1147,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const product = await storage.getProductByProductId(order.productId);
       const customer = await storage.getUser(order.customerId);
-      const supplier = await storage.getUser(supplierId);
+      
+      // Try to get supplier by ID first, then by email
+      let supplier = null;
+      if (supplierId) {
+        supplier = await storage.getUser(supplierId);
+      }
+      if (!supplier && supplierEmail) {
+        supplier = await storage.getUserByEmail(supplierEmail);
+        console.log(`📧 [SEND ORDER] Found supplier by email: ${supplier?.username} (${supplierEmail})`);
+      }
 
-      console.log(`🔵 [SEND ORDER] Supplier found: ${supplier?.username} (ID: ${supplier?.id}, Email: ${supplier?.email})`);
+      if (!supplier) {
+        return res.status(404).json({ error: "Supplier not found" });
+      }
+
+      // Use the actual supplier ID from database
+      const actualSupplierId = supplier.id;
+      
+      console.log(`🔵 [SEND ORDER] Supplier found: ${supplier?.username} (ID: ${actualSupplierId}, Email: ${supplier?.email})`);
 
       const orderDetails = {
         orderId: order.orderId,
@@ -1162,22 +1178,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: order.status,
       };
 
-      // Assign order to supplier
-      await storage.assignOrderToSupplier(req.user.userId, supplierId, orderId, orderDetails);
-      console.log(`🟢 [SEND ORDER] Assigned successfully to supplier ${supplierId} (${supplier?.email})`);
+      // Assign order to supplier using actual database ID
+      await storage.assignOrderToSupplier(req.user.userId, actualSupplierId, orderId, orderDetails);
+      console.log(`🟢 [SEND ORDER] Assigned successfully to supplier ${actualSupplierId} (${supplier?.email})`);
 
       // Create notification for supplier in database
       let notification = null;
       if (supplier) {
         try {
           notification = await storage.createNotification(
-            supplierId,
+            actualSupplierId,
             "order_assigned",
             "New Order Assignment",
             `Order ${orderId} for ${orderDetails.productName} (₹${orderDetails.totalPrice}) has been assigned to you`,
             { orderId, manufacturerId: req.user.userId, productName: orderDetails.productName }
           );
-          console.log(`✅ [NOTIFICATION] Created notification for supplier ${supplierId} (ID: ${notification.id})`);
+          console.log(`✅ [NOTIFICATION] Created notification for supplier ${actualSupplierId} (ID: ${notification.id})`);
         } catch (notifError) {
           console.error("❌ Failed to create notification:", notifError);
         }
@@ -1188,12 +1204,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           const manufacturerUser = await storage.getUser(req.user.userId);
           await sendOrderAssignmentEmail(
-            supplier.email,
+            supplier.email || supplierEmail,
             supplier.username || "Supplier",
             orderDetails,
             manufacturerUser?.username || "Manufacturer"
           );
-          console.log(`✅ [EMAIL] Order assignment email sent to ${supplier.email}`);
+          console.log(`✅ [EMAIL] Order assignment email sent to ${supplier.email || supplierEmail}`);
         } catch (emailError) {
           console.error("⚠️  Failed to send email notification:", emailError);
           // Don't fail the request if email fails - the order is still assigned
