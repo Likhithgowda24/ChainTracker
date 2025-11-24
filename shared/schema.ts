@@ -159,6 +159,22 @@ export const ratings = pgTable("ratings", {
   createdAt: timestamp("created_at").default(sql`now()`),
 });
 
+// Suppliers table
+export const suppliers = pgTable("suppliers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  manufacturerId: varchar("manufacturer_id").notNull(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  location: text("location"),
+  status: text("status").default("active"),
+  productsSupplied: integer("products_supplied").default(0),
+  totalOrders: integer("total_orders").default(0),
+  rating: decimal("rating", { precision: 3, scale: 2 }).default("0"),
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -216,6 +232,15 @@ export const insertRatingSchema = createInsertSchema(ratings).pick({
   review: true,
 });
 
+export const insertSupplierSchema = createInsertSchema(suppliers).pick({
+  manufacturerId: true,
+  name: true,
+  email: true,
+  phone: true,
+  location: true,
+  status: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -231,3 +256,5 @@ export type InsertWishlist = z.infer<typeof insertWishlistSchema>;
 export type InsertAddress = z.infer<typeof insertAddressSchema>;
 export type Rating = typeof ratings.$inferSelect;
 export type InsertRating = z.infer<typeof insertRatingSchema>;
+export type Supplier = typeof suppliers.$inferSelect;
+export type InsertSupplier = z.infer<typeof insertSupplierSchema>;

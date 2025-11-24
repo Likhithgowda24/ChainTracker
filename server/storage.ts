@@ -1,9 +1,9 @@
-import { type User, type InsertUser, type Product, type Order, type Address, type ChatMessage, type SupportConversation, type Wishlist } from "@shared/schema";
+import { type User, type InsertUser, type Product, type Order, type Address, type ChatMessage, type SupportConversation, type Wishlist, type Supplier } from "@shared/schema";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { users, otps, products, orders, addresses, wishlist, supportConversations, chatMessages, notifications, ratings } from "@shared/schema";
+import { users, otps, products, orders, addresses, wishlist, supportConversations, chatMessages, notifications, ratings, suppliers } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
@@ -69,6 +69,10 @@ export interface IStorage {
   createNotification(userId: string, type: string, title: string, message: string, payload?: any): Promise<any>;
   getNotificationsByUser(userId: string): Promise<any[]>;
   markNotificationAsRead(notificationId: string): Promise<any | undefined>;
+
+  // Suppliers
+  listSuppliersByManufacturer(manufacturerId: string): Promise<Supplier[]>;
+  createSupplier(supplier: any): Promise<Supplier>;
 }
 
 export class MemStorage implements IStorage {
@@ -78,6 +82,7 @@ export class MemStorage implements IStorage {
   private orders: Map<string, Order> = new Map();
   private addresses: Map<string, Address> = new Map();
   private ratings: Map<string, any> = new Map();
+  private suppliers: Map<string, Supplier> = new Map();
 
   // Users
   async getUser(id: string): Promise<User | undefined> {
