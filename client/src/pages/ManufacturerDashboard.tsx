@@ -301,45 +301,36 @@ export default function ManufacturerDashboard() {
               <p className="font-semibold">Production Status (Live Updates):</p>
               <div className="space-y-2">
                 <div className="p-2 hover:bg-secondary/20 rounded cursor-pointer" onClick={() => {
-                  setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
-                  setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
-                  setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
                   setProductionDetailsOpen(true);
                 }} data-testid="button-production-status">
                   <div className="flex justify-between text-sm mb-1">
                     <span>In Production</span>
-                    <span className="font-medium text-yellow-600">{liveStats?.productionStatusBreakdown?.inProduction || 0}%</span>
+                    <span className="font-medium text-yellow-600">{inProduction}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.inProduction || 0}%`}}></div>
+                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${inProduction}%`}}></div>
                   </div>
                 </div>
                 <div className="p-2 hover:bg-secondary/20 rounded cursor-pointer" onClick={() => {
-                  setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
-                  setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
-                  setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
                   setProductionDetailsOpen(true);
                 }} data-testid="button-quality-status">
                   <div className="flex justify-between text-sm mb-1">
                     <span>Quality Check</span>
-                    <span className="font-medium text-blue-600">{liveStats?.productionStatusBreakdown?.qualityCheck || 0}%</span>
+                    <span className="font-medium text-blue-600">{qualityCheck}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-blue-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.qualityCheck || 0}%`}}></div>
+                    <div className="bg-blue-500 h-2 rounded-full" style={{width: `${qualityCheck}%`}}></div>
                   </div>
                 </div>
                 <div className="p-2 hover:bg-secondary/20 rounded cursor-pointer" onClick={() => {
-                  setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
-                  setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
-                  setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
                   setProductionDetailsOpen(true);
                 }} data-testid="button-ready-status">
                   <div className="flex justify-between text-sm mb-1">
                     <span>Ready to Ship</span>
-                    <span className="font-medium text-green-600">{liveStats?.productionStatusBreakdown?.readyToShip || 0}%</span>
+                    <span className="font-medium text-green-600">{readyToShip}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-green-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.readyToShip || 0}%`}}></div>
+                    <div className="bg-green-500 h-2 rounded-full" style={{width: `${readyToShip}%`}}></div>
                   </div>
                 </div>
               </div>
