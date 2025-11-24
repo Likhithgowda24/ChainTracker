@@ -1,4 +1,4 @@
-import { Factory, Plus, Trash2, Mail, Phone, MoreVertical } from "lucide-react";
+import { Factory, Plus, Trash2, Mail, Phone, MoreVertical, Send } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,10 +21,22 @@ interface Manufacturer {
   createdAt: string;
 }
 
+interface ChatMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  content: string;
+  createdAt: string;
+}
+
 export default function Manufacturers() {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [selectedManufacturer, setSelectedManufacturer] = useState<Manufacturer | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState("");
   const [newManufacturer, setNewManufacturer] = useState({
     name: "",
     email: "",
@@ -85,6 +97,41 @@ export default function Manufacturers() {
     },
   });
 
+  // Send chat message mutation
+  const sendMessageMutation = useMutation({
+    mutationFn: async (message: string) => {
+      return await apiRequest("POST", "/api/supplier/manufacturers/chat", {
+        manufacturerId: selectedManufacturer?.id,
+        content: message,
+      });
+    },
+    onSuccess: (data) => {
+      setChatMessages([...chatMessages, data]);
+      setChatInput("");
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send message",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Fetch chat messages
+  const { data: messages = [] } = useQuery<ChatMessage[]>({
+    queryKey: ["/api/supplier/manufacturers/chat", selectedManufacturer?.id],
+    enabled: isChatOpen && !!selectedManufacturer?.id,
+    queryFn: async () => {
+      if (!selectedManufacturer?.id) return [];
+      const response = await apiRequest("GET", `/api/supplier/manufacturers/chat?manufacturerId=${selectedManufacturer.id}`);
+      return response.json();
+    },
+    refetchInterval: 1500,
+    staleTime: 0,
+    gcTime: 0,
+  });
+
   const handleAddManufacturer = () => {
     if (!newManufacturer.name || !newManufacturer.email) {
       toast({
@@ -95,6 +142,11 @@ export default function Manufacturers() {
       return;
     }
     addManufacturerMutation.mutate(newManufacturer);
+  };
+
+  const handleSendMessage = () => {
+    if (!chatInput.trim()) return;
+    sendMessageMutation.mutate(chatInput);
   };
 
   const filteredManufacturers = manufacturers.filter(
@@ -236,6 +288,16 @@ export default function Manufacturers() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedManufacturer(manufacturer);
+                                  setIsChatOpen(true);
+                                  setChatMessages(messages);
+                                }}
+                                data-testid={`menu-contact-${manufacturer.id}`}
+                              >
+                                Contact
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
                                 onClick={() => deleteManufacturerMutation.mutate(manufacturer.id)}
                                 className="text-destructive"
                                 data-testid={`menu-delete-${manufacturer.id}`}
@@ -334,6 +396,66 @@ export default function Manufacturers() {
                 data-testid="button-save-manufacturer"
               >
                 {addManufacturerMutation.isPending ? "Adding..." : "Add Manufacturer"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Chat Dialog */}
+      <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Chat with {selectedManufacturer?.name}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {/* Chat Messages */}
+            <div className="h-64 overflow-y-auto bg-muted/20 rounded-md p-4 space-y-3">
+              {messages.length === 0 ? (
+                <p className="text-center text-sm text-muted-foreground">No messages yet. Start a conversation!</p>
+              ) : (
+                messages.map((message, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={`flex ${message.senderId === localStorage.getItem("userId") ? "justify-end" : "justify-start"}`}
+                  >
+                    <div
+                      className={`max-w-xs px-3 py-2 rounded-md ${
+                        message.senderId === localStorage.getItem("userId")
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-secondary text-secondary-foreground"
+                      }`}
+                    >
+                      <p className="text-xs font-semibold mb-1">{message.senderName}</p>
+                      <p className="text-sm break-words">{message.content}</p>
+                      <p className="text-xs opacity-70 mt-1">
+                        {new Date(message.createdAt).toLocaleTimeString()}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))
+              )}
+            </div>
+
+            {/* Chat Input */}
+            <div className="flex gap-2">
+              <Input
+                placeholder="Type your message..."
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+                className="text-sm h-9"
+                data-testid="input-chat-message"
+              />
+              <Button
+                onClick={handleSendMessage}
+                size="icon"
+                disabled={sendMessageMutation.isPending || !chatInput.trim()}
+                data-testid="button-send-message"
+              >
+                <Send className="w-4 h-4" />
               </Button>
             </div>
           </div>

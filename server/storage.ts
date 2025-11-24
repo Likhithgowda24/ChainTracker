@@ -83,6 +83,10 @@ export interface IStorage {
   addManufacturer(supplierId: string, manufacturer: any): Promise<any>;
   getManufacturersBySupplier(supplierId: string): Promise<any[]>;
   deleteManufacturer(manufacturerId: string): Promise<void>;
+
+  // Manufacturer Chat (supplier to manufacturer)
+  sendManufacturerMessage(supplierId: string, manufacturerId: string, senderName: string, content: string): Promise<any>;
+  getManufacturerChatMessages(supplierId: string, manufacturerId: string): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -876,6 +880,50 @@ export class DbStorage implements IStorage {
     // This is a simplified implementation. In production, you'd query all users
     // For now, we'll just return since the actual deletion happens in routes
     return;
+  }
+
+  // Manufacturer Chat (supplier to manufacturer)
+  async sendManufacturerMessage(supplierId: string, manufacturerId: string, senderName: string, content: string): Promise<any> {
+    const supplierUser = await this.getUser(supplierId);
+    
+    if (!supplierUser) {
+      throw new Error("Supplier not found");
+    }
+
+    const message = {
+      id: randomUUID(),
+      senderId: supplierId,
+      senderName,
+      content,
+      createdAt: new Date().toISOString(),
+    };
+
+    const bio = supplierUser.bio ? JSON.parse(supplierUser.bio) : { manufacturerChat: {} };
+    if (!bio.manufacturerChat) bio.manufacturerChat = {};
+    
+    const chatKey = manufacturerId;
+    if (!bio.manufacturerChat[chatKey]) bio.manufacturerChat[chatKey] = [];
+    
+    bio.manufacturerChat[chatKey].push(message);
+    await this.updateUser(supplierId, { bio: JSON.stringify(bio) });
+
+    return message;
+  }
+
+  async getManufacturerChatMessages(supplierId: string, manufacturerId: string): Promise<any[]> {
+    const supplierUser = await this.getUser(supplierId);
+    
+    if (!supplierUser || !supplierUser.bio) {
+      return [];
+    }
+
+    try {
+      const bio = JSON.parse(supplierUser.bio);
+      const chatKey = manufacturerId;
+      return bio.manufacturerChat?.[chatKey] || [];
+    } catch {
+      return [];
+    }
   }
 }
 

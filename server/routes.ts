@@ -1271,6 +1271,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ============ MANUFACTURER CHAT ROUTES (supplier to manufacturer) ============
+
+  // Get chat messages with a manufacturer
+  app.get("/api/supplier/manufacturers/chat", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only suppliers can view manufacturer chats" });
+      }
+
+      const manufacturerId = req.query.manufacturerId;
+      if (!manufacturerId) {
+        return res.status(400).json({ error: "Manufacturer ID required" });
+      }
+
+      const messages = await storage.getManufacturerChatMessages(req.user.userId, manufacturerId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Chat messages fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch chat messages" });
+    }
+  });
+
+  // Send message to manufacturer
+  app.post("/api/supplier/manufacturers/chat", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only suppliers can send manufacturer messages" });
+      }
+
+      const { manufacturerId, content } = req.body;
+
+      if (!manufacturerId || !content) {
+        return res.status(400).json({ error: "Manufacturer ID and content required" });
+      }
+
+      const currentUser = await storage.getUser(req.user.userId);
+      const message = await storage.sendManufacturerMessage(
+        req.user.userId,
+        manufacturerId,
+        currentUser?.username || "Supplier",
+        content
+      );
+
+      res.json(message);
+    } catch (error) {
+      console.error("Send message error:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
   // ============ ADDRESSES ROUTES ============
 
   // Get user's addresses
