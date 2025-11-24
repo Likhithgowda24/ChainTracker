@@ -31,6 +31,7 @@ import Support from "@/pages/Support";
 import Profile from "@/pages/Profile";
 import Settings from "@/pages/Settings";
 import Inventory from "@/pages/Inventory";
+import SupplierOrders from "@/pages/SupplierOrders";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 import { useState, useEffect, useCallback } from "react";
@@ -57,6 +58,10 @@ function OrderRouter() {
   
   if (userRole === "manufacturer" || userRole === "admin") {
     return <ManufacturerOrders />;
+  }
+  
+  if (userRole === "supplier") {
+    return <SupplierOrders />;
   }
   
   return <OrderTracking />;
