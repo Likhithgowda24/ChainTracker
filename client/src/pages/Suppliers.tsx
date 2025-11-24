@@ -152,7 +152,7 @@ export default function Suppliers() {
     enabled: isChatOpen && !!selectedSupplier?.id && selectedTab === "orders",
     queryFn: async () => {
       if (!selectedSupplier?.id) return [];
-      const response = await fetch(`/api/manufacturer/supplier-orders/${selectedSupplier.id}`);
+      const response = await apiRequest("GET", `/api/manufacturer/supplier-orders/${selectedSupplier.id}`);
       return response.json();
     },
     refetchInterval: 2000,
