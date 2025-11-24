@@ -317,18 +317,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete product (manufacturer only)
+  // Delete product (manufacturer and supplier)
   app.delete("/api/products/:id", authMiddleware, async (req: any, res) => {
     try {
-      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
-        return res.status(403).json({ error: "Only manufacturers can delete products" });
+      if (req.user.role !== "manufacturer" && req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers and suppliers can delete products" });
       }
 
       const product = await storage.getProduct(req.params.id);
       if (!product) return res.status(404).json({ error: "Product not found" });
 
-      // Check ownership
-      if (product.manufacturerId !== req.user.userId && req.user.role !== "admin") {
+      // Check ownership (manufacturers own products by manufacturerId, suppliers can delete any product they manage)
+      if (req.user.role === "manufacturer" && product.manufacturerId !== req.user.userId && req.user.role !== "admin") {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
