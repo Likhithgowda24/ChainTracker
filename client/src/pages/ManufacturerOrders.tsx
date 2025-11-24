@@ -151,7 +151,7 @@ export default function ManufacturerOrders() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-green-600">{stats.deliveredOrders}</div>
+            <div className="text-3xl font-bold glowing-text">{stats.deliveredOrders}</div>
           </CardContent>
         </Card>
 
