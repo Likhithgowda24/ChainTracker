@@ -1134,7 +1134,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { orderId, supplierId } = req.body;
-      console.log(`[DEBUG] Sending order ${orderId} to supplier ${supplierId} from manufacturer ${req.user.userId}`);
       
       if (!orderId || !supplierId) {
         return res.status(400).json({ error: "Order ID and Supplier ID are required" });
@@ -1160,20 +1159,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: order.status,
       };
 
-      console.log(`[DEBUG] Order details:`, orderDetails);
-      const result = await storage.assignOrderToSupplier(req.user.userId, supplierId, orderId, orderDetails);
-      console.log(`[DEBUG] Assignment result:`, result);
+      // Assign order to supplier
+      await storage.assignOrderToSupplier(req.user.userId, supplierId, orderId, orderDetails);
 
       // Create notification for supplier
       if (supplier) {
-        await storage.createNotification(
-          supplierId,
-          "order_assigned",
-          "New Order Assignment",
-          `Manufacturer assigned you order ${orderId} for ${orderDetails.productName}`,
-          { orderId, supplierId }
-        );
-        console.log(`[DEBUG] Notification created for supplier ${supplierId}`);
+        try {
+          const notification = await storage.createNotification(
+            supplierId,
+            "order_assigned",
+            "New Order Assignment",
+            `Order ${orderId} for ${orderDetails.productName} (₹${orderDetails.totalPrice}) has been assigned to you`,
+            { orderId, manufacturerId: req.user.userId, productName: orderDetails.productName }
+          );
+          console.log(`✅ Notification created successfully for supplier:`, supplierId, notification?.id);
+        } catch (notifError) {
+          console.error("Failed to create notification:", notifError);
+          // Don't fail the entire request if notification fails
+        }
       }
 
       res.json({ success: true, message: "Order assigned to supplier successfully" });
