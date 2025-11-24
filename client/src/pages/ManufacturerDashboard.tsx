@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -44,6 +44,15 @@ export default function ManufacturerDashboard() {
   const [readyToShip, setReadyToShip] = useState(0);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+
+  // Sync local state with liveStats when data arrives
+  useEffect(() => {
+    if (liveStats?.productionStatusBreakdown) {
+      setInProduction(liveStats.productionStatusBreakdown.inProduction || 0);
+      setQualityCheck(liveStats.productionStatusBreakdown.qualityCheck || 0);
+      setReadyToShip(liveStats.productionStatusBreakdown.readyToShip || 0);
+    }
+  }, [liveStats?.productionStatusBreakdown?.inProduction, liveStats?.productionStatusBreakdown?.qualityCheck, liveStats?.productionStatusBreakdown?.readyToShip]);
 
   // Fetch live stats with aggressive polling for real-time updates
   const { data: liveStats, isLoading: statsLoading } = useQuery<ManufacturerStats>({
@@ -384,37 +393,34 @@ export default function ManufacturerDashboard() {
           <div className="space-y-3">
             {/* Production Status Breakdown - Clickable Cards */}
             <div className="p-4 border rounded-lg hover-elevate cursor-pointer hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300" onClick={() => {
-              setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
-              setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
-              setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
               setProductionDetailsOpen(true);
             }} data-testid="card-production-status">
               <div className="space-y-3">
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="font-medium">In Production</span>
-                    <span className="text-yellow-600 font-bold">{liveStats?.productionStatusBreakdown?.inProduction || 0}%</span>
+                    <span className="text-yellow-600 font-bold">{inProduction}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.inProduction || 0}%`}}></div>
+                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${inProduction}%`}}></div>
                   </div>
                 </div>
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="font-medium">Quality Check</span>
-                    <span className="text-blue-600 font-bold">{liveStats?.productionStatusBreakdown?.qualityCheck || 0}%</span>
+                    <span className="text-blue-600 font-bold">{qualityCheck}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-blue-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.qualityCheck || 0}%`}}></div>
+                    <div className="bg-blue-500 h-2 rounded-full" style={{width: `${qualityCheck}%`}}></div>
                   </div>
                 </div>
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="font-medium">Ready to Ship</span>
-                    <span className="text-green-600 font-bold">{liveStats?.productionStatusBreakdown?.readyToShip || 0}%</span>
+                    <span className="text-green-600 font-bold">{readyToShip}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
-                    <div className="bg-green-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.readyToShip || 0}%`}}></div>
+                    <div className="bg-green-500 h-2 rounded-full" style={{width: `${readyToShip}%`}}></div>
                   </div>
                 </div>
               </div>
