@@ -2,7 +2,7 @@ import { Users, Plus, Trash2, Mail, Phone, MoreVertical, Send } from "lucide-rea
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
@@ -137,9 +137,7 @@ export default function Suppliers() {
 
   // Update messages when they change
   useEffect(() => {
-    if (messages) {
-      setChatMessages(messages);
-    }
+    setChatMessages(messages);
   }, [messages]);
 
   const handleAddSupplier = () => {
@@ -432,6 +430,9 @@ export default function Suppliers() {
         <DialogContent className="max-w-md h-96 flex flex-col">
           <DialogHeader>
             <DialogTitle>Chat with {selectedSupplier?.name}</DialogTitle>
+            <DialogDescription>
+              Send and receive messages with your supplier
+            </DialogDescription>
           </DialogHeader>
           
           {/* Messages Area */}
