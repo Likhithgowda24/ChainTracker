@@ -30,6 +30,7 @@ import Analytics from "@/pages/Analytics";
 import Support from "@/pages/Support";
 import Profile from "@/pages/Profile";
 import Settings from "@/pages/Settings";
+import Inventory from "@/pages/Inventory";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 import { useState, useEffect, useCallback } from "react";
@@ -74,6 +75,7 @@ function Router() {
       <Route path="/retailers" component={Retailers} />
       <Route path="/suppliers" component={Suppliers} />
       <Route path="/manufacturers" component={Manufacturers} />
+      <Route path="/inventory" component={Inventory} />
       <Route path="/analytics" component={Analytics} />
       <Route path="/support" component={Support} />
       <Route path="/profile" component={Profile} />
