@@ -385,10 +385,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const activeOrders = manufacturerOrderIds.size;
       const pendingOrders = allOrders.filter(o => 
-        manufacturerOrderIds.has(o.id) && (o.status === "pending" || o.status === "confirmed")
+        manufacturerOrderIds.has(o.id) && o.status === "placed"
       ).length;
       const inProgressOrders = allOrders.filter(o => 
-        manufacturerOrderIds.has(o.id) && (o.status === "in-transit" || o.status === "processing")
+        manufacturerOrderIds.has(o.id) && o.status === "in-transit"
       ).length;
 
       // Get retailers
