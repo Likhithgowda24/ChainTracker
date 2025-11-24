@@ -1166,7 +1166,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get assigned orders for a supplier
+  // Get assigned orders for a supplier (from manufacturer's perspective)
   app.get("/api/manufacturer/supplier-orders/:supplierId", authMiddleware, async (req: any, res) => {
     try {
       if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
@@ -1179,6 +1179,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Fetch supplier orders error:", error);
       res.status(500).json({ error: "Failed to fetch supplier orders" });
+    }
+  });
+
+  // Get assigned orders for a supplier (from supplier's perspective)
+  app.get("/api/supplier/assigned-orders", authMiddleware, async (req: any, res) => {
+    try {
+      res.set("Cache-Control", "no-cache, no-store, must-revalidate");
+      res.set("Pragma", "no-cache");
+      res.set("Expires", "0");
+
+      if (req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only suppliers can view assigned orders" });
+      }
+
+      const orders = await storage.getAssignedOrdersForSupplier(req.user.userId);
+      res.json(orders);
+    } catch (error) {
+      console.error("Fetch assigned orders error:", error);
+      res.status(500).json({ error: "Failed to fetch assigned orders" });
     }
   });
 

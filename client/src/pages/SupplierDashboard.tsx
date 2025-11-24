@@ -1,4 +1,4 @@
-import { Package, TrendingUp, Users, Factory, Plus, Search } from "lucide-react";
+import { Package, TrendingUp, Users, Factory, Plus, Search, Truck } from "lucide-react";
 import { QuickStatsCard } from "@/components/QuickStatsCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
 
 interface SupplierStats {
   totalInventory: number;
@@ -18,6 +19,17 @@ interface SupplierStats {
   topManufacturers: Array<{ name: string; orders: number }>;
 }
 
+interface AssignedOrder {
+  orderId: string;
+  productName: string;
+  customerName: string;
+  quantity: number;
+  totalPrice: number;
+  status: string;
+  manufacturerName: string;
+  assignedAt: string;
+}
+
 export default function SupplierDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [, setLocation] = useLocation();
@@ -25,13 +37,21 @@ export default function SupplierDashboard() {
   // Fetch live stats with aggressive polling for real-time updates
   const { data: liveStats, isLoading: statsLoading } = useQuery<SupplierStats>({
     queryKey: ["/api/supplier/stats"],
-    refetchInterval: 2000, // Poll every 2 seconds for live updates
-    staleTime: 0, // Consider data stale immediately
-    gcTime: 0, // Don't cache data
-    refetchOnWindowFocus: true, // Refetch when window gains focus
-    refetchOnReconnect: true, // Refetch when reconnecting to network
-    retry: 1, // Retry once on failure
-    enabled: true, // Always enabled
+    refetchInterval: 2000,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    retry: 1,
+    enabled: true,
+  });
+
+  // Fetch assigned orders for supplier
+  const { data: assignedOrders = [] } = useQuery<AssignedOrder[]>({
+    queryKey: ["/api/supplier/assigned-orders"],
+    refetchInterval: 2000,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const containerVariants = {
@@ -107,6 +127,18 @@ export default function SupplierDashboard() {
             isLoading={statsLoading}
             onClick={() => {}}
             data-testid="card-total-inventory"
+          />
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <QuickStatsCard
+            title="Assigned Orders"
+            value={assignedOrders.length}
+            icon={Truck}
+            trend={0}
+            isLoading={false}
+            onClick={() => {}}
+            data-testid="card-assigned-orders"
           />
         </motion.div>
 

@@ -826,6 +826,35 @@ export class DbStorage implements IStorage {
     }
   }
 
+  async getAssignedOrdersForSupplier(supplierId: string): Promise<any[]> {
+    // Get all manufacturers and find orders assigned to this supplier
+    const allUsers = await this.db.select().from(users);
+    const allOrders: any[] = [];
+
+    for (const user of allUsers) {
+      if (user.role !== "manufacturer" || !user.bio) continue;
+
+      try {
+        const bio = JSON.parse(user.bio);
+        const orders = bio.assignedOrders?.[supplierId] || [];
+        
+        if (orders.length > 0) {
+          for (const order of orders) {
+            allOrders.push({
+              ...order,
+              manufacturerName: user.username,
+              manufacturerEmail: user.email,
+            });
+          }
+        }
+      } catch {
+        continue;
+      }
+    }
+
+    return allOrders;
+  }
+
   // Supplier Chat
   async sendSupplierMessage(manufacturerId: string, supplierId: string, senderName: string, content: string): Promise<any> {
     const manufacturerUser = await this.getUser(manufacturerId);
