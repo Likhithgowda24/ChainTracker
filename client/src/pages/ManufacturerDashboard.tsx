@@ -655,6 +655,73 @@ export default function ManufacturerDashboard() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Send Order to Supplier Dialog */}
+      <Dialog open={sendOrderDialogOpen} onOpenChange={setSendOrderDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Send Order to Supplier</DialogTitle>
+            <DialogDescription>
+              Select a supplier to send this order for delivery
+            </DialogDescription>
+          </DialogHeader>
+          {selectedOrderForSending && (
+            <div className="space-y-4">
+              <div className="p-3 bg-secondary/20 rounded-lg">
+                <p className="text-xs text-muted-foreground">Order Details</p>
+                <p className="font-medium text-sm">{selectedOrderForSending.orderId || selectedOrderForSending.id}</p>
+                <p className="text-xs text-primary mt-1">{selectedOrderForSending.productName}</p>
+                <p className="text-xs text-muted-foreground mt-2">
+                  Qty: {selectedOrderForSending.quantity} | Total: ₹{(typeof selectedOrderForSending.totalPrice === 'number' ? selectedOrderForSending.totalPrice : parseFloat(String(selectedOrderForSending.totalPrice || 0))).toFixed(2)}
+                </p>
+              </div>
+              
+              <div>
+                <label className="text-sm font-medium">Select Supplier *</label>
+                <Select value={selectedSupplierForOrder} onValueChange={setSelectedSupplierForOrder}>
+                  <SelectTrigger className="mt-1 text-sm h-9">
+                    <SelectValue placeholder="Choose a supplier..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {suppliers.length > 0 ? (
+                      suppliers.map((supplier) => (
+                        <SelectItem key={supplier.id} value={supplier.id} data-testid={`supplier-option-${supplier.id}`}>
+                          {supplier.name}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className="text-xs text-muted-foreground p-2">No suppliers available</div>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex gap-2 justify-end pt-2">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSendOrderDialogOpen(false);
+                    setSelectedOrderForSending(null);
+                    setSelectedSupplierForOrder("");
+                  }}
+                  size="sm"
+                  data-testid="button-cancel-send"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => sendOrderMutation.mutate()}
+                  disabled={sendOrderMutation.isPending || !selectedSupplierForOrder}
+                  size="sm"
+                  data-testid="button-confirm-send-order"
+                >
+                  {sendOrderMutation.isPending ? "Sending..." : "Send Order"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 }
