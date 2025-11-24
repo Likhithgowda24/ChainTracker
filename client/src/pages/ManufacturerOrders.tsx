@@ -79,7 +79,9 @@ export default function ManufacturerOrders() {
     totalOrders: orders.length,
     totalRevenue: orders.reduce((sum, o) => sum + o.totalPrice, 0),
     deliveredOrders: orders.filter(o => o.status === "delivered").length,
-    pendingOrders: orders.filter(o => o.status === "placed" || o.status === "pending" || o.status === "confirmed").length,
+    pendingOrders: orders
+      .filter(o => o.status === "placed" || o.status === "pending" || o.status === "confirmed")
+      .reduce((sum, o) => sum + o.quantity, 0),
   };
 
   if (isLoading) {
