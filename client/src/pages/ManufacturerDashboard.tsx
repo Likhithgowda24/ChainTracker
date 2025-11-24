@@ -153,16 +153,19 @@ export default function ManufacturerDashboard() {
           </div>
         );
       case "Active Orders":
+        const pendingCount = Array.isArray(livePendingOrders) ? livePendingOrders.filter(o => o.status === "placed").length : 0;
+        const inProgressCount = liveStats?.inProgressOrders || 0;
+        
         return (
           <div className="space-y-4 max-h-[70vh] overflow-y-auto">
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">Pending</p>
-                <p className="text-2xl font-bold text-yellow-600">{liveStats?.pendingOrders || 0}</p>
+                <p className="text-2xl font-bold text-yellow-600">{pendingCount}</p>
               </div>
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">In Progress</p>
-                <p className="text-2xl font-bold text-blue-600">{liveStats?.inProgressOrders || 0}</p>
+                <p className="text-2xl font-bold text-blue-600">{inProgressCount}</p>
               </div>
             </div>
             <div className="space-y-2 border-t pt-4">
