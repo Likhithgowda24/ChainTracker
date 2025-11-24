@@ -316,27 +316,55 @@ export default function Dashboard() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {placedOrders.slice(0, 4).map((order) => (
+                <div className="space-y-3">
+                  {placedOrders.slice(0, 5).map((order) => (
                     <Card
                       key={order.id}
                       className="border border-primary/20 bg-background/50 hover:border-primary/40 cursor-pointer transition-colors hover-elevate"
                       onClick={() => setSelectedOrder(order)}
                       data-testid={`card-pending-order-${order.id}`}
                     >
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">
-                          {order.orderId}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="font-semibold text-foreground mb-2">{order.productName}</p>
-                        <p className="text-sm text-muted-foreground mb-3">Customer: {order.customerName}</p>
-                        <div className="flex items-center justify-between">
-                          <p className="font-bold text-primary">₹{Number(order.totalPrice).toFixed(2)}</p>
-                          <Badge className="bg-yellow-500/20 text-yellow-700 text-xs">
-                            {order.quantity} units
-                          </Badge>
+                      <CardContent className="pt-4">
+                        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+                          {/* Order ID & Product */}
+                          <div className="md:col-span-2">
+                            <p className="text-xs font-semibold text-muted-foreground mb-1">Order</p>
+                            <p className="font-medium text-foreground">{order.orderId}</p>
+                            <p className="text-sm text-primary mt-1">{order.productName}</p>
+                          </div>
+
+                          {/* Customer Info */}
+                          <div>
+                            <p className="text-xs font-semibold text-muted-foreground mb-1">Customer</p>
+                            <p className="font-medium text-foreground text-sm">{order.customerName}</p>
+                            <p className="text-xs text-muted-foreground truncate">{order.customerEmail}</p>
+                          </div>
+
+                          {/* Location */}
+                          <div>
+                            <p className="text-xs font-semibold text-muted-foreground mb-1">Location</p>
+                            <p className="text-xs text-foreground line-clamp-2">{order.customerAddress}</p>
+                          </div>
+
+                          {/* Quantity & Price */}
+                          <div>
+                            <p className="text-xs font-semibold text-muted-foreground mb-1">Qty & Price</p>
+                            <p className="font-medium text-foreground">{order.quantity} units</p>
+                            <p className="text-xs text-primary">₹{Number(order.productPrice).toFixed(2)} each</p>
+                          </div>
+
+                          {/* Amount & Status */}
+                          <div className="flex flex-col justify-between">
+                            <div>
+                              <p className="text-xs font-semibold text-muted-foreground mb-1">Total</p>
+                              <p className="font-bold text-primary">₹{Number(order.totalPrice).toFixed(2)}</p>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Badge className="bg-yellow-500/20 text-yellow-700 text-xs">
+                                {order.status}
+                              </Badge>
+                            </div>
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
