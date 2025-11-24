@@ -122,6 +122,11 @@ export default function Suppliers() {
   const { data: messages = [] } = useQuery<ChatMessage[]>({
     queryKey: ["/api/supplier/chat", selectedSupplier?.id],
     enabled: isChatOpen && !!selectedSupplier?.id,
+    queryFn: async () => {
+      if (!selectedSupplier?.id) return [];
+      const response = await apiRequest("GET", `/api/supplier/chat?supplierId=${selectedSupplier.id}`);
+      return response.json();
+    },
     refetchInterval: 1500,
     staleTime: 0,
     gcTime: 0,
