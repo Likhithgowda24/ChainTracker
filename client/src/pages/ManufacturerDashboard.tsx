@@ -6,7 +6,10 @@ import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Textarea } from "@/components/ui/textarea";
 
 interface ManufacturerStats {
   totalProducts: number;
@@ -34,6 +37,25 @@ export default function ManufacturerDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStat, setSelectedStat] = useState<string | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [addProductDialogOpen, setAddProductDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({ name: "", description: "", quantity: "", unitPrice: "" });
+  const { toast } = useToast();
+
+  const createProductMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("POST", "/api/products", data);
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Product added successfully!" });
+      setFormData({ name: "", description: "", quantity: "", unitPrice: "" });
+      setAddProductDialogOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/stats"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to add product", variant: "destructive" });
+    },
+  });
 
   // Fetch live stats with aggressive polling for real-time updates
   const { data: liveStats, isLoading: statsLoading } = useQuery<ManufacturerStats>({
@@ -302,7 +324,11 @@ export default function ManufacturerDashboard() {
           <h1 className="text-3xl font-bold text-foreground">Manufacturer Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-1">Manage your production and orders</p>
         </div>
-        <Button className="gap-2 w-full md:w-auto" data-testid="button-create-product">
+        <Button 
+          className="gap-2 w-full md:w-auto" 
+          data-testid="button-create-product"
+          onClick={() => setAddProductDialogOpen(true)}
+        >
           <Plus className="w-4 h-4" />
           Add Product
         </Button>
@@ -420,6 +446,77 @@ export default function ManufacturerDashboard() {
           </DialogHeader>
           <div className="mt-4">
             {renderStatDetails()}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Product Dialog */}
+      <Dialog open={addProductDialogOpen} onOpenChange={setAddProductDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add New Product</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div>
+              <label className="text-sm font-semibold text-foreground mb-2 block">Product Name *</label>
+              <Input
+                placeholder="Enter product name"
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                data-testid="input-product-name"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-semibold text-foreground mb-2 block">Description</label>
+              <Textarea
+                placeholder="Enter product description"
+                value={formData.description}
+                onChange={(e) => setFormData({...formData, description: e.target.value})}
+                data-testid="input-product-description"
+                className="resize-none"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-sm font-semibold text-foreground mb-2 block">Quantity *</label>
+                <Input
+                  type="number"
+                  placeholder="0"
+                  value={formData.quantity}
+                  onChange={(e) => setFormData({...formData, quantity: e.target.value})}
+                  data-testid="input-product-quantity"
+                />
+              </div>
+              <div>
+                <label className="text-sm font-semibold text-foreground mb-2 block">Unit Price (₹) *</label>
+                <Input
+                  type="number"
+                  placeholder="0.00"
+                  value={formData.unitPrice}
+                  onChange={(e) => setFormData({...formData, unitPrice: e.target.value})}
+                  data-testid="input-product-price"
+                />
+              </div>
+            </div>
+            <Button
+              onClick={() => {
+                if (!formData.name || !formData.quantity || !formData.unitPrice) {
+                  toast({ title: "Error", description: "Please fill all required fields", variant: "destructive" });
+                  return;
+                }
+                createProductMutation.mutate({
+                  name: formData.name,
+                  description: formData.description || null,
+                  quantity: parseInt(formData.quantity),
+                  unitPrice: parseFloat(formData.unitPrice),
+                });
+              }}
+              disabled={createProductMutation.isPending}
+              className="w-full"
+              data-testid="button-submit-product"
+            >
+              {createProductMutation.isPending ? "Adding..." : "Add Product"}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
