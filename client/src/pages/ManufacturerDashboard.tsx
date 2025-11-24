@@ -287,7 +287,7 @@ export default function ManufacturerDashboard() {
                         <p><span className="font-semibold">Qty:</span> {order.quantity} units @ ₹{(typeof order.productPrice === 'number' ? order.productPrice : parseFloat(String(order.productPrice || 0))).toFixed(2)}</p>
                         <p className="font-semibold text-primary">Total: ₹{(typeof order.totalPrice === 'number' ? order.totalPrice : parseFloat(String(order.totalPrice || 0))).toFixed(2)}</p>
                       </div>
-                      {order.status === "in-transit" && (
+                      {(order.status === "placed" || order.status === "in-transit" || order.status === "confirmed") && (
                         <Button
                           size="sm"
                           variant="outline"
