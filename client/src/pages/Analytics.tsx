@@ -3,8 +3,8 @@ import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 
-// Format revenue with k, L, M suffix
-function formatRevenue(amount: number): string {
+// Format quantity with k, L, M suffix
+function formatQuantity(amount: number): string {
   if (amount >= 10000000) {
     return (amount / 1000000).toFixed(2) + "M";
   } else if (amount >= 100000) {
@@ -12,7 +12,7 @@ function formatRevenue(amount: number): string {
   } else if (amount >= 1000) {
     return (amount / 1000).toFixed(2) + "k";
   }
-  return amount.toFixed(2);
+  return amount.toFixed(0);
 }
 
 interface AnalyticsMetrics {
@@ -91,8 +91,8 @@ export default function Analytics() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className="p-6" data-testid="card-total-revenue">
-          <p className="text-sm text-muted-foreground mb-1">Total Revenue</p>
-          <p className="text-2xl font-bold truncate">₹{formatRevenue(totalRevenue)}</p>
+          <p className="text-sm text-muted-foreground mb-1">Products Ordered</p>
+          <p className="text-2xl font-bold truncate">{formatQuantity(totalRevenue)}</p>
           <p className="text-xs text-green-600 mt-1">↑ 12.5% from last month</p>
         </Card>
         <Card className="p-6" data-testid="card-active-shipments">
