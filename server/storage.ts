@@ -795,6 +795,8 @@ export class DbStorage implements IStorage {
   }
 
   async assignOrderToSupplier(manufacturerId: string, supplierId: string, orderId: string, orderDetails: any): Promise<any> {
+    console.log(`[STORAGE] Assigning order to supplier: mfg=${manufacturerId}, supplier=${supplierId}, order=${orderId}`);
+    
     const manufacturerUser = await this.getUser(manufacturerId);
     if (!manufacturerUser) throw new Error("Manufacturer not found");
 
@@ -809,7 +811,10 @@ export class DbStorage implements IStorage {
     };
 
     bio.assignedOrders[supplierId].push(assignment);
+    console.log(`[STORAGE] Bio after assignment:`, JSON.stringify(bio));
+    
     await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+    console.log(`[STORAGE] User updated successfully`);
 
     return assignment;
   }
@@ -827,9 +832,13 @@ export class DbStorage implements IStorage {
   }
 
   async getAssignedOrdersForSupplier(supplierId: string): Promise<any[]> {
+    console.log(`[STORAGE] Getting assigned orders for supplier: ${supplierId}`);
+    
     // Get all manufacturers and find orders assigned to this supplier
     const allUsers = await this.db.select().from(users);
     const allOrders: any[] = [];
+
+    console.log(`[STORAGE] Found ${allUsers.length} total users, filtering for manufacturers...`);
 
     for (const user of allUsers) {
       if (user.role !== "manufacturer" || !user.bio) continue;
@@ -837,6 +846,8 @@ export class DbStorage implements IStorage {
       try {
         const bio = JSON.parse(user.bio);
         const orders = bio.assignedOrders?.[supplierId] || [];
+        
+        console.log(`[STORAGE] Manufacturer ${user.username} has ${orders.length} orders for supplier ${supplierId}`);
         
         if (orders.length > 0) {
           for (const order of orders) {
@@ -847,11 +858,13 @@ export class DbStorage implements IStorage {
             });
           }
         }
-      } catch {
+      } catch (e) {
+        console.log(`[STORAGE] Error parsing bio for user ${user.username}:`, e);
         continue;
       }
     }
 
+    console.log(`[STORAGE] Total assigned orders found: ${allOrders.length}`);
     return allOrders;
   }
 
