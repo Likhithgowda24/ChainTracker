@@ -516,11 +516,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         manufacturerOrderIds.has(o.id) && o.status === "in-transit"
       ).length;
 
-      // Get retailers
-      const retailers = await storage.listRetailersByManufacturer(req.user.userId);
-      const totalRetailers = retailers.length;
-      const activeRetailers = retailers.filter(r => r.status === "active").length;
-      const inactiveRetailers = retailers.filter(r => r.status === "inactive").length;
+      // Get suppliers
+      const suppliers = await storage.getSuppliersByManufacturer(req.user.userId);
+      const totalSuppliers = suppliers.length;
+      const activeSuppliers = suppliers.filter(s => s.status === "active").length;
+      const inactiveSuppliers = suppliers.filter(s => s.status === "inactive").length;
 
       // Calculate production metrics
       let productionRate = totalProducts > 0 ? Math.min(100, Math.round((inStock / totalProducts) * 100)) : 0;
@@ -594,13 +594,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           units: p.stock || 0,
         }));
 
-      // Top retailers (by orders)
-      const topRetailers = retailers
-        .sort((a, b) => b.totalOrders - a.totalOrders)
+      // Top suppliers (by orders)
+      const topSuppliers = suppliers
+        .sort((a, b) => (b.totalOrders || 0) - (a.totalOrders || 0))
         .slice(0, 3)
-        .map(r => ({
-          name: r.name,
-          orders: r.totalOrders,
+        .map(s => ({
+          name: s.name,
+          orders: s.totalOrders || 0,
         }));
 
       res.json({
@@ -610,15 +610,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         activeOrders,
         pendingOrders,
         inProgressOrders,
-        totalRetailers,
-        activeRetailers,
-        inactiveRetailers,
+        totalSuppliers,
+        activeSuppliers,
+        inactiveSuppliers,
         productionRate,
         onScheduleRate,
         delayedRate,
         productionStatusBreakdown,
         topProducts,
-        topRetailers,
+        topSuppliers,
       });
     } catch (error) {
       console.error("Manufacturer stats error:", error);
