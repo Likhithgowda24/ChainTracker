@@ -237,18 +237,20 @@ export default function Login() {
 
                 <div className="space-y-1">
                   <Label htmlFor="role" className="text-xs">Role</Label>
-                  <Select value={role} onValueChange={setRole as any}>
-                    <SelectTrigger className="zoom-pop text-sm h-8" data-testid="select-role">
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="customer">Customer</SelectItem>
-                      <SelectItem value="manufacturer">Manufacturer</SelectItem>
-                      <SelectItem value="retailer">Retailer</SelectItem>
-                      <SelectItem value="supplier">Supplier</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <select 
+                    id="role"
+                    value={role} 
+                    onChange={(e) => setRole(e.target.value as any)}
+                    disabled={isLoading}
+                    className="w-full px-3 py-1 text-sm border border-input rounded-md bg-background text-foreground zoom-pop h-8 cursor-pointer"
+                    data-testid="select-role"
+                  >
+                    <option value="customer">Customer</option>
+                    <option value="manufacturer">Manufacturer</option>
+                    <option value="retailer">Retailer</option>
+                    <option value="supplier">Supplier</option>
+                    <option value="admin">Admin</option>
+                  </select>
                 </div>
               </>
             )}
