@@ -369,43 +369,76 @@ export default function ManufacturerDashboard() {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Products Section */}
+        {/* Production Status Section */}
         <motion.div variants={itemVariants} className="lg:col-span-2 space-y-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <h2 className="text-xl font-semibold">Production Status</h2>
-            <div className="relative flex-1 md:flex-none md:w-64">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search products..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-                data-testid="input-search-products"
-              />
-            </div>
           </div>
 
           <div className="space-y-3">
-            {recentProducts.map((product) => (
-              <motion.div
-                key={product.id}
-                whileHover={{ scale: 1.01 }}
-                className="p-4 border rounded-lg hover-elevate cursor-pointer hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <h3 className="font-medium text-foreground">{product.name}</h3>
-                    <p className="text-xs text-muted-foreground mt-1">SKU: {product.sku}</p>
+            {/* Production Status Breakdown - Clickable Cards */}
+            <div className="p-4 border rounded-lg hover-elevate cursor-pointer hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300" onClick={() => {
+              setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
+              setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
+              setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
+              setProductionDetailsOpen(true);
+            }} data-testid="card-production-status">
+              <div className="space-y-3">
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="font-medium">In Production</span>
+                    <span className="text-yellow-600 font-bold">{liveStats?.productionStatusBreakdown?.inProduction || 0}%</span>
                   </div>
-                  <div className="text-right">
-                    <div className="text-lg font-semibold text-primary">{product.quantity}</div>
-                    <div className="text-xs px-2 py-1 rounded bg-secondary/50 text-secondary-foreground mt-1 w-fit ml-auto">
-                      {product.status}
-                    </div>
+                  <div className="w-full bg-secondary rounded-full h-2">
+                    <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.inProduction || 0}%`}}></div>
                   </div>
                 </div>
-              </motion.div>
-            ))}
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="font-medium">Quality Check</span>
+                    <span className="text-blue-600 font-bold">{liveStats?.productionStatusBreakdown?.qualityCheck || 0}%</span>
+                  </div>
+                  <div className="w-full bg-secondary rounded-full h-2">
+                    <div className="bg-blue-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.qualityCheck || 0}%`}}></div>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-sm mb-2">
+                    <span className="font-medium">Ready to Ship</span>
+                    <span className="text-green-600 font-bold">{liveStats?.productionStatusBreakdown?.readyToShip || 0}%</span>
+                  </div>
+                  <div className="w-full bg-secondary rounded-full h-2">
+                    <div className="bg-green-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.readyToShip || 0}%`}}></div>
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground mt-3 text-center">Click to view details and edit</p>
+            </div>
+
+            {/* Recent Products Section */}
+            <div>
+              <h3 className="text-sm font-semibold mb-2">Recent Products</h3>
+              {recentProducts.map((product) => (
+                <motion.div
+                  key={product.id}
+                  whileHover={{ scale: 1.01 }}
+                  className="p-3 border rounded-lg hover-elevate cursor-pointer hover:[animation:menu-zoom-glow_0.5s_ease-in-out] transition-all duration-300 mb-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <h3 className="font-medium text-foreground text-sm">{product.name}</h3>
+                      <p className="text-xs text-muted-foreground mt-1">SKU: {product.sku}</p>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lg font-semibold text-primary">{product.quantity}</div>
+                      <div className="text-xs px-2 py-1 rounded bg-secondary/50 text-secondary-foreground mt-1 w-fit ml-auto">
+                        {product.status}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </motion.div>
 
