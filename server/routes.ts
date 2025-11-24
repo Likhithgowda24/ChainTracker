@@ -1191,6 +1191,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         content
       );
 
+      // Create notification for supplier
+      try {
+        await storage.createNotification(
+          supplierId,
+          "message",
+          `New message from ${currentUser?.username || "Manufacturer"}`,
+          content,
+          {
+            senderId: req.user.userId,
+            senderName: currentUser?.username || "Manufacturer",
+            messageType: "supplier-chat"
+          }
+        );
+      } catch (notificationError) {
+        console.error("Failed to create notification:", notificationError);
+        // Don't fail the message send if notification fails
+      }
+
       res.json(message);
     } catch (error) {
       console.error("Send message error:", error);
@@ -1313,6 +1331,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         currentUser?.username || "Supplier",
         content
       );
+
+      // Create notification for manufacturer
+      try {
+        await storage.createNotification(
+          manufacturerId,
+          "message",
+          `New message from ${currentUser?.username || "Supplier"}`,
+          content,
+          {
+            senderId: req.user.userId,
+            senderName: currentUser?.username || "Supplier",
+            messageType: "manufacturer-chat"
+          }
+        );
+      } catch (notificationError) {
+        console.error("Failed to create notification:", notificationError);
+        // Don't fail the message send if notification fails
+      }
 
       res.json(message);
     } catch (error) {
