@@ -357,6 +357,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get manufacturer dashboard stats (live data)
   app.get("/api/manufacturer/stats", authMiddleware, async (req: any, res) => {
     try {
+      // Prevent caching for real-time updates
+      res.set("Cache-Control", "no-cache, no-store, must-revalidate");
+      res.set("Pragma", "no-cache");
+      res.set("Expires", "0");
+      
       if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
         return res.status(403).json({ error: "Only manufacturers can view stats" });
       }
@@ -817,6 +822,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get pending orders for manufacturer
   app.get("/api/manufacturer/pending-orders", authMiddleware, async (req: any, res) => {
     try {
+      // Prevent caching for real-time updates
+      res.set("Cache-Control", "no-cache, no-store, must-revalidate");
+      res.set("Pragma", "no-cache");
+      res.set("Expires", "0");
+      
       if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
         return res.status(403).json({ error: "Only manufacturers can view pending orders" });
       }
@@ -832,6 +842,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all orders for manufacturer
   app.get("/api/manufacturer/all-orders", authMiddleware, async (req: any, res) => {
     try {
+      // Prevent caching for real-time updates
+      res.set("Cache-Control", "no-cache, no-store, must-revalidate");
+      res.set("Pragma", "no-cache");
+      res.set("Expires", "0");
+      
       if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
         return res.status(403).json({ error: "Only manufacturers can view all orders" });
       }
