@@ -10,6 +10,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -42,6 +49,7 @@ interface ProductDetails {
 
 export default function ManufacturerOrders() {
   const [selectedOrder, setSelectedOrder] = useState<ManufacturerOrder | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<string>("");
   const { toast } = useToast();
 
   const { data: rawOrders = [], isLoading } = useQuery<any[]>({
@@ -64,15 +72,23 @@ export default function ManufacturerOrders() {
   }));
 
   const updateStatusMutation = useMutation({
-    mutationFn: async (orderId: string) => {
-      return await apiRequest("PATCH", `/api/orders/${orderId}/status`, { status: "in-transit" });
+    mutationFn: async ({ orderId, status }: { orderId: string; status: string }) => {
+      return await apiRequest("PATCH", `/api/orders/${orderId}/status`, { status });
     },
-    onSuccess: () => {
+    onSuccess: (_, { status }) => {
+      const statusLabels: Record<string, string> = {
+        "placed": "Placed",
+        "in-transit": "In-Transit",
+        "processing": "Processing",
+        "delivered": "Delivered",
+      };
       toast({
         title: "Success",
-        description: "Order status updated to In-Transit",
+        description: `Order status updated to ${statusLabels[status] || status}`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/all-orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/stats"] });
+      setSelectedStatus("");
       setSelectedOrder(null);
     },
     onError: (error: any) => {
@@ -307,17 +323,45 @@ export default function ManufacturerOrders() {
                 </div>
               </div>
 
-              {/* Update Status Button */}
+              {/* Update Status Section */}
               {selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled" && (
-                <Button
-                  onClick={() => updateStatusMutation.mutate(selectedOrder.orderId)}
-                  disabled={updateStatusMutation.isPending}
-                  className="w-full gap-2"
-                  data-testid="button-update-status"
-                >
-                  <Truck className="w-4 h-4" />
-                  {updateStatusMutation.isPending ? "Updating..." : "Mark as In-Transit"}
-                </Button>
+                <div className="space-y-3 border-t pt-4">
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground mb-2">Change Status</p>
+                    <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                      <SelectTrigger data-testid="select-order-status">
+                        <SelectValue placeholder="Select new status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {selectedOrder.status !== "placed" && (
+                          <SelectItem value="placed">Placed</SelectItem>
+                        )}
+                        {selectedOrder.status !== "in-transit" && (
+                          <SelectItem value="in-transit">In-Transit</SelectItem>
+                        )}
+                        {selectedOrder.status !== "processing" && (
+                          <SelectItem value="processing">Processing</SelectItem>
+                        )}
+                        {selectedOrder.status !== "delivered" && (
+                          <SelectItem value="delivered">Delivered</SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button
+                    onClick={() => {
+                      if (selectedStatus && selectedOrder) {
+                        updateStatusMutation.mutate({ orderId: selectedOrder.orderId, status: selectedStatus });
+                      }
+                    }}
+                    disabled={updateStatusMutation.isPending || !selectedStatus}
+                    className="w-full gap-2"
+                    data-testid="button-update-status"
+                  >
+                    <Truck className="w-4 h-4" />
+                    {updateStatusMutation.isPending ? "Updating..." : "Update Status"}
+                  </Button>
+                </div>
               )}
             </div>
           )}
