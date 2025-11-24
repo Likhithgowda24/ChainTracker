@@ -1,7 +1,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Package, Calendar, User, Mail, DollarSign, MapPin, Truck } from "lucide-react";
+import { Package, Calendar, User, Mail, DollarSign, MapPin, Truck, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,10 +26,23 @@ interface ManufacturerOrder {
   totalPrice: number;
   status: string;
   createdAt: string;
+  productId?: string;
+}
+
+interface ProductDetails {
+  id: string;
+  productId: string;
+  name: string;
+  description: string;
+  price: number;
+  category: string;
+  stock: number;
+  image: string;
 }
 
 export default function ManufacturerOrders() {
   const [selectedOrder, setSelectedOrder] = useState<ManufacturerOrder | null>(null);
+  const [pendingOrdersDialogOpen, setPendingOrdersDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const { data: rawOrders = [], isLoading } = useQuery<any[]>({
@@ -37,6 +50,12 @@ export default function ManufacturerOrders() {
     refetchInterval: 2000,
     staleTime: 0,
     gcTime: 0,
+  });
+
+  const { data: allProducts = [] } = useQuery<ProductDetails[]>({
+    queryKey: ["/api/products"],
+    refetchInterval: 5000,
+    staleTime: 0,
   });
 
   const orders = rawOrders.map((order) => ({
@@ -136,7 +155,11 @@ export default function ManufacturerOrders() {
           </CardContent>
         </Card>
 
-        <Card className="border border-primary/20 bg-background/50">
+        <Card 
+          className="border border-primary/20 bg-background/50 hover:border-primary/40 cursor-pointer transition-colors hover-elevate"
+          onClick={() => setPendingOrdersDialogOpen(true)}
+          data-testid="card-pending-orders"
+        >
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Pending
@@ -217,6 +240,63 @@ export default function ManufacturerOrders() {
           </div>
         )}
       </div>
+
+      {/* Pending Orders Dialog */}
+      <Dialog
+        open={pendingOrdersDialogOpen}
+        onOpenChange={setPendingOrdersDialogOpen}
+      >
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Pending Orders</DialogTitle>
+            <DialogDescription>
+              Products not yet updated to in-transit ({stats.pendingOrders} total)
+            </DialogDescription>
+          </DialogHeader>
+          {(() => {
+            const pendingOrdersData = orders.filter(o => o.status === "placed" || o.status === "pending" || o.status === "confirmed");
+            const pendingProductIds = new Set(pendingOrdersData.map(o => o.productId));
+            const pendingProducts = allProducts.filter(p => pendingProductIds.has(p.id) || pendingProductIds.has(p.productId));
+            
+            return pendingProducts.length === 0 ? (
+              <div className="text-center py-8">
+                <Package className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+                <p className="text-muted-foreground">No pending products</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+                {pendingProducts.map((product) => (
+                  <Card
+                    key={product.id}
+                    className="border border-primary/20 bg-background/50"
+                    data-testid={`card-pending-product-${product.id}`}
+                  >
+                    {product.image ? (
+                      <div className="relative h-40 bg-muted overflow-hidden">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="h-40 bg-secondary/20 flex items-center justify-center">
+                        <ImageIcon className="h-8 w-8 text-muted-foreground/50" />
+                      </div>
+                    )}
+                    <CardContent className="pt-4">
+                      <p className="font-semibold text-foreground line-clamp-2">{product.name}</p>
+                      <p className="text-sm text-muted-foreground mb-2 line-clamp-2">{product.category}</p>
+                      <p className="text-lg font-bold text-primary">₹{Number(product.price).toFixed(2)}</p>
+                      <p className="text-xs text-muted-foreground mt-1">Stock: {product.stock}</p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
 
       {/* Order Details Dialog */}
       <Dialog
