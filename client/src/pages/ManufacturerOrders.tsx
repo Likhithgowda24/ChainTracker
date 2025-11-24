@@ -34,7 +34,9 @@ export default function ManufacturerOrders() {
 
   const { data: rawOrders = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/manufacturer/all-orders"],
-    refetchInterval: 5000,
+    refetchInterval: 2000,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const orders = rawOrders.map((order) => ({

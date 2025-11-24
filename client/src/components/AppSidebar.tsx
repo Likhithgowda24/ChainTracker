@@ -105,7 +105,9 @@ export function AppSidebar() {
 
   const { data: rawOrders = [] } = useQuery<any[]>({
     queryKey: ["/api/manufacturer/all-orders"],
-    refetchInterval: 5000,
+    refetchInterval: 2000,
+    staleTime: 0,
+    gcTime: 0,
     enabled: userRole === "manufacturer" || userRole === "admin",
   });
 
