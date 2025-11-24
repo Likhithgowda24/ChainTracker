@@ -197,9 +197,9 @@ export default function Inventory() {
                       <td className="px-4 py-3 text-muted-foreground text-xs font-mono">{product.productId.slice(0, 12)}...</td>
                       <td className="px-4 py-3 font-medium">{product.name}</td>
                       <td className="px-4 py-3 text-muted-foreground">{product.category || "—"}</td>
-                      <td className="px-4 py-3 font-semibold text-primary">${product.price.toFixed(2)}</td>
+                      <td className="px-4 py-3 font-semibold text-primary">${typeof product.price === 'number' ? product.price.toFixed(2) : parseFloat(String(product.price)).toFixed(2)}</td>
                       <td className="px-4 py-3">
-                        <span className={product.stock > 0 ? "text-green-600 dark:text-green-400" : "text-destructive"}>
+                        <span className={typeof product.stock === 'number' && product.stock > 0 ? "text-green-600 dark:text-green-400" : "text-destructive"}>
                           {product.stock} units
                         </span>
                       </td>
