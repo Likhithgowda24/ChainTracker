@@ -24,7 +24,6 @@ import Wishlist from "@/pages/Wishlist";
 import Customers from "@/pages/Customers";
 import Retailers from "@/pages/Retailers";
 import Suppliers from "@/pages/Suppliers";
-import Manufacturers from "@/pages/Manufacturers";
 import ManufacturerOrders from "@/pages/ManufacturerOrders";
 import Analytics from "@/pages/Analytics";
 import Support from "@/pages/Support";
@@ -73,7 +72,6 @@ function Router() {
       <Route path="/customers" component={Customers} />
       <Route path="/retailers" component={Retailers} />
       <Route path="/suppliers" component={Suppliers} />
-      <Route path="/manufacturers" component={Manufacturers} />
       <Route path="/analytics" component={Analytics} />
       <Route path="/support" component={Support} />
       <Route path="/profile" component={Profile} />
