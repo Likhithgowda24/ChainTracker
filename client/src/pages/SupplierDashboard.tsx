@@ -133,13 +133,7 @@ export default function SupplierDashboard() {
             data-testid="card-pending-orders"
           />
         </motion.div>
-      </motion.div>
 
-      {/* Secondary Metrics */}
-      <motion.div
-        variants={containerVariants}
-        className="grid grid-cols-1 md:grid-cols-1 gap-4"
-      >
         <motion.div variants={itemVariants}>
           <QuickStatsCard
             title="Completed Deliveries"
