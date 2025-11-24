@@ -1075,6 +1075,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ============ SUPPLIERS ROUTES ============
+
+  // Get suppliers for manufacturer
+  app.get("/api/manufacturer/suppliers", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can view suppliers" });
+      }
+
+      const suppliers = await storage.getSuppliersByManufacturer(req.user.userId);
+      res.json(suppliers);
+    } catch (error) {
+      console.error("Suppliers fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch suppliers" });
+    }
+  });
+
+  // Add new supplier
+  app.post("/api/manufacturer/suppliers", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can add suppliers" });
+      }
+
+      const { name, email, phone, company, location } = req.body;
+
+      if (!name || !email) {
+        return res.status(400).json({ error: "Name and email are required" });
+      }
+
+      const supplier = await storage.addSupplier(req.user.userId, {
+        name,
+        email,
+        phone: phone || null,
+        company: company || null,
+        location: location || null,
+      });
+
+      res.json(supplier);
+    } catch (error) {
+      console.error("Add supplier error:", error);
+      res.status(500).json({ error: "Failed to add supplier" });
+    }
+  });
+
+  // Delete supplier
+  app.delete("/api/manufacturer/suppliers/:supplierId", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can delete suppliers" });
+      }
+
+      const supplierId = req.params.supplierId;
+      const manufacturerUser = await storage.getUser(req.user.userId);
+
+      if (!manufacturerUser || !manufacturerUser.bio) {
+        return res.status(400).json({ error: "No suppliers found" });
+      }
+
+      try {
+        const bio = JSON.parse(manufacturerUser.bio);
+        bio.suppliers = (bio.suppliers || []).filter((s: any) => s.id !== supplierId);
+        await storage.updateUser(req.user.userId, { bio: JSON.stringify(bio) });
+        res.json({ success: true });
+      } catch {
+        res.status(500).json({ error: "Failed to delete supplier" });
+      }
+    } catch (error) {
+      console.error("Delete supplier error:", error);
+      res.status(500).json({ error: "Failed to delete supplier" });
+    }
+  });
+
   // ============ ADDRESSES ROUTES ============
 
   // Get user's addresses

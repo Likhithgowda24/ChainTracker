@@ -69,6 +69,11 @@ export interface IStorage {
   createNotification(userId: string, type: string, title: string, message: string, payload?: any): Promise<any>;
   getNotificationsByUser(userId: string): Promise<any[]>;
   markNotificationAsRead(notificationId: string): Promise<any | undefined>;
+
+  // Suppliers
+  addSupplier(manufacturerId: string, supplier: any): Promise<any>;
+  getSuppliersByManufacturer(manufacturerId: string): Promise<any[]>;
+  deleteSupplier(supplierId: string): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -728,6 +733,52 @@ export class DbStorage implements IStorage {
     }
 
     return Array.from(retailerMap.values());
+  }
+
+  // Suppliers
+  async addSupplier(manufacturerId: string, supplier: any): Promise<any> {
+    const supplierId = randomUUID();
+    const manufacturerUser = await this.getUser(manufacturerId);
+    
+    if (!manufacturerUser) {
+      throw new Error("Manufacturer not found");
+    }
+
+    // Store suppliers in user's bio as JSON array
+    const bio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { suppliers: [] };
+    if (!bio.suppliers) bio.suppliers = [];
+
+    const newSupplier = {
+      id: supplierId,
+      ...supplier,
+      createdAt: new Date().toISOString(),
+    };
+
+    bio.suppliers.push(newSupplier);
+    await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+
+    return newSupplier;
+  }
+
+  async getSuppliersByManufacturer(manufacturerId: string): Promise<any[]> {
+    const manufacturerUser = await this.getUser(manufacturerId);
+    
+    if (!manufacturerUser || !manufacturerUser.bio) {
+      return [];
+    }
+
+    try {
+      const bio = JSON.parse(manufacturerUser.bio);
+      return bio.suppliers || [];
+    } catch {
+      return [];
+    }
+  }
+
+  async deleteSupplier(supplierId: string): Promise<void> {
+    // This is a simplified implementation. In production, you'd query all users
+    // For now, we'll just return since the actual deletion happens in routes
+    return;
   }
 }
 
