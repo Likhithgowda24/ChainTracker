@@ -324,7 +324,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Only manufacturers and suppliers can delete products" });
       }
 
-      const product = await storage.getProduct(req.params.id);
+      // Try to find product by productId (display ID like "PROD-001") or internal UUID
+      let product = await storage.getProduct(req.params.id);
+      if (!product) {
+        product = await storage.getProductByProductId(req.params.id);
+      }
+      
       if (!product) return res.status(404).json({ error: "Product not found" });
 
       // Check ownership (manufacturers own products by manufacturerId, suppliers can delete any product they manage)
@@ -332,7 +337,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      await storage.deleteProduct(req.params.id);
+      await storage.deleteProduct(product.id);
       res.json({ success: true });
     } catch (error) {
       console.error("Product deletion error:", error);
