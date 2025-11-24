@@ -80,7 +80,7 @@ export default function Analytics() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className="p-6" data-testid="card-total-revenue">
           <p className="text-sm text-muted-foreground mb-1">Total Revenue</p>
-          <p className="text-3xl font-bold">₹{totalRevenue.toFixed(2)}</p>
+          <p className="text-2xl font-bold truncate">₹{totalRevenue.toFixed(2)}</p>
           <p className="text-xs text-green-600 mt-1">↑ 12.5% from last month</p>
         </Card>
         <Card className="p-6" data-testid="card-active-shipments">
