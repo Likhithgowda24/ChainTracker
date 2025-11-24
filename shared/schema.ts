@@ -148,6 +148,17 @@ export const wishlist = pgTable("wishlist", {
   createdAt: timestamp("created_at").default(sql`now()`),
 });
 
+// Ratings table (customer ratings for products)
+export const ratings = pgTable("ratings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: varchar("order_id").notNull(),
+  productId: varchar("product_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  rating: integer("rating").notNull(),
+  review: text("review"),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -197,6 +208,14 @@ export const insertAddressSchema = createInsertSchema(addresses).pick({
   country: true,
 });
 
+export const insertRatingSchema = createInsertSchema(ratings).pick({
+  orderId: true,
+  productId: true,
+  userId: true,
+  rating: true,
+  review: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -210,3 +229,5 @@ export type Wishlist = typeof wishlist.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export type InsertWishlist = z.infer<typeof insertWishlistSchema>;
 export type InsertAddress = z.infer<typeof insertAddressSchema>;
+export type Rating = typeof ratings.$inferSelect;
+export type InsertRating = z.infer<typeof insertRatingSchema>;

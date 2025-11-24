@@ -466,6 +466,25 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  // Ratings
+  async createRating(rating: any): Promise<any> {
+    const id = randomUUID();
+    const newRating = { id, ...rating };
+    this.ratings.set(id, newRating);
+    return newRating;
+  }
+
+  async getRatingsByUser(userId: string): Promise<any[]> {
+    return Array.from(this.ratings.values()).filter(r => r.userId === userId);
+  }
+
+  async getAverageRating(): Promise<number> {
+    const allRatings = Array.from(this.ratings.values());
+    if (allRatings.length === 0) return 5;
+    const sum = allRatings.reduce((acc, r) => acc + r.rating, 0);
+    return sum / allRatings.length;
+  }
+
   // Wishlist
   async addToWishlist(userId: string, productId: string): Promise<Wishlist> {
     const result = await this.db.insert(wishlist).values({ userId, productId }).returning();
