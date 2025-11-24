@@ -1,11 +1,14 @@
-import { Users, Search, Plus, Mail, Phone, MapPin } from "lucide-react";
+import { Users, Search, Plus, Mail, Phone, MapPin, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface Supplier {
   id: string;
@@ -21,6 +24,15 @@ interface Supplier {
 
 export default function Suppliers() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    location: "",
+    status: "active",
+  });
+  const { toast } = useToast();
 
   // Fetch suppliers with aggressive polling for real-time updates
   const { data: suppliers = [], isLoading } = useQuery<Supplier[]>({
@@ -32,6 +44,22 @@ export default function Suppliers() {
     refetchOnReconnect: true,
     retry: 1,
     enabled: true,
+  });
+
+  // Add supplier mutation
+  const addSupplierMutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      return await apiRequest("POST", "/api/manufacturer/suppliers", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/suppliers"] });
+      setDialogOpen(false);
+      setFormData({ name: "", email: "", phone: "", location: "", status: "active" });
+      toast({ title: "Success", description: "Supplier added successfully!" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to add supplier", variant: "destructive" });
+    },
   });
 
   const filteredSuppliers = suppliers.filter((supplier) =>
@@ -88,6 +116,7 @@ export default function Suppliers() {
           />
         </div>
         <Button
+          onClick={() => setDialogOpen(true)}
           className="zoom-pop"
           size="sm"
           data-testid="button-add-supplier"
@@ -95,6 +124,89 @@ export default function Suppliers() {
           <Plus className="w-4 h-4 mr-2" />
           Add Supplier
         </Button>
+      </motion.div>
+
+      {/* Add Supplier Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="glowing-text">Add New Supplier</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium mb-1 block">Name</label>
+              <Input
+                placeholder="Supplier name"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="zoom-pop"
+                data-testid="input-supplier-name"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Email ID</label>
+              <Input
+                placeholder="supplier@example.com"
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="zoom-pop"
+                data-testid="input-supplier-email"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Phone</label>
+              <Input
+                placeholder="+1 (555) 000-0000"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                className="zoom-pop"
+                data-testid="input-supplier-phone"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Location</label>
+              <Input
+                placeholder="City, Country"
+                value={formData.location}
+                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                className="zoom-pop"
+                data-testid="input-supplier-location"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Status</label>
+              <select
+                value={formData.status}
+                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                className="w-full zoom-pop px-3 py-1.5 text-sm border border-input rounded-md bg-background text-foreground"
+                data-testid="select-supplier-status"
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <div className="flex gap-2 pt-4">
+              <Button
+                onClick={() => addSupplierMutation.mutate(formData)}
+                className="zoom-pop flex-1"
+                disabled={addSupplierMutation.isPending || !formData.name || !formData.email}
+                data-testid="button-submit-supplier"
+              >
+                {addSupplierMutation.isPending ? "Adding..." : "Add Supplier"}
+              </Button>
+              <Button
+                onClick={() => setDialogOpen(false)}
+                variant="outline"
+                className="zoom-pop flex-1"
+                data-testid="button-cancel-supplier"
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       </motion.div>
 
       {/* Suppliers Table */}
