@@ -152,8 +152,14 @@ export default function Suppliers() {
     enabled: isChatOpen && !!selectedSupplier?.id && selectedTab === "orders",
     queryFn: async () => {
       if (!selectedSupplier?.id) return [];
-      const response = await apiRequest("GET", `/api/manufacturer/supplier-orders/${selectedSupplier.id}`);
-      return response.json();
+      try {
+        const response = await apiRequest("GET", `/api/manufacturer/supplier-orders/${selectedSupplier.id}`);
+        const data = Array.isArray(response) ? response : await response.json();
+        return data || [];
+      } catch (error) {
+        console.error("Error fetching assigned orders:", error);
+        return [];
+      }
     },
     refetchInterval: 2000,
     staleTime: 0,
@@ -562,8 +568,8 @@ export default function Suppliers() {
                       </div>
                       <div className="text-xs space-y-1 text-muted-foreground">
                         <p><span className="font-semibold">Customer:</span> {order.customerName}</p>
-                        <p><span className="font-semibold">Qty:</span> {order.quantity} @ ₹{order.productPrice.toFixed(2)}</p>
-                        <p className="font-semibold text-primary">Total: ₹{order.totalPrice.toFixed(2)}</p>
+                        <p><span className="font-semibold">Qty:</span> {order.quantity} @ ₹{(typeof order.productPrice === 'number' ? order.productPrice : parseFloat(String(order.productPrice || 0))).toFixed(2)}</p>
+                        <p className="font-semibold text-primary">Total: ₹{(typeof order.totalPrice === 'number' ? order.totalPrice : parseFloat(String(order.totalPrice || 0))).toFixed(2)}</p>
                       </div>
                     </div>
                   ))}
