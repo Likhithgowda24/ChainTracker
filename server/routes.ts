@@ -517,7 +517,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const inactiveRetailers = retailers.filter(r => r.status === "inactive").length;
 
       // Calculate production metrics
-      const productionRate = totalProducts > 0 ? Math.min(100, Math.round((inStock / totalProducts) * 100)) : 0;
+      let productionRate = totalProducts > 0 ? Math.min(100, Math.round((inStock / totalProducts) * 100)) : 0;
       const onScheduleRate = activeOrders > 0 ? Math.round((inProgressOrders / activeOrders) * 100) : 0;
       const delayedRate = activeOrders > 0 ? Math.round((pendingOrders / activeOrders) * 100) : 0;
 
@@ -535,6 +535,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const bioData = JSON.parse(user.bio);
           if (bioData.productionStatus) {
             productionStatusBreakdown = bioData.productionStatus;
+            // Update production rate to match In Production percentage
+            productionRate = bioData.productionStatus.inProduction;
           } else {
             // Calculate from orders if no saved values
             const readyToShip = allOrders.filter(o => 
@@ -634,16 +636,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) return res.status(404).json({ error: "User not found" });
 
       // Update user with production status preferences
+      // Also update production rate to match inProduction percentage
       await storage.updateUser(req.user.userId, {
         bio: JSON.stringify({ 
           productionStatus: { inProduction, qualityCheck, readyToShip },
+          productionRate: inProduction,
           ...((user.bio ? JSON.parse(user.bio) : {}))
         })
       });
 
       res.json({
         success: true,
-        productionStatus: { inProduction, qualityCheck, readyToShip }
+        productionStatus: { inProduction, qualityCheck, readyToShip },
+        productionRate: inProduction
       });
     } catch (error) {
       console.error("Production status update error:", error);
