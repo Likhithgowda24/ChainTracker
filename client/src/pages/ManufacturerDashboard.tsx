@@ -35,18 +35,20 @@ export default function ManufacturerDashboard() {
   const [selectedStat, setSelectedStat] = useState<string | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
 
-  // Fetch live stats with polling every 5 seconds
+  // Fetch live stats with polling every 2 seconds for real-time updates
   const { data: liveStats, isLoading: statsLoading } = useQuery<ManufacturerStats>({
     queryKey: ["/api/manufacturer/stats"],
-    refetchInterval: 5000, // Poll every 5 seconds for live updates
-    staleTime: 2000, // Consider data stale after 2 seconds
+    refetchInterval: 2000, // Poll every 2 seconds for live updates
+    staleTime: 0, // Consider data stale immediately
+    gcTime: 0, // Don't cache data
   });
 
-  // Fetch pending orders with live polling
+  // Fetch pending orders with live polling every 2 seconds
   const { data: livePendingOrders = [] } = useQuery<any[]>({
     queryKey: ["/api/manufacturer/pending-orders"],
-    refetchInterval: 5000, // Poll every 5 seconds for live updates
-    staleTime: 2000, // Consider data stale after 2 seconds
+    refetchInterval: 2000, // Poll every 2 seconds for live updates
+    staleTime: 0, // Consider data stale immediately
+    gcTime: 0, // Don't cache data
   });
 
   const containerVariants = {
