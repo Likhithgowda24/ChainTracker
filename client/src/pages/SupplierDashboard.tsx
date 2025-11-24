@@ -10,13 +10,10 @@ import { useLocation } from "wouter";
 
 interface SupplierStats {
   totalInventory: number;
-  availableItems: number;
   lowStockItems: number;
   activeManufacturers: number;
   pendingOrders: number;
   completedDeliveries: number;
-  suppliesTotalRevenue: number;
-  averageDeliveryTime: number;
   topProducts: Array<{ name: string; units: number }>;
   topManufacturers: Array<{ name: string; orders: number }>;
 }
@@ -115,18 +112,6 @@ export default function SupplierDashboard() {
 
         <motion.div variants={itemVariants}>
           <QuickStatsCard
-            title="Available Items"
-            value={liveStats?.availableItems || 0}
-            icon={Package}
-            trend={8}
-            isLoading={statsLoading}
-            onClick={() => {}}
-            data-testid="card-available-items"
-          />
-        </motion.div>
-
-        <motion.div variants={itemVariants}>
-          <QuickStatsCard
             title="Active Manufacturers"
             value={liveStats?.activeManufacturers || 0}
             icon={Users}
@@ -153,7 +138,7 @@ export default function SupplierDashboard() {
       {/* Secondary Metrics */}
       <motion.div
         variants={containerVariants}
-        className="grid grid-cols-1 md:grid-cols-3 gap-4"
+        className="grid grid-cols-1 md:grid-cols-1 gap-4"
       >
         <motion.div variants={itemVariants}>
           <QuickStatsCard
@@ -164,30 +149,6 @@ export default function SupplierDashboard() {
             isLoading={statsLoading}
             onClick={() => {}}
             data-testid="card-completed-deliveries"
-          />
-        </motion.div>
-
-        <motion.div variants={itemVariants}>
-          <QuickStatsCard
-            title="Avg Delivery Time"
-            value={`${liveStats?.averageDeliveryTime || 0}h`}
-            icon={TrendingUp}
-            trend={-5}
-            isLoading={statsLoading}
-            onClick={() => {}}
-            data-testid="card-avg-delivery"
-          />
-        </motion.div>
-
-        <motion.div variants={itemVariants}>
-          <QuickStatsCard
-            title="Total Revenue"
-            value={`$${(liveStats?.suppliesTotalRevenue || 0).toLocaleString()}`}
-            icon={TrendingUp}
-            trend={15}
-            isLoading={statsLoading}
-            onClick={() => {}}
-            data-testid="card-revenue"
           />
         </motion.div>
       </motion.div>
