@@ -348,7 +348,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const ratingRecord = await storage.createRating({
-        customerId: req.user.userId,
+        userId: req.user.userId,
         productId,
         rating,
       });
