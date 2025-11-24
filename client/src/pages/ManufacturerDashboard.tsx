@@ -544,19 +544,21 @@ export default function ManufacturerDashboard() {
                             {order.status}
                           </span>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="mt-2 w-full text-xs"
-                          onClick={() => {
-                            setSelectedOrderForSending(order);
-                            setSendOrderDialogOpen(true);
-                          }}
-                          data-testid={`button-send-order-sidebar-${order.id}`}
-                        >
-                          <Send className="w-3 h-3 mr-1" />
-                          Send to Supplier
-                        </Button>
+                        {order.status === "in-transit" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="mt-2 w-full text-xs"
+                            onClick={() => {
+                              setSelectedOrderForSending(order);
+                              setSendOrderDialogOpen(true);
+                            }}
+                            data-testid={`button-send-order-sidebar-${order.id}`}
+                          >
+                            <Send className="w-3 h-3 mr-1" />
+                            Send to Supplier
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>
