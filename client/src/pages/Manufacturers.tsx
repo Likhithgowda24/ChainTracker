@@ -420,7 +420,7 @@ export default function Manufacturers() {
           <div className="flex-1 overflow-y-auto space-y-4 mb-4 border rounded-md p-4 bg-muted/10">
             {messages && messages.length > 0 ? (
               messages.map((message) => {
-                const isCurrentUser = message.senderEmail === localStorage.getItem("userEmail");
+                const isCurrentUser = message.senderEmail === localStorage.getItem("email");
                 return (
                   <motion.div
                     key={message.id}
@@ -451,25 +451,24 @@ export default function Manufacturers() {
             )}
           </div>
 
-            {/* Chat Input */}
-            <div className="flex gap-2">
-              <Input
-                placeholder="Type your message..."
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
-                className="text-sm h-9"
-                data-testid="input-chat-message"
-              />
-              <Button
-                onClick={handleSendMessage}
-                size="icon"
-                disabled={sendMessageMutation.isPending || !chatInput.trim()}
-                data-testid="button-send-message"
-              >
-                <Send className="w-4 h-4" />
-              </Button>
-            </div>
+          {/* Chat Input */}
+          <div className="flex gap-2">
+            <Input
+              placeholder="Type your message..."
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+              className="text-sm h-9"
+              data-testid="input-chat-message"
+            />
+            <Button
+              onClick={handleSendMessage}
+              size="icon"
+              disabled={sendMessageMutation.isPending || !chatInput.trim()}
+              data-testid="button-send-message"
+            >
+              <Send className="w-4 h-4" />
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
