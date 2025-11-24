@@ -92,10 +92,10 @@ export default function Dashboard() {
 
   const { data: pendingOrders = [] } = useQuery<any[]>({
     queryKey: ["/api/manufacturer/all-orders"],
-    enabled: !isCustomer,
     refetchInterval: 2000,
     staleTime: 0,
     gcTime: 0,
+    retry: false,
   });
 
   // Calculate filtered orders count (only orders with products that have images)
@@ -304,7 +304,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          {!isCustomer && (
+          {pendingOrders && pendingOrders.length > 0 && (
             <div>
               <h2 className="text-2xl font-semibold mb-4">Pending Orders</h2>
               {(() => {
