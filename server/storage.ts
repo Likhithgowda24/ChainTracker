@@ -74,6 +74,10 @@ export interface IStorage {
   addSupplier(manufacturerId: string, supplier: any): Promise<any>;
   getSuppliersByManufacturer(manufacturerId: string): Promise<any[]>;
   deleteSupplier(supplierId: string): Promise<void>;
+
+  // Supplier Chat
+  sendSupplierMessage(manufacturerId: string, supplierId: string, senderName: string, content: string): Promise<any>;
+  getSupplierChatMessages(manufacturerId: string, supplierId: string): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -779,6 +783,50 @@ export class DbStorage implements IStorage {
     // This is a simplified implementation. In production, you'd query all users
     // For now, we'll just return since the actual deletion happens in routes
     return;
+  }
+
+  // Supplier Chat
+  async sendSupplierMessage(manufacturerId: string, supplierId: string, senderName: string, content: string): Promise<any> {
+    const manufacturerUser = await this.getUser(manufacturerId);
+    
+    if (!manufacturerUser) {
+      throw new Error("Manufacturer not found");
+    }
+
+    const bio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { suppliers: [], chat: {} };
+    if (!bio.chat) bio.chat = {};
+    
+    const chatKey = `${supplierId}`;
+    if (!bio.chat[chatKey]) bio.chat[chatKey] = [];
+
+    const message = {
+      id: randomUUID(),
+      senderId: manufacturerId,
+      senderName,
+      content,
+      createdAt: new Date().toISOString(),
+    };
+
+    bio.chat[chatKey].push(message);
+    await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+
+    return message;
+  }
+
+  async getSupplierChatMessages(manufacturerId: string, supplierId: string): Promise<any[]> {
+    const manufacturerUser = await this.getUser(manufacturerId);
+    
+    if (!manufacturerUser || !manufacturerUser.bio) {
+      return [];
+    }
+
+    try {
+      const bio = JSON.parse(manufacturerUser.bio);
+      const chatKey = `${supplierId}`;
+      return bio.chat?.[chatKey] || [];
+    } catch {
+      return [];
+    }
   }
 }
 

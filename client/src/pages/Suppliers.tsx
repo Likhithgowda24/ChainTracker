@@ -264,16 +264,39 @@ export default function Suppliers() {
                         {supplier.location || "—"}
                       </td>
                       <td className="px-4 py-3">
-                        <Button
-                          onClick={() => deleteSupplierMutation.mutate(supplier.id)}
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                          data-testid={`button-delete-${supplier.id}`}
-                          disabled={deleteSupplierMutation.isPending}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                data-testid={`button-menu-${supplier.id}`}
+                              >
+                                <MoreVertical className="w-4 h-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setSelectedSupplier(supplier);
+                                  setIsChatOpen(true);
+                                  setChatMessages(messages);
+                                }}
+                                data-testid={`menu-contact-${supplier.id}`}
+                              >
+                                Contact
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => deleteSupplierMutation.mutate(supplier.id)}
+                                className="text-destructive"
+                                data-testid={`menu-delete-${supplier.id}`}
+                              >
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
                       </td>
                     </motion.tr>
                   ))
@@ -380,6 +403,60 @@ export default function Suppliers() {
                 {addSupplierMutation.isPending ? "Adding..." : "Add Supplier"}
               </Button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Chat Dialog */}
+      <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
+        <DialogContent className="max-w-md h-96 flex flex-col">
+          <DialogHeader>
+            <DialogTitle>Chat with {selectedSupplier?.name}</DialogTitle>
+          </DialogHeader>
+          
+          {/* Messages Area */}
+          <div className="flex-1 overflow-y-auto space-y-3 mb-4 border rounded-md p-3 bg-muted/20">
+            {messages && messages.length > 0 ? (
+              messages.map((msg) => (
+                <div key={msg.id} className="text-sm space-y-1">
+                  <p className="font-medium text-xs text-muted-foreground">{msg.senderName}</p>
+                  <p className="bg-card p-2 rounded text-sm">{msg.content}</p>
+                </div>
+              ))
+            ) : (
+              <p className="text-xs text-muted-foreground text-center py-4">
+                No messages yet. Start a conversation!
+              </p>
+            )}
+          </div>
+
+          {/* Message Input */}
+          <div className="flex gap-2 items-end">
+            <Input
+              placeholder="Type your message..."
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && chatInput.trim()) {
+                  sendMessageMutation.mutate(chatInput);
+                }
+              }}
+              className="text-sm h-8 flex-1"
+              data-testid="input-chat-message"
+            />
+            <Button
+              onClick={() => {
+                if (chatInput.trim()) {
+                  sendMessageMutation.mutate(chatInput);
+                }
+              }}
+              size="icon"
+              className="h-8 w-8"
+              disabled={sendMessageMutation.isPending || !chatInput.trim()}
+              data-testid="button-send-message"
+            >
+              <Send className="w-4 h-4" />
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
