@@ -77,6 +77,7 @@ export class MemStorage implements IStorage {
   private products: Map<string, Product> = new Map();
   private orders: Map<string, Order> = new Map();
   private addresses: Map<string, Address> = new Map();
+  private ratings: Map<string, any> = new Map();
 
   // Users
   async getUser(id: string): Promise<User | undefined> {
@@ -479,10 +480,11 @@ export class DbStorage implements IStorage {
   }
 
   async getAverageRating(): Promise<number> {
+    if (!this.ratings) return 0;
     const allRatings = Array.from(this.ratings.values());
     if (allRatings.length === 0) return 0;
     const sum = allRatings.reduce((acc, r) => acc + r.rating, 0);
-    return sum / allRatings.length;
+    return Number((sum / allRatings.length).toFixed(1));
   }
 
   // Wishlist
