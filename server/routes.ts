@@ -530,15 +530,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Try to get saved production status from user bio
       const user = await storage.getUser(req.user.userId);
+      console.log("📋 User bio data:", user?.bio);
+      
       if (user && user.bio) {
         try {
           const bioData = JSON.parse(user.bio);
+          console.log("✅ Parsed bio data:", bioData);
+          
           if (bioData.productionStatus) {
             productionStatusBreakdown = bioData.productionStatus;
-            // Update production rate to match In Production percentage
             productionRate = bioData.productionStatus.inProduction;
+            console.log("🎯 Using saved production status:", productionStatusBreakdown);
           } else {
             // Calculate from orders if no saved values
+            console.log("⚠️ No saved production status, calculating from orders");
             const readyToShip = allOrders.filter(o => 
               manufacturerOrderIds.has(o.id) && o.status === "delivered"
             ).length;
@@ -554,6 +559,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             };
           }
         } catch (e) {
+          console.error("❌ Failed to parse bio data:", e);
           // If bio is not valid JSON, calculate from orders
           const readyToShip = allOrders.filter(o => 
             manufacturerOrderIds.has(o.id) && o.status === "delivered"
@@ -569,6 +575,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             readyToShip: totalAllOrders > 0 ? Math.round((readyToShip / totalAllOrders) * 100) : 0,
           };
         }
+      } else {
+        console.log("⚠️ User not found or no bio data");
       }
 
       // Top products (by stock)
@@ -630,20 +638,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Values must be between 0-100" });
       }
 
-      // Store in user metadata/preferences (you can extend user schema to include this)
-      // For now, we'll store it as JSON in a userPreferences field
       const user = await storage.getUser(req.user.userId);
       if (!user) return res.status(404).json({ error: "User not found" });
 
+      // Parse existing bio data to preserve any other data
+      let existingBioData = {};
+      if (user.bio) {
+        try {
+          existingBioData = JSON.parse(user.bio);
+        } catch (e) {
+          existingBioData = {};
+        }
+      }
+
+      // Create new bio data with production status
+      const newBioData = {
+        ...existingBioData,
+        productionStatus: { inProduction, qualityCheck, readyToShip },
+        productionRate: inProduction,
+      };
+
+      console.log("🔄 Saving production status for user:", req.user.userId);
+      console.log("📊 Production status data:", newBioData.productionStatus);
+
       // Update user with production status preferences
-      // Also update production rate to match inProduction percentage
-      await storage.updateUser(req.user.userId, {
-        bio: JSON.stringify({ 
-          productionStatus: { inProduction, qualityCheck, readyToShip },
-          productionRate: inProduction,
-          ...((user.bio ? JSON.parse(user.bio) : {}))
-        })
+      const updatedUser = await storage.updateUser(req.user.userId, {
+        bio: JSON.stringify(newBioData)
       });
+
+      console.log("✅ Production status saved. New bio:", updatedUser?.bio);
 
       res.json({
         success: true,
