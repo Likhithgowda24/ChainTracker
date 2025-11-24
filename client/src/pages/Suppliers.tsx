@@ -97,7 +97,7 @@ export default function Suppliers() {
         </Button>
       </motion.div>
 
-      {/* Suppliers Grid */}
+      {/* Suppliers Table */}
       {isLoading ? (
         <motion.div variants={itemVariants} className="text-center py-8">
           <p className="text-muted-foreground">Loading suppliers...</p>
@@ -109,85 +109,86 @@ export default function Suppliers() {
           </p>
         </motion.div>
       ) : (
-        <motion.div
-          variants={containerVariants}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-        >
-          {filteredSuppliers.map((supplier) => (
-            <motion.div key={supplier.id} variants={itemVariants}>
-              <Card className="p-4 glowing-border h-full flex flex-col">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-gold-500 flex items-center justify-center">
-                      <span className="text-white font-bold text-sm">
-                        {supplier.name.charAt(0).toUpperCase()}
-                      </span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-sm glowing-text truncate">
-                        {supplier.name}
-                      </h3>
-                      <Badge
-                        variant={supplier.status === "active" ? "default" : "secondary"}
-                        className="text-xs mt-1"
-                      >
-                        {supplier.status}
-                      </Badge>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 text-xs text-muted-foreground flex-1">
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-3 h-3" />
-                    <span className="truncate">{supplier.email}</span>
-                  </div>
-                  {supplier.phone && (
-                    <div className="flex items-center gap-2">
-                      <Phone className="w-3 h-3" />
-                      <span>{supplier.phone}</span>
-                    </div>
-                  )}
-                  {supplier.location && (
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-3 h-3" />
-                      <span>{supplier.location}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 py-3 border-t border-border mt-3">
-                  <div className="text-center">
-                    <div className="font-bold text-sm glowing-text">
-                      {supplier.productsSupplied}
-                    </div>
-                    <div className="text-xs text-muted-foreground">Products</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="font-bold text-sm glowing-text">
-                      {supplier.totalOrders}
-                    </div>
-                    <div className="text-xs text-muted-foreground">Orders</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="font-bold text-sm glowing-text">
-                      {supplier.rating}
-                    </div>
-                    <div className="text-xs text-muted-foreground">Rating</div>
-                  </div>
-                </div>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full zoom-pop mt-3"
-                  data-testid={`button-view-supplier-${supplier.id}`}
-                >
-                  View Details
-                </Button>
-              </Card>
-            </motion.div>
-          ))}
+        <motion.div variants={itemVariants}>
+          <Card className="glowing-border overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-muted/50">
+                    <th className="px-4 py-3 text-left font-semibold glowing-text">Sl.No.</th>
+                    <th className="px-4 py-3 text-left font-semibold glowing-text">Name</th>
+                    <th className="px-4 py-3 text-left font-semibold glowing-text">Email ID</th>
+                    <th className="px-4 py-3 text-left font-semibold glowing-text">Phone</th>
+                    <th className="px-4 py-3 text-left font-semibold glowing-text">Location</th>
+                    <th className="px-4 py-3 text-center font-semibold glowing-text">Status</th>
+                    <th className="px-4 py-3 text-center font-semibold glowing-text">Products</th>
+                    <th className="px-4 py-3 text-center font-semibold glowing-text">Orders</th>
+                    <th className="px-4 py-3 text-center font-semibold glowing-text">Rating</th>
+                    <th className="px-4 py-3 text-center font-semibold glowing-text">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredSuppliers.map((supplier, index) => (
+                    <tr
+                      key={supplier.id}
+                      className="border-b border-border hover:bg-muted/30 transition-colors"
+                      data-testid={`row-supplier-${supplier.id}`}
+                    >
+                      <td className="px-4 py-3 font-medium text-foreground">
+                        {index + 1}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-gold-500 flex items-center justify-center flex-shrink-0">
+                            <span className="text-white font-bold text-xs">
+                              {supplier.name.charAt(0).toUpperCase()}
+                            </span>
+                          </div>
+                          <span className="font-medium truncate">{supplier.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground truncate">
+                        {supplier.email}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {supplier.phone || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {supplier.location || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <Badge
+                          variant={supplier.status === "active" ? "default" : "secondary"}
+                          className="text-xs"
+                        >
+                          {supplier.status}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3 text-center font-semibold glowing-text">
+                        {supplier.productsSupplied}
+                      </td>
+                      <td className="px-4 py-3 text-center font-semibold glowing-text">
+                        {supplier.totalOrders}
+                      </td>
+                      <td className="px-4 py-3 text-center font-semibold glowing-text">
+                        {supplier.rating}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="zoom-pop text-xs h-7"
+                          data-testid={`button-view-supplier-${supplier.id}`}
+                        >
+                          View
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
         </motion.div>
       )}
     </motion.div>
