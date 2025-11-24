@@ -1154,23 +1154,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get chat messages with a supplier (from both perspectives)
   app.get("/api/supplier/chat", authMiddleware, async (req: any, res) => {
     try {
-      const supplierId = req.query.supplierId;
-      if (!supplierId) {
-        return res.status(400).json({ error: "Supplier ID required" });
+      const supplierEmail = req.query.supplierEmail;
+      if (!supplierEmail) {
+        return res.status(400).json({ error: "Supplier email required" });
       }
 
       let messages = [];
 
       if (req.user.role === "manufacturer" || req.user.role === "admin") {
-        // Manufacturer viewing supplier chat
-        messages = await storage.getSupplierChatMessages(req.user.userId, supplierId);
+        // Manufacturer viewing supplier chat - use email as key
+        const manufacturerUser = await storage.getUser(req.user.userId);
+        if (manufacturerUser?.bio) {
+          try {
+            const bio = JSON.parse(manufacturerUser.bio);
+            messages = bio.chat?.[supplierEmail] || [];
+          } catch {
+            messages = [];
+          }
+        }
       } else if (req.user.role === "supplier") {
-        // Supplier viewing manufacturer chat
+        // Supplier viewing manufacturer chat - use manufacturer email as key
         const supplierUser = await storage.getUser(req.user.userId);
         if (supplierUser?.bio) {
           try {
             const bio = JSON.parse(supplierUser.bio);
-            messages = bio.supplierChat?.[supplierId] || [];
+            messages = bio.supplierChat?.[supplierEmail] || [];
           } catch {
             messages = [];
           }
@@ -1193,36 +1201,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Only manufacturers can send supplier messages" });
       }
 
-      const { supplierId, content } = req.body;
+      const { supplierEmail, content } = req.body;
 
-      if (!supplierId || !content) {
-        return res.status(400).json({ error: "Supplier ID and content required" });
+      if (!supplierEmail || !content) {
+        return res.status(400).json({ error: "Supplier email and content required" });
       }
 
       const currentUser = await storage.getUser(req.user.userId);
-      const message = await storage.sendSupplierMessage(
-        req.user.userId,
-        supplierId,
-        currentUser?.username || "Manufacturer",
-        content
-      );
+      
+      // Send message - use email as identifier
+      const message = {
+        id: randomUUID(),
+        senderId: req.user.userId,
+        senderName: currentUser?.username || "Manufacturer",
+        senderEmail: currentUser?.email,
+        content,
+        createdAt: new Date().toISOString(),
+      };
 
-      // Create notification for supplier
+      // Store in manufacturer's bio
+      const manufacturerUser = await storage.getUser(req.user.userId);
+      if (manufacturerUser) {
+        const manufacturerBio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { chat: {} };
+        if (!manufacturerBio.chat) manufacturerBio.chat = {};
+        if (!manufacturerBio.chat[supplierEmail]) manufacturerBio.chat[supplierEmail] = [];
+        manufacturerBio.chat[supplierEmail].push(message);
+        await storage.updateUser(req.user.userId, { bio: JSON.stringify(manufacturerBio) });
+      }
+
+      // Try to send notification if supplier exists in system
       try {
-        await storage.createNotification(
-          supplierId,
-          "message",
-          `New message from ${currentUser?.username || "Manufacturer"}`,
-          content,
-          {
-            senderId: req.user.userId,
-            senderName: currentUser?.username || "Manufacturer",
-            messageType: "supplier-chat"
-          }
-        );
-      } catch (notificationError) {
-        console.error("Failed to create notification:", notificationError);
-        // Don't fail the message send if notification fails
+        const supplierUser = await storage.getUserByEmail(supplierEmail);
+        if (supplierUser) {
+          // Store in supplier's bio too
+          const supplierBio = supplierUser.bio ? JSON.parse(supplierUser.bio) : { supplierChat: {} };
+          if (!supplierBio.supplierChat) supplierBio.supplierChat = {};
+          if (!supplierBio.supplierChat[currentUser?.email]) supplierBio.supplierChat[currentUser?.email] = [];
+          supplierBio.supplierChat[currentUser?.email].push(message);
+          await storage.updateUser(supplierUser.id, { bio: JSON.stringify(supplierBio) });
+
+          // Create notification
+          await storage.createNotification(
+            supplierUser.id,
+            "message",
+            `New message from ${currentUser?.username || "Manufacturer"}`,
+            content,
+            {
+              senderId: req.user.userId,
+              senderName: currentUser?.username || "Manufacturer",
+              messageType: "supplier-chat"
+            }
+          );
+        }
+      } catch (error) {
+        console.error("Failed to deliver to supplier:", error);
+        // Don't fail if supplier not in system
       }
 
       res.json(message);
