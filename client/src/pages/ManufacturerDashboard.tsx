@@ -45,15 +45,6 @@ export default function ManufacturerDashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
-  // Sync local state with liveStats when data arrives
-  useEffect(() => {
-    if (liveStats?.productionStatusBreakdown) {
-      setInProduction(liveStats.productionStatusBreakdown.inProduction || 0);
-      setQualityCheck(liveStats.productionStatusBreakdown.qualityCheck || 0);
-      setReadyToShip(liveStats.productionStatusBreakdown.readyToShip || 0);
-    }
-  }, [liveStats?.productionStatusBreakdown?.inProduction, liveStats?.productionStatusBreakdown?.qualityCheck, liveStats?.productionStatusBreakdown?.readyToShip]);
-
   // Fetch live stats with aggressive polling for real-time updates
   const { data: liveStats, isLoading: statsLoading } = useQuery<ManufacturerStats>({
     queryKey: ["/api/manufacturer/stats"],
@@ -77,6 +68,15 @@ export default function ManufacturerDashboard() {
     retry: 1, // Retry once on failure
     enabled: true, // Always enabled
   });
+
+  // Sync local state with liveStats when data arrives
+  useEffect(() => {
+    if (liveStats?.productionStatusBreakdown) {
+      setInProduction(liveStats.productionStatusBreakdown.inProduction || 0);
+      setQualityCheck(liveStats.productionStatusBreakdown.qualityCheck || 0);
+      setReadyToShip(liveStats.productionStatusBreakdown.readyToShip || 0);
+    }
+  }, [liveStats]);
 
   // Update production status mutation
   const updateProductionStatusMutation = useMutation({
