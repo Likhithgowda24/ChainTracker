@@ -83,7 +83,7 @@ export default function ManufacturerDashboard() {
     },
     { 
       title: "Active Orders", 
-      value: liveStats?.activeOrders?.toString() || "0", 
+      value: (Array.isArray(livePendingOrders) ? livePendingOrders.filter(o => o.status === "placed").length : 0).toString(), 
       icon: TrendingUp, 
       trend: { value: 8.2, isPositive: true },
       onClick: () => {
@@ -154,7 +154,6 @@ export default function ManufacturerDashboard() {
         );
       case "Active Orders":
         const pendingCount = Array.isArray(livePendingOrders) ? livePendingOrders.filter(o => o.status === "placed").length : 0;
-        const inProgressCount = liveStats?.inProgressOrders || 0;
         
         return (
           <div className="space-y-4 max-h-[70vh] overflow-y-auto">
@@ -165,7 +164,7 @@ export default function ManufacturerDashboard() {
               </div>
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">In Progress</p>
-                <p className="text-2xl font-bold text-blue-600">{inProgressCount}</p>
+                <p className="text-2xl font-bold text-blue-600">{pendingCount}</p>
               </div>
             </div>
             <div className="space-y-2 border-t pt-4">
