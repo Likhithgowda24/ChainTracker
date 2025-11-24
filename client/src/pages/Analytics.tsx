@@ -2,7 +2,6 @@ import { AnalyticsChart } from "@/components/AnalyticsChart";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
 
 // Format quantity with k, L, M suffix
 function formatQuantity(amount: number): string {
@@ -91,14 +90,12 @@ export default function Analytics() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Link href="/orders">
-          <Card className="p-6 bg-gradient-to-br from-purple-900/20 to-pink-900/20 border-purple-500/30 cursor-pointer hover:shadow-lg hover:border-purple-400/50 transition-all" data-testid="card-total-revenue">
-            <p className="text-sm text-muted-foreground mb-2">Total Revenue</p>
-            <p className="text-3xl font-bold text-white mb-1">{formatQuantity(totalRevenue)}</p>
-            {analyticsData && <p className="text-xs text-gray-400">({totalRevenue})</p>}
-            <p className="text-xs text-green-600 mt-2">↑ 12.5% from last month</p>
-          </Card>
-        </Link>
+        <Card className="p-6 bg-gradient-to-br from-purple-900/20 to-pink-900/20 border-purple-500/30" data-testid="card-total-revenue">
+          <p className="text-sm text-muted-foreground mb-2">Total Revenue</p>
+          <p className="text-3xl font-bold text-white mb-1">{formatQuantity(totalRevenue)}</p>
+          {analyticsData && <p className="text-xs text-gray-400">({totalRevenue})</p>}
+          <p className="text-xs text-green-600 mt-2">↑ 12.5% from last month</p>
+        </Card>
         <Card className="p-6" data-testid="card-active-shipments">
           <p className="text-sm text-muted-foreground mb-1">Active Shipments</p>
           <p className="text-3xl font-bold">{activeShipments.toLocaleString()}</p>
