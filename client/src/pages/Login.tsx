@@ -175,136 +175,100 @@ export default function Login() {
             {mode === "signup" && (
               <div className="space-y-1">
                 <Label htmlFor="username" className="text-xs">Username</Label>
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                >
-                  <Input
-                    id="username"
-                    placeholder="Username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    disabled={isLoading}
-                    className="text-sm h-8 hover:border-primary/50 transition-colors"
-                    data-testid="input-username"
-                    required={mode === "signup"}
-                  />
-                </motion.div>
+                <Input
+                  id="username"
+                  placeholder="Username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  disabled={isLoading}
+                  className="zoom-pop text-sm h-8"
+                  data-testid="input-username"
+                  required={mode === "signup"}
+                />
               </div>
             )}
 
             <div className="space-y-1">
               <Label htmlFor="email" className="text-xs">Email</Label>
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-              >
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="example@gmail.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading}
-                  className="text-sm h-8 hover:border-primary/50 transition-colors"
-                  data-testid="input-email"
-                  required
-                />
-              </motion.div>
+              <Input
+                id="email"
+                type="email"
+                placeholder="example@gmail.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+                className="zoom-pop text-sm h-8"
+                data-testid="input-email"
+                required
+              />
             </div>
 
             <div className="space-y-1">
               <Label htmlFor="password" className="text-xs">Password</Label>
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-              >
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Enter password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isLoading}
-                  className="text-sm h-8 hover:border-primary/50 transition-colors"
-                  data-testid="input-password"
-                  required
-                />
-              </motion.div>
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+                className="zoom-pop text-sm h-8"
+                data-testid="input-password"
+                required
+              />
             </div>
 
             {mode === "signup" && (
               <>
                 <div className="space-y-1">
                   <Label htmlFor="confirmPassword" className="text-xs">Confirm Password</Label>
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                  >
-                    <Input
-                      id="confirmPassword"
-                      type="password"
-                      placeholder="Confirm password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      disabled={isLoading}
-                      className="text-sm h-8 hover:border-primary/50 transition-colors"
-                      data-testid="input-confirm-password"
-                      required
-                    />
-                  </motion.div>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    placeholder="Confirm password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    disabled={isLoading}
+                    className="zoom-pop text-sm h-8"
+                    data-testid="input-confirm-password"
+                    required
+                  />
                 </div>
 
                 <div className="space-y-1">
                   <Label htmlFor="role" className="text-xs">Role</Label>
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
+                  <select 
+                    id="role"
+                    value={role} 
+                    onChange={(e) => setRole(e.target.value as any)}
+                    disabled={isLoading}
+                    className="zoom-pop w-full px-3 py-1 text-sm border border-input rounded-md bg-background text-foreground h-8 cursor-pointer"
+                    data-testid="select-role"
                   >
-                    <select 
-                      id="role"
-                      value={role} 
-                      onChange={(e) => setRole(e.target.value as any)}
-                      disabled={isLoading}
-                      className="w-full px-3 py-1 text-sm border border-input rounded-md bg-background text-foreground h-8 cursor-pointer hover:border-primary/50 transition-colors"
-                      data-testid="select-role"
-                    >
-                      <option value="customer">Customer</option>
-                      <option value="manufacturer">Manufacturer</option>
-                      <option value="retailer">Retailer</option>
-                      <option value="supplier">Supplier</option>
-                      <option value="admin">Admin</option>
-                    </select>
-                  </motion.div>
+                    <option value="customer">Customer</option>
+                    <option value="manufacturer">Manufacturer</option>
+                    <option value="retailer">Retailer</option>
+                    <option value="supplier">Supplier</option>
+                    <option value="admin">Admin</option>
+                  </select>
                 </div>
               </>
             )}
 
             {error && <p className="text-xs text-destructive bg-destructive/10 p-1 rounded">{error}</p>}
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
+            <Button
+              type="submit"
+              className="w-full zoom-pop font-semibold text-sm"
+              size="sm"
+              disabled={isLoading}
+              data-testid={mode === "login" ? "button-login" : "button-signup"}
             >
-              <Button
-                type="submit"
-                className="w-full font-semibold text-sm"
-                size="sm"
-                disabled={isLoading}
-                data-testid={mode === "login" ? "button-login" : "button-signup"}
-              >
-                {isLoading 
-                  ? (mode === "login" ? "Logging in..." : "Creating...") 
-                  : (mode === "login" ? "Login" : "Create Account")
-                }
-              </Button>
-            </motion.div>
+              {isLoading 
+                ? (mode === "login" ? "Logging in..." : "Creating...") 
+                : (mode === "login" ? "Login" : "Create Account")
+              }
+            </Button>
           </form>
 
           <div className="text-center text-xs text-muted-foreground mt-2">
