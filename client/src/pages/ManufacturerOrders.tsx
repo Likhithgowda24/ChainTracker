@@ -155,18 +155,14 @@ export default function ManufacturerOrders() {
           </CardContent>
         </Card>
 
-        <Card 
-          className="border border-primary/20 bg-background/50 hover:border-primary/40 cursor-pointer transition-colors hover-elevate"
-          onClick={() => setPendingOrdersDialogOpen(true)}
-          data-testid="card-pending-orders"
-        >
+        <Card className="border border-primary/20 bg-background/50">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Pending
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-yellow-600">{stats.pendingOrders}</div>
+            <div className="text-3xl font-bold glowing-text">{stats.pendingOrders}</div>
           </CardContent>
         </Card>
       </div>
