@@ -12,6 +12,10 @@ interface Manufacturer {
   email: string;
   phone?: string;
   company?: string;
+  location?: string;
+  address?: string;
+  createdAt?: string;
+  status?: string;
 }
 
 export default function Manufacturers() {
@@ -90,6 +94,10 @@ export default function Manufacturers() {
                     <th className="px-4 py-3 text-left text-sm font-semibold">Email</th>
                     <th className="px-4 py-3 text-left text-sm font-semibold">Phone</th>
                     <th className="px-4 py-3 text-left text-sm font-semibold">Company</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Location</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Address</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Joined Date</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -121,6 +129,24 @@ export default function Manufacturers() {
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">
                         {mfg.company || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-muted-foreground">
+                        {mfg.location || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-muted-foreground">
+                        {mfg.address || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-muted-foreground">
+                        {mfg.createdAt ? new Date(mfg.createdAt).toLocaleDateString() : "—"}
+                      </td>
+                      <td className="px-4 py-3 text-sm">
+                        <span className={`inline-block px-2 py-1 rounded-md text-xs font-semibold ${
+                          mfg.status === "active" 
+                            ? "bg-green-500/20 text-green-700 dark:text-green-400" 
+                            : "bg-gray-500/20 text-gray-700 dark:text-gray-400"
+                        }`}>
+                          {mfg.status ? mfg.status.charAt(0).toUpperCase() + mfg.status.slice(1) : "Active"}
+                        </span>
                       </td>
                     </motion.tr>
                   ))}

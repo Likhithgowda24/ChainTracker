@@ -1211,20 +1211,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const allUsers = await storage.listAllUsers?.() || [];
       const manufacturers = allUsers
         .filter((user: any) => user.role === "manufacturer")
-        .map((user: any) => ({
-          id: user.id,
-          username: user.username,
-          email: user.email,
-          phone: user.phone || null,
-          company: user.bio ? (() => {
+        .map((user: any) => {
+          let bioData = { company: null, location: null, address: null };
+          if (user.bio) {
             try {
-              const bio = JSON.parse(user.bio);
-              return bio.company || null;
+              bioData = JSON.parse(user.bio);
             } catch {
-              return null;
+              // Keep default bioData on parse error
             }
-          })() : null,
-        }));
+          }
+          return {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            phone: user.phone || null,
+            company: bioData.company || null,
+            location: bioData.location || null,
+            address: bioData.address || null,
+            createdAt: user.createdAt,
+            status: "active",
+          };
+        });
 
       res.json(manufacturers);
     } catch (error) {
