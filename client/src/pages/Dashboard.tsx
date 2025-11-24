@@ -304,74 +304,62 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <div>
-            <h2 className="text-2xl font-semibold mb-4">Pending Orders</h2>
-            {(() => {
-              const placedOrders = Array.isArray(pendingOrders) ? pendingOrders.filter(o => o.status === "placed") : [];
-              return placedOrders.length === 0 ? (
-                <Card className="border border-primary/20 bg-background/50">
-                  <CardContent className="pt-8 pb-8 text-center">
-                    <Package className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                    <p className="text-muted-foreground">No pending orders</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="space-y-3">
-                  {placedOrders.slice(0, 5).map((order) => (
-                    <Card
-                      key={order.id}
-                      className="border border-primary/20 bg-background/50 hover:border-primary/40 cursor-pointer transition-colors hover-elevate"
-                      onClick={() => setSelectedOrder(order)}
-                      data-testid={`card-pending-order-${order.id}`}
-                    >
-                      <CardContent className="pt-4">
-                        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-                          {/* Order ID & Product */}
-                          <div className="md:col-span-2">
-                            <p className="text-xs font-semibold text-muted-foreground mb-1">Order</p>
-                            <p className="font-medium text-foreground">{order.orderId}</p>
-                            <p className="text-sm text-primary mt-1">{order.productName}</p>
-                          </div>
-
-                          {/* Customer Info */}
+          <div className="bg-yellow-500/5 border border-yellow-500/20 rounded-lg p-6">
+            <h2 className="text-2xl font-semibold mb-4">Pending Orders {pendingOrders && pendingOrders.filter(o => o.status === "placed").length > 0 && `(${pendingOrders.filter(o => o.status === "placed").length})`}</h2>
+            {Array.isArray(pendingOrders) && pendingOrders.length > 0 ? (
+              <div className="space-y-3">
+                {pendingOrders.filter(o => o.status === "placed").slice(0, 5).map((order) => (
+                  <Card
+                    key={order.id}
+                    className="border border-primary/20 bg-background/50 hover:border-primary/40 cursor-pointer transition-colors hover-elevate"
+                    onClick={() => setSelectedOrder(order)}
+                    data-testid={`card-pending-order-${order.id}`}
+                  >
+                    <CardContent className="pt-4">
+                      <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+                        <div className="md:col-span-2">
+                          <p className="text-xs font-semibold text-muted-foreground mb-1">Order</p>
+                          <p className="font-medium text-foreground">{order.orderId}</p>
+                          <p className="text-sm text-primary mt-1">{order.productName}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground mb-1">Customer</p>
+                          <p className="font-medium text-foreground text-sm">{order.customerName}</p>
+                          <p className="text-xs text-muted-foreground truncate">{order.customerEmail}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground mb-1">Location</p>
+                          <p className="text-xs text-foreground line-clamp-2">{order.customerAddress}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground mb-1">Qty & Price</p>
+                          <p className="font-medium text-foreground">{order.quantity} units</p>
+                          <p className="text-xs text-primary">₹{Number(order.productPrice).toFixed(2)} each</p>
+                        </div>
+                        <div className="flex flex-col justify-between">
                           <div>
-                            <p className="text-xs font-semibold text-muted-foreground mb-1">Customer</p>
-                            <p className="font-medium text-foreground text-sm">{order.customerName}</p>
-                            <p className="text-xs text-muted-foreground truncate">{order.customerEmail}</p>
+                            <p className="text-xs font-semibold text-muted-foreground mb-1">Total</p>
+                            <p className="font-bold text-primary">₹{Number(order.totalPrice).toFixed(2)}</p>
                           </div>
-
-                          {/* Location */}
-                          <div>
-                            <p className="text-xs font-semibold text-muted-foreground mb-1">Location</p>
-                            <p className="text-xs text-foreground line-clamp-2">{order.customerAddress}</p>
-                          </div>
-
-                          {/* Quantity & Price */}
-                          <div>
-                            <p className="text-xs font-semibold text-muted-foreground mb-1">Qty & Price</p>
-                            <p className="font-medium text-foreground">{order.quantity} units</p>
-                            <p className="text-xs text-primary">₹{Number(order.productPrice).toFixed(2)} each</p>
-                          </div>
-
-                          {/* Amount & Status */}
-                          <div className="flex flex-col justify-between">
-                            <div>
-                              <p className="text-xs font-semibold text-muted-foreground mb-1">Total</p>
-                              <p className="font-bold text-primary">₹{Number(order.totalPrice).toFixed(2)}</p>
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Badge className="bg-yellow-500/20 text-yellow-700 text-xs">
-                                {order.status}
-                              </Badge>
-                            </div>
+                          <div className="flex items-center gap-1">
+                            <Badge className="bg-yellow-500/20 text-yellow-700 text-xs">
+                              {order.status}
+                            </Badge>
                           </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              );
-            })()}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card className="border border-primary/20 bg-background/50">
+                <CardContent className="pt-8 pb-8 text-center">
+                  <Package className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+                  <p className="text-muted-foreground">No pending orders</p>
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           <div>
