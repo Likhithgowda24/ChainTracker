@@ -154,7 +154,7 @@ export default function ManufacturerDashboard() {
         );
       case "Active Orders":
         return (
-          <div className="space-y-4">
+          <div className="space-y-4 max-h-[70vh] overflow-y-auto">
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">Pending</p>
@@ -165,21 +165,31 @@ export default function ManufacturerDashboard() {
                 <p className="text-2xl font-bold text-blue-600">{liveStats?.inProgressOrders || 0}</p>
               </div>
             </div>
-            <div className="space-y-2">
-              <p className="font-semibold">Recent Orders:</p>
+            <div className="space-y-2 border-t pt-4">
+              <p className="font-semibold">Recent Pending Orders:</p>
               <div className="space-y-2">
-                {livePendingOrders.length > 0 ? (
+                {livePendingOrders && livePendingOrders.length > 0 ? (
                   livePendingOrders.map((order) => (
-                    <div key={order.id} className="p-2 hover:bg-secondary/20 rounded text-sm">
-                      <div className="flex justify-between">
-                        <span className="font-medium">{order.id}</span>
-                        <span className="text-muted-foreground">{order.quantity} units</span>
+                    <div key={order.id} className="p-3 bg-secondary/10 border border-secondary/30 rounded-lg hover:bg-secondary/20 transition-colors">
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <p className="font-medium text-sm">{order.orderId || order.id}</p>
+                          <p className="text-xs text-primary">{order.productName}</p>
+                        </div>
+                        <span className="text-xs px-2 py-1 bg-yellow-500/20 text-yellow-700 rounded">
+                          {order.status}
+                        </span>
                       </div>
-                      <p className="text-xs text-muted-foreground">{order.retailer}</p>
+                      <div className="text-xs space-y-1 text-muted-foreground">
+                        <p><span className="font-semibold">Customer:</span> {order.customerName}</p>
+                        <p><span className="font-semibold">Email:</span> {order.customerEmail}</p>
+                        <p><span className="font-semibold">Qty:</span> {order.quantity} units @ ₹{Number(order.productPrice).toFixed(2)}</p>
+                        <p className="font-semibold text-primary">Total: ₹{Number(order.totalPrice).toFixed(2)}</p>
+                      </div>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-muted-foreground">No pending orders</p>
+                  <p className="text-xs text-muted-foreground text-center py-4">No pending orders</p>
                 )}
               </div>
             </div>

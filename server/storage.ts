@@ -601,23 +601,25 @@ export class DbStorage implements IStorage {
     
     if (productIds.length === 0) return [];
     
-    // Get all orders for these products with pending or confirmed status
+    // Get all orders for these products with "placed" status (new orders)
     const allOrders = await this.db.select().from(orders);
     
     const pendingOrdersList = [];
     for (const order of allOrders) {
-      if (productIds.includes(order.productId) && (order.status === "pending" || order.status === "confirmed")) {
+      if (productIds.includes(order.productId) && order.status === "placed") {
         const product = await this.db.select().from(products).where(eq(products.productId, order.productId)).limit(1);
-        const user = await this.db.select().from(users).where(eq(users.id, order.userId)).limit(1);
+        const user = await this.db.select().from(users).where(eq(users.id, order.customerId || order.userId)).limit(1);
         
         const totalPrice = (product[0]?.price || 0) * order.quantity;
         
         pendingOrdersList.push({
           id: order.orderId,
+          orderId: order.orderId,
           productName: product[0]?.name || "Unknown Product",
           productDescription: product[0]?.description || "",
           productPrice: product[0]?.price || 0,
           customerName: user[0]?.username || "Unknown Customer",
+          customerEmail: user[0]?.email || "Unknown Email",
           quantity: order.quantity,
           totalPrice: totalPrice,
           dueDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
