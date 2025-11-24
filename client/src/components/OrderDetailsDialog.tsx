@@ -36,8 +36,8 @@ export function OrderDetailsDialog({ order, open, onOpenChange }: OrderDetailsDi
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
-          <div className="flex items-center justify-between">
+        <div className="space-y-4 py-4 max-h-[70vh] overflow-y-auto">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-sm text-muted-foreground">Status</span>
             <Badge className={statusColors[order.status || "placed"]} data-testid="badge-order-status">
               {order.status?.toUpperCase()}
@@ -45,37 +45,37 @@ export function OrderDetailsDialog({ order, open, onOpenChange }: OrderDetailsDi
           </div>
 
           <div className="flex items-start gap-3">
-            <Package className="h-5 w-5 text-muted-foreground mt-0.5" />
-            <div className="flex-1">
-              <p className="text-sm font-medium">Product</p>
-              <p className="text-sm text-muted-foreground" data-testid="text-product-id">{order.productId}</p>
+            <Package className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium break-words">Product</p>
+              <p className="text-sm text-muted-foreground break-words overflow-hidden" data-testid="text-product-id">{order.productId}</p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <DollarSign className="h-5 w-5 text-muted-foreground mt-0.5" />
-            <div className="flex-1">
-              <p className="text-sm font-medium">Total Price</p>
-              <p className="text-sm text-muted-foreground" data-testid="text-total-price">
+            <DollarSign className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium break-words">Total Price</p>
+              <p className="text-sm text-muted-foreground break-words overflow-hidden" data-testid="text-total-price">
                 ₹{parseFloat(order.totalPrice as any).toLocaleString()}
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3">
-            <Package className="h-5 w-5 text-muted-foreground mt-0.5" />
-            <div className="flex-1">
-              <p className="text-sm font-medium">Quantity</p>
-              <p className="text-sm text-muted-foreground" data-testid="text-quantity">{order.quantity}</p>
+            <Package className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium break-words">Quantity</p>
+              <p className="text-sm text-muted-foreground break-words overflow-hidden" data-testid="text-quantity">{order.quantity}</p>
             </div>
           </div>
 
           {order.shippingAddress && (
             <div className="flex items-start gap-3">
-              <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
-              <div className="flex-1">
-                <p className="text-sm font-medium">Shipping Address</p>
-                <p className="text-sm text-muted-foreground" data-testid="text-shipping-address">
+              <MapPin className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium break-words">Shipping Address</p>
+                <p className="text-sm text-muted-foreground break-words overflow-hidden" data-testid="text-shipping-address">
                   {typeof order.shippingAddress === 'string' 
                     ? order.shippingAddress 
                     : JSON.stringify(order.shippingAddress)}
@@ -85,10 +85,10 @@ export function OrderDetailsDialog({ order, open, onOpenChange }: OrderDetailsDi
           )}
 
           <div className="flex items-start gap-3">
-            <Calendar className="h-5 w-5 text-muted-foreground mt-0.5" />
-            <div className="flex-1">
-              <p className="text-sm font-medium">Order Date</p>
-              <p className="text-sm text-muted-foreground" data-testid="text-order-date">
+            <Calendar className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium break-words">Order Date</p>
+              <p className="text-sm text-muted-foreground break-words overflow-hidden" data-testid="text-order-date">
                 {order.createdAt ? new Date(order.createdAt).toLocaleString() : 'N/A'}
               </p>
             </div>
@@ -96,10 +96,10 @@ export function OrderDetailsDialog({ order, open, onOpenChange }: OrderDetailsDi
 
           {order.updatedAt && (
             <div className="flex items-start gap-3">
-              <Calendar className="h-5 w-5 text-muted-foreground mt-0.5" />
-              <div className="flex-1">
-                <p className="text-sm font-medium">Last Updated</p>
-                <p className="text-sm text-muted-foreground" data-testid="text-last-updated">
+              <Calendar className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium break-words">Last Updated</p>
+                <p className="text-sm text-muted-foreground break-words overflow-hidden" data-testid="text-last-updated">
                   {new Date(order.updatedAt).toLocaleString()}
                 </p>
               </div>
