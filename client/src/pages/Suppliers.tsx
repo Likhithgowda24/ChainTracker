@@ -132,6 +132,13 @@ export default function Suppliers() {
     gcTime: 0,
   });
 
+  // Update messages when they change
+  useEffect(() => {
+    if (messages) {
+      setChatMessages(messages);
+    }
+  }, [messages]);
+
   const handleAddSupplier = () => {
     if (!newSupplier.name || !newSupplier.email) {
       toast({

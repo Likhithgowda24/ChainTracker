@@ -1150,19 +1150,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ============ SUPPLIER CHAT ROUTES ============
 
-  // Get chat messages with a supplier
+  // Get chat messages with a supplier (from both perspectives)
   app.get("/api/supplier/chat", authMiddleware, async (req: any, res) => {
     try {
-      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
-        return res.status(403).json({ error: "Only manufacturers can view supplier chats" });
-      }
-
       const supplierId = req.query.supplierId;
       if (!supplierId) {
         return res.status(400).json({ error: "Supplier ID required" });
       }
 
-      const messages = await storage.getSupplierChatMessages(req.user.userId, supplierId);
+      let messages = [];
+
+      if (req.user.role === "manufacturer" || req.user.role === "admin") {
+        // Manufacturer viewing supplier chat
+        messages = await storage.getSupplierChatMessages(req.user.userId, supplierId);
+      } else if (req.user.role === "supplier") {
+        // Supplier viewing manufacturer chat
+        const supplierUser = await storage.getUser(req.user.userId);
+        if (supplierUser?.bio) {
+          try {
+            const bio = JSON.parse(supplierUser.bio);
+            messages = bio.supplierChat?.[supplierId] || [];
+          } catch {
+            messages = [];
+          }
+        }
+      } else {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
       res.json(messages);
     } catch (error) {
       console.error("Chat messages fetch error:", error);
@@ -1291,19 +1306,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ============ MANUFACTURER CHAT ROUTES (supplier to manufacturer) ============
 
-  // Get chat messages with a manufacturer
+  // Get chat messages with a manufacturer (from both perspectives)
   app.get("/api/supplier/manufacturers/chat", authMiddleware, async (req: any, res) => {
     try {
-      if (req.user.role !== "supplier" && req.user.role !== "admin") {
-        return res.status(403).json({ error: "Only suppliers can view manufacturer chats" });
-      }
-
       const manufacturerId = req.query.manufacturerId;
       if (!manufacturerId) {
         return res.status(400).json({ error: "Manufacturer ID required" });
       }
 
-      const messages = await storage.getManufacturerChatMessages(req.user.userId, manufacturerId);
+      let messages = [];
+
+      if (req.user.role === "supplier" || req.user.role === "admin") {
+        // Supplier viewing manufacturer chat
+        messages = await storage.getManufacturerChatMessages(req.user.userId, manufacturerId);
+      } else if (req.user.role === "manufacturer") {
+        // Manufacturer viewing supplier chat
+        const manufacturerUser = await storage.getUser(req.user.userId);
+        if (manufacturerUser?.bio) {
+          try {
+            const bio = JSON.parse(manufacturerUser.bio);
+            messages = bio.supplierChat?.[manufacturerId] || [];
+          } catch {
+            messages = [];
+          }
+        }
+      } else {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
       res.json(messages);
     } catch (error) {
       console.error("Chat messages fetch error:", error);

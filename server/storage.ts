@@ -797,16 +797,14 @@ export class DbStorage implements IStorage {
   // Supplier Chat
   async sendSupplierMessage(manufacturerId: string, supplierId: string, senderName: string, content: string): Promise<any> {
     const manufacturerUser = await this.getUser(manufacturerId);
+    const supplierUser = await this.getUser(supplierId);
     
     if (!manufacturerUser) {
       throw new Error("Manufacturer not found");
     }
-
-    const bio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { suppliers: [], chat: {} };
-    if (!bio.chat) bio.chat = {};
-    
-    const chatKey = `${supplierId}`;
-    if (!bio.chat[chatKey]) bio.chat[chatKey] = [];
+    if (!supplierUser) {
+      throw new Error("Supplier not found");
+    }
 
     const message = {
       id: randomUUID(),
@@ -816,8 +814,20 @@ export class DbStorage implements IStorage {
       createdAt: new Date().toISOString(),
     };
 
-    bio.chat[chatKey].push(message);
-    await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+    // Store in manufacturer's bio
+    const manufacturerBio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { suppliers: [], chat: {} };
+    if (!manufacturerBio.chat) manufacturerBio.chat = {};
+    const chatKey = `${supplierId}`;
+    if (!manufacturerBio.chat[chatKey]) manufacturerBio.chat[chatKey] = [];
+    manufacturerBio.chat[chatKey].push(message);
+    await this.updateUser(manufacturerId, { bio: JSON.stringify(manufacturerBio) });
+
+    // Store in supplier's bio
+    const supplierBio = supplierUser.bio ? JSON.parse(supplierUser.bio) : { supplierChat: {} };
+    if (!supplierBio.supplierChat) supplierBio.supplierChat = {};
+    if (!supplierBio.supplierChat[manufacturerId]) supplierBio.supplierChat[manufacturerId] = [];
+    supplierBio.supplierChat[manufacturerId].push(message);
+    await this.updateUser(supplierId, { bio: JSON.stringify(supplierBio) });
 
     return message;
   }
@@ -885,9 +895,13 @@ export class DbStorage implements IStorage {
   // Manufacturer Chat (supplier to manufacturer)
   async sendManufacturerMessage(supplierId: string, manufacturerId: string, senderName: string, content: string): Promise<any> {
     const supplierUser = await this.getUser(supplierId);
+    const manufacturerUser = await this.getUser(manufacturerId);
     
     if (!supplierUser) {
       throw new Error("Supplier not found");
+    }
+    if (!manufacturerUser) {
+      throw new Error("Manufacturer not found");
     }
 
     const message = {
@@ -898,14 +912,20 @@ export class DbStorage implements IStorage {
       createdAt: new Date().toISOString(),
     };
 
-    const bio = supplierUser.bio ? JSON.parse(supplierUser.bio) : { manufacturerChat: {} };
-    if (!bio.manufacturerChat) bio.manufacturerChat = {};
-    
+    // Store in supplier's bio
+    const supplierBio = supplierUser.bio ? JSON.parse(supplierUser.bio) : { manufacturerChat: {} };
+    if (!supplierBio.manufacturerChat) supplierBio.manufacturerChat = {};
     const chatKey = manufacturerId;
-    if (!bio.manufacturerChat[chatKey]) bio.manufacturerChat[chatKey] = [];
-    
-    bio.manufacturerChat[chatKey].push(message);
-    await this.updateUser(supplierId, { bio: JSON.stringify(bio) });
+    if (!supplierBio.manufacturerChat[chatKey]) supplierBio.manufacturerChat[chatKey] = [];
+    supplierBio.manufacturerChat[chatKey].push(message);
+    await this.updateUser(supplierId, { bio: JSON.stringify(supplierBio) });
+
+    // Store in manufacturer's bio
+    const manufacturerBio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { supplierChat: {} };
+    if (!manufacturerBio.supplierChat) manufacturerBio.supplierChat = {};
+    if (!manufacturerBio.supplierChat[supplierId]) manufacturerBio.supplierChat[supplierId] = [];
+    manufacturerBio.supplierChat[supplierId].push(message);
+    await this.updateUser(manufacturerId, { bio: JSON.stringify(manufacturerBio) });
 
     return message;
   }
