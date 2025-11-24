@@ -1,7 +1,7 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Package, Calendar, User, Mail, DollarSign, MapPin, Truck } from "lucide-react";
+import { Package, Calendar, User, Mail, DollarSign, MapPin, Truck, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,10 +26,23 @@ interface ManufacturerOrder {
   totalPrice: number;
   status: string;
   createdAt: string;
+  productId?: string;
+}
+
+interface ProductDetails {
+  id: string;
+  productId: string;
+  name: string;
+  description: string;
+  price: number;
+  category: string;
+  stock: number;
+  image: string;
 }
 
 export default function ManufacturerOrders() {
   const [selectedOrder, setSelectedOrder] = useState<ManufacturerOrder | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<ProductDetails | null>(null);
   const { toast } = useToast();
 
   const { data: rawOrders = [], isLoading } = useQuery<any[]>({
@@ -37,6 +50,12 @@ export default function ManufacturerOrders() {
     refetchInterval: 2000,
     staleTime: 0,
     gcTime: 0,
+  });
+
+  const { data: allProducts = [] } = useQuery<ProductDetails[]>({
+    queryKey: ["/api/products"],
+    refetchInterval: 5000,
+    staleTime: 0,
   });
 
   const orders = rawOrders.map((order) => ({
@@ -146,6 +165,56 @@ export default function ManufacturerOrders() {
             <div className="text-3xl font-bold text-yellow-600">{stats.pendingOrders}</div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Pending Products Section */}
+      <div>
+        <h2 className="text-xl font-semibold mb-4">Pending Products</h2>
+        {(() => {
+          const pendingOrders = orders.filter(o => o.status === "placed" || o.status === "pending" || o.status === "confirmed");
+          const pendingProductIds = new Set(pendingOrders.map(o => o.productId));
+          const pendingProducts = allProducts.filter(p => pendingProductIds.has(p.id) || pendingProductIds.has(p.productId));
+          
+          return pendingProducts.length === 0 ? (
+            <Card className="border border-primary/20 bg-background/50">
+              <CardContent className="pt-8 pb-8 text-center">
+                <Package className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+                <p className="text-muted-foreground">No pending products</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {pendingProducts.map((product) => (
+                <Card
+                  key={product.id}
+                  className="border border-primary/20 bg-background/50 hover:border-primary/40 cursor-pointer transition-colors hover-elevate overflow-hidden"
+                  onClick={() => setSelectedProduct(product)}
+                  data-testid={`card-pending-product-${product.id}`}
+                >
+                  {product.image ? (
+                    <div className="relative h-40 bg-muted overflow-hidden">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="h-40 bg-secondary/20 flex items-center justify-center">
+                      <ImageIcon className="h-8 w-8 text-muted-foreground/50" />
+                    </div>
+                  )}
+                  <CardContent className="pt-4">
+                    <p className="font-semibold text-foreground line-clamp-2">{product.name}</p>
+                    <p className="text-sm text-muted-foreground mb-2 line-clamp-2">{product.category}</p>
+                    <p className="text-lg font-bold text-primary">₹{Number(product.price).toFixed(2)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">Stock: {product.stock}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          );
+        })()}
       </div>
 
       {/* Orders Table */}
@@ -301,6 +370,63 @@ export default function ManufacturerOrders() {
                   {updateStatusMutation.isPending ? "Updating..." : "Mark as In-Transit"}
                 </Button>
               )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Product Details Dialog */}
+      <Dialog
+        open={selectedProduct !== null}
+        onOpenChange={(open) => !open && setSelectedProduct(null)}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Product Details</DialogTitle>
+            <DialogDescription>{selectedProduct?.productId}</DialogDescription>
+          </DialogHeader>
+          {selectedProduct && (
+            <div className="space-y-4">
+              {/* Product Image */}
+              {selectedProduct.image && (
+                <div className="relative h-48 bg-muted overflow-hidden rounded-lg">
+                  <img
+                    src={selectedProduct.image}
+                    alt={selectedProduct.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+
+              {/* Product Info */}
+              <div className="bg-secondary/20 p-3 rounded-lg">
+                <p className="text-xs font-semibold text-muted-foreground mb-2">Product Name</p>
+                <p className="font-semibold text-foreground">{selectedProduct.name}</p>
+                <p className="text-sm text-muted-foreground mt-1">{selectedProduct.category}</p>
+              </div>
+
+              {/* Description */}
+              {selectedProduct.description && (
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground mb-2">Description</p>
+                  <p className="text-sm text-foreground line-clamp-4">{selectedProduct.description}</p>
+                </div>
+              )}
+
+              {/* Pricing & Stock */}
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground mb-2">Details</p>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Price:</span>
+                    <span className="font-bold text-primary text-lg">₹{Number(selectedProduct.price).toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Stock Available:</span>
+                    <span className="font-medium">{selectedProduct.stock} units</span>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </DialogContent>
