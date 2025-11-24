@@ -1,9 +1,10 @@
-import { Users, Plus, Trash2, Mail, Phone } from "lucide-react";
+import { Users, Plus, Trash2, Mail, Phone, MoreVertical, Send } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -20,10 +21,22 @@ interface Supplier {
   createdAt: string;
 }
 
+interface ChatMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  content: string;
+  createdAt: string;
+}
+
 export default function Suppliers() {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState("");
   const [newSupplier, setNewSupplier] = useState({
     name: "",
     email: "",
@@ -82,6 +95,36 @@ export default function Suppliers() {
         variant: "destructive",
       });
     },
+  });
+
+  // Send chat message mutation
+  const sendMessageMutation = useMutation({
+    mutationFn: async (message: string) => {
+      return await apiRequest("POST", "/api/supplier/chat", {
+        supplierId: selectedSupplier?.id,
+        content: message,
+      });
+    },
+    onSuccess: (data) => {
+      setChatMessages([...chatMessages, data]);
+      setChatInput("");
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send message",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Fetch chat messages
+  const { data: messages = [] } = useQuery<ChatMessage[]>({
+    queryKey: ["/api/supplier/chat", selectedSupplier?.id],
+    enabled: isChatOpen && !!selectedSupplier?.id,
+    refetchInterval: 1500,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const handleAddSupplier = () => {
