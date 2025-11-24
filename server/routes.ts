@@ -1162,23 +1162,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let messages = [];
 
       if (req.user.role === "manufacturer" || req.user.role === "admin") {
-        // Manufacturer viewing supplier chat - use email as key
+        // Manufacturer viewing supplier chat
         const manufacturerUser = await storage.getUser(req.user.userId);
         if (manufacturerUser?.bio) {
           try {
             const bio = JSON.parse(manufacturerUser.bio);
             messages = bio.chat?.[supplierEmail] || [];
-          } catch {
-            messages = [];
-          }
-        }
-      } else if (req.user.role === "supplier") {
-        // Supplier viewing manufacturer chat - use manufacturer email as key
-        const supplierUser = await storage.getUser(req.user.userId);
-        if (supplierUser?.bio) {
-          try {
-            const bio = JSON.parse(supplierUser.bio);
-            messages = bio.supplierChat?.[supplierEmail] || [];
           } catch {
             messages = [];
           }
@@ -1233,11 +1222,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         const supplierUser = await storage.getUserByEmail(supplierEmail);
         if (supplierUser) {
-          // Store in supplier's bio too
-          const supplierBio = supplierUser.bio ? JSON.parse(supplierUser.bio) : { supplierChat: {} };
-          if (!supplierBio.supplierChat) supplierBio.supplierChat = {};
-          if (!supplierBio.supplierChat[currentUser?.email]) supplierBio.supplierChat[currentUser?.email] = [];
-          supplierBio.supplierChat[currentUser?.email].push(message);
+          // Store in supplier's bio too - use manufacturerChat since this is from a manufacturer
+          const supplierBio = supplierUser.bio ? JSON.parse(supplierUser.bio) : { manufacturerChat: {} };
+          if (!supplierBio.manufacturerChat) supplierBio.manufacturerChat = {};
+          if (!supplierBio.manufacturerChat[currentUser?.email]) supplierBio.manufacturerChat[currentUser?.email] = [];
+          supplierBio.manufacturerChat[currentUser?.email].push(message);
           await storage.updateUser(supplierUser.id, { bio: JSON.stringify(supplierBio) });
 
           // Create notification
@@ -1351,23 +1340,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let messages = [];
 
       if (req.user.role === "supplier" || req.user.role === "admin") {
-        // Supplier viewing manufacturer chat - use email as key
+        // Supplier viewing manufacturer chat - get messages from manufacturerChat (messages FROM manufacturer)
         const supplierUser = await storage.getUser(req.user.userId);
         if (supplierUser?.bio) {
           try {
             const bio = JSON.parse(supplierUser.bio);
-            messages = bio.manufacturerChat?.[manufacturerEmail] || [];
-          } catch {
-            messages = [];
-          }
-        }
-      } else if (req.user.role === "manufacturer") {
-        // Manufacturer viewing supplier chat - use supplier email as key
-        const manufacturerUser = await storage.getUser(req.user.userId);
-        if (manufacturerUser?.bio) {
-          try {
-            const bio = JSON.parse(manufacturerUser.bio);
-            messages = bio.supplierChat?.[manufacturerEmail] || [];
+            // Messages received from manufacturer
+            const receivedMessages = bio.manufacturerChat?.[manufacturerEmail] || [];
+            // Messages sent to manufacturer
+            const sentMessages = bio.supplierChat?.[manufacturerEmail] || [];
+            // Combine and sort
+            messages = [...receivedMessages, ...sentMessages];
+            messages.sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
           } catch {
             messages = [];
           }
