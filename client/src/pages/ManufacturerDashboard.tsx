@@ -35,20 +35,28 @@ export default function ManufacturerDashboard() {
   const [selectedStat, setSelectedStat] = useState<string | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
 
-  // Fetch live stats with polling every 2 seconds for real-time updates
+  // Fetch live stats with aggressive polling for real-time updates
   const { data: liveStats, isLoading: statsLoading } = useQuery<ManufacturerStats>({
     queryKey: ["/api/manufacturer/stats"],
     refetchInterval: 2000, // Poll every 2 seconds for live updates
     staleTime: 0, // Consider data stale immediately
     gcTime: 0, // Don't cache data
+    refetchOnWindowFocus: true, // Refetch when window gains focus
+    refetchOnReconnect: true, // Refetch when reconnecting to network
+    retry: 1, // Retry once on failure
+    enabled: true, // Always enabled
   });
 
-  // Fetch pending orders with live polling every 2 seconds
+  // Fetch pending orders with aggressive polling for real-time updates
   const { data: livePendingOrders = [] } = useQuery<any[]>({
     queryKey: ["/api/manufacturer/pending-orders"],
     refetchInterval: 2000, // Poll every 2 seconds for live updates
     staleTime: 0, // Consider data stale immediately
     gcTime: 0, // Don't cache data
+    refetchOnWindowFocus: true, // Refetch when window gains focus
+    refetchOnReconnect: true, // Refetch when reconnecting to network
+    retry: 1, // Retry once on failure
+    enabled: true, // Always enabled
   });
 
   const containerVariants = {
