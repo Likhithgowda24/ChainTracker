@@ -435,7 +435,7 @@ export default function Suppliers() {
           <div className="flex-1 overflow-y-auto space-y-4 mb-4 border rounded-md p-4 bg-muted/10">
             {messages && messages.length > 0 ? (
               messages.map((message) => {
-                const isManufacturer = message.senderEmail === selectedSupplier?.email;
+                const isManufacturer = message.senderEmail !== selectedSupplier?.email;
                 return (
                   <motion.div
                     key={message.id}
