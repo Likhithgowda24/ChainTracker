@@ -487,12 +487,6 @@ export class DbStorage implements IStorage {
     return Number((sum / allRatings.length).toFixed(1));
   }
 
-  // Get active (in-transit) shipments
-  async getActiveShipments(): Promise<number> {
-    const inTransitShipments = await this.db.select().from(shipments).where(eq(shipments.status, 'in-transit'));
-    return inTransitShipments.length;
-  }
-
   // Wishlist
   async addToWishlist(userId: string, productId: string): Promise<Wishlist> {
     const result = await this.db.insert(wishlist).values({ userId, productId }).returning();
