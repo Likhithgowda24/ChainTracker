@@ -112,7 +112,7 @@ export function AppSidebar() {
   });
 
   const pendingOrdersCount = (rawOrders || []).filter(
-    (order) => order.status === "pending" || order.status === "confirmed"
+    (order) => order.status === "placed" || order.status === "pending" || order.status === "confirmed"
   ).length;
 
   const menuItems = useMemo(() => {
