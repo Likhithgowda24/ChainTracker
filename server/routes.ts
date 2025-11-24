@@ -577,6 +577,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update production status
+  app.post("/api/manufacturer/production-status", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "manufacturer" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only manufacturers can update production status" });
+      }
+
+      const { inProduction, qualityCheck, readyToShip } = req.body;
+      
+      // Validate input
+      if (typeof inProduction !== "number" || typeof qualityCheck !== "number" || typeof readyToShip !== "number") {
+        return res.status(400).json({ error: "Valid production status values required" });
+      }
+
+      if (inProduction < 0 || inProduction > 100 || qualityCheck < 0 || qualityCheck > 100 || readyToShip < 0 || readyToShip > 100) {
+        return res.status(400).json({ error: "Values must be between 0-100" });
+      }
+
+      // Store in user metadata/preferences (you can extend user schema to include this)
+      // For now, we'll store it as JSON in a userPreferences field
+      const user = await storage.getUser(req.user.userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      // Update user with production status preferences
+      await storage.updateUser(req.user.userId, {
+        bio: JSON.stringify({ 
+          productionStatus: { inProduction, qualityCheck, readyToShip },
+          ...((user.bio ? JSON.parse(user.bio) : {}))
+        })
+      });
+
+      res.json({
+        success: true,
+        productionStatus: { inProduction, qualityCheck, readyToShip }
+      });
+    } catch (error) {
+      console.error("Production status update error:", error);
+      res.status(500).json({ error: "Failed to update production status" });
+    }
+  });
+
   // ============ ORDERS ROUTES ============
 
   // List orders for customer
