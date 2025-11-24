@@ -4,9 +4,15 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronDown } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type AuthMode = "login" | "signup";
 
@@ -20,15 +26,6 @@ export default function Login() {
   const [role, setRole] = useState<"customer" | "manufacturer" | "retailer" | "supplier" | "admin">("customer");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [isRoleOpen, setIsRoleOpen] = useState(false);
-
-  const roles = [
-    { value: "customer", label: "Customer" },
-    { value: "manufacturer", label: "Manufacturer" },
-    { value: "retailer", label: "Retailer" },
-    { value: "supplier", label: "Supplier" },
-    { value: "admin", label: "Admin" },
-  ] as const;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -240,67 +237,20 @@ export default function Login() {
 
                 <div className="space-y-1">
                   <Label htmlFor="role" className="text-xs">Role</Label>
-                  <div className="relative">
-                    <motion.button
-                      type="button"
-                      onClick={() => setIsRoleOpen(!isRoleOpen)}
-                      disabled={isLoading}
-                      className="w-full px-3 py-1 text-sm border border-input rounded-md bg-background text-foreground h-8 cursor-pointer flex items-center justify-between zoom-pop hover:border-primary/50 transition-all duration-300 glowing-text"
-                      data-testid="select-role"
-                      whileHover={{ boxShadow: "0 0 15px rgba(139, 92, 246, 0.3)" }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      <span className="text-xs">
-                        {roles.find(r => r.value === role)?.label}
-                      </span>
-                      <motion.div
-                        animate={{ rotate: isRoleOpen ? 180 : 0 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <ChevronDown className="w-4 h-4" />
-                      </motion.div>
-                    </motion.button>
-
-                    <AnimatePresence>
-                      {isRoleOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -8, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                          transition={{ duration: 0.2, ease: "easeInOut" }}
-                          className="absolute top-full left-0 right-0 mt-1 border border-primary/30 rounded-md bg-background shadow-lg z-50 overflow-hidden backdrop-blur-sm"
-                          style={{
-                            boxShadow: "0 0 20px rgba(139, 92, 246, 0.4), inset 0 0 20px rgba(139, 92, 246, 0.1)"
-                          }}
-                        >
-                          {roles.map((r, idx) => (
-                            <motion.button
-                              key={r.value}
-                              type="button"
-                              onClick={() => {
-                                setRole(r.value);
-                                setIsRoleOpen(false);
-                              }}
-                              className={`w-full px-3 py-1.5 text-xs text-left cursor-pointer transition-all duration-200 ${
-                                role === r.value 
-                                  ? "bg-primary/30 text-primary font-semibold glowing-text" 
-                                  : "text-foreground hover:bg-primary/10"
-                              }`}
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: idx * 0.05 }}
-                              whileHover={{ 
-                                paddingLeft: 16,
-                              }}
-                              data-testid={`select-item-${r.value}`}
-                            >
-                              {r.label}
-                            </motion.button>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                  <select 
+                    id="role"
+                    value={role} 
+                    onChange={(e) => setRole(e.target.value as any)}
+                    disabled={isLoading}
+                    className="w-full px-3 py-1 text-sm border border-input rounded-md bg-background text-foreground zoom-pop h-8 cursor-pointer"
+                    data-testid="select-role"
+                  >
+                    <option value="customer">Customer</option>
+                    <option value="manufacturer">Manufacturer</option>
+                    <option value="retailer">Retailer</option>
+                    <option value="supplier">Supplier</option>
+                    <option value="admin">Admin</option>
+                  </select>
                 </div>
               </>
             )}
