@@ -165,20 +165,22 @@ export default function Suppliers() {
                   <th className="px-4 py-3 text-left font-semibold">Sl No.</th>
                   <th className="px-4 py-3 text-left font-semibold">Name</th>
                   <th className="px-4 py-3 text-left font-semibold">Email</th>
+                  <th className="px-4 py-3 text-left font-semibold">Phone</th>
+                  <th className="px-4 py-3 text-left font-semibold">Company</th>
+                  <th className="px-4 py-3 text-left font-semibold">Location</th>
                   <th className="px-4 py-3 text-left font-semibold">Actions</th>
-                  <th className="px-4 py-3 text-left font-semibold">Contact</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {isLoading ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                    <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
                       Loading suppliers...
                     </td>
                   </tr>
                 ) : filteredSuppliers.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                    <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
                       No suppliers found. Add one to get started!
                     </td>
                   </tr>
@@ -203,6 +205,22 @@ export default function Suppliers() {
                         </a>
                       </td>
                       <td className="px-4 py-3">
+                        {supplier.phone ? (
+                          <span className="flex items-center gap-2">
+                            <Phone className="w-4 h-4 text-muted-foreground" />
+                            {supplier.phone}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {supplier.company || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {supplier.location || "—"}
+                      </td>
+                      <td className="px-4 py-3">
                         <Button
                           onClick={() => deleteSupplierMutation.mutate(supplier.id)}
                           variant="ghost"
@@ -213,16 +231,6 @@ export default function Suppliers() {
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
-                      </td>
-                      <td className="px-4 py-3">
-                        {supplier.phone ? (
-                          <span className="flex items-center gap-2">
-                            <Phone className="w-4 h-4 text-muted-foreground" />
-                            {supplier.phone}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">—</span>
-                        )}
                       </td>
                     </motion.tr>
                   ))
