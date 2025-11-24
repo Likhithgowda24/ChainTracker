@@ -373,9 +373,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate real revenue from user's orders - sum all order totalPrices (same as orders section)
       const totalRevenue = userOrders.reduce((sum, o) => sum + o.totalPrice, 0);
       
-      // Count active shipments in transit
-      const inTransitCount = userOrders.filter(o => o.status === "in-transit").length;
-      const activeShipments = inTransitCount > 0 ? inTransitCount : 1243;
+      // Count active shipments in transit from shipments table
+      const activeShipments = await storage.getActiveShipments();
       
       // Calculate average delivery time (placeholder for now)
       const avgDeliveryTime = 3.2;
