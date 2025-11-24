@@ -369,11 +369,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const allOrders = await storage.listOrdersByCustomer("");
       
-      // Calculate real revenue from orders - sum all order totalPrices
+      // Calculate real revenue from orders - sum all order totalPrices (same as orders section)
       const totalRevenue = allOrders.reduce((sum, o) => {
-        const price = typeof o.totalPrice === 'number' 
-          ? o.totalPrice 
-          : parseFloat(String(o.totalPrice || 0));
+        const price = Number(o.totalPrice) || 0;
         return sum + price;
       }, 0);
       
