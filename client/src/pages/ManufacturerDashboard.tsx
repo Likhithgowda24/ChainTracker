@@ -160,7 +160,7 @@ export default function ManufacturerDashboard() {
     },
     { 
       title: "Production Rate", 
-      value: `${inProduction}%`, 
+      value: `${inProduction || liveStats?.productionStatusBreakdown?.inProduction || 0}%`, 
       icon: Factory, 
       trend: { value: 2.3, isPositive: true },
       onClick: () => {
