@@ -98,7 +98,7 @@ export default function ManufacturerOrders() {
     totalRevenue: orders.reduce((sum, o) => sum + o.totalPrice, 0),
     deliveredOrders: orders.filter(o => o.status === "delivered").length,
     pendingOrders: orders
-      .filter(o => o.status === "placed" || o.status === "pending" || o.status === "confirmed")
+      .filter(o => o.status === "placed")
       .reduce((sum, o) => sum + o.quantity, 0),
   };
 
@@ -170,7 +170,7 @@ export default function ManufacturerOrders() {
       <div>
         <h2 className="text-xl font-semibold mb-4">Pending Orders</h2>
         {(() => {
-          const pendingOrdersList = orders.filter(o => o.status === "placed" || o.status === "pending" || o.status === "confirmed");
+          const pendingOrdersList = orders.filter(o => o.status === "placed");
           return pendingOrdersList.length === 0 ? (
             <Card className="border border-primary/20 bg-background/50">
               <CardContent className="pt-8 pb-8 text-center">
