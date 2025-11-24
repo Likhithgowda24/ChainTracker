@@ -798,20 +798,29 @@ export class DbStorage implements IStorage {
     const manufacturerUser = await this.getUser(manufacturerId);
     if (!manufacturerUser) throw new Error("Manufacturer not found");
 
+    const supplierUser = await this.getUser(supplierId);
+    const supplierEmail = supplierUser?.email;
+
     const bio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { suppliers: [] };
     if (!bio.assignedOrders) bio.assignedOrders = {};
+    
+    // Store by BOTH supplier ID and email for reliable retrieval
     if (!bio.assignedOrders[supplierId]) bio.assignedOrders[supplierId] = [];
+    if (supplierEmail && !bio.assignedOrders[supplierEmail]) bio.assignedOrders[supplierEmail] = [];
 
     const assignment = {
       orderId,
       ...orderDetails,
+      supplierId,
+      supplierEmail,
       assignedAt: new Date().toISOString(),
     };
 
     bio.assignedOrders[supplierId].push(assignment);
+    if (supplierEmail) bio.assignedOrders[supplierEmail].push(assignment);
     
     await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
-    console.log(`✅ Order ${orderId} assigned to supplier ${supplierId}`);
+    console.log(`✅ Order ${orderId} assigned to supplier ${supplierId} (${supplierEmail})`);
 
     return assignment;
   }
