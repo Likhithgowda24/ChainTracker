@@ -367,16 +367,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.set("Pragma", "no-cache");
       res.set("Expires", "0");
 
-      const allOrders = await storage.listOrdersByCustomer("");
+      // Fetch orders for the logged-in user (same as orders section)
+      const userOrders = await storage.listOrdersByCustomer(req.user.userId);
       
-      // Calculate real revenue from orders - sum all order totalPrices (same as orders section)
-      const totalRevenue = allOrders.reduce((sum, o) => {
-        const price = Number(o.totalPrice) || 0;
-        return sum + price;
-      }, 0);
+      // Calculate real revenue from user's orders - same as orders section
+      const totalRevenue = userOrders.reduce((sum, o) => sum + o.totalPrice, 0);
       
       // Count active shipments in transit
-      const inTransitCount = allOrders.filter(o => o.status === "in-transit").length;
+      const inTransitCount = userOrders.filter(o => o.status === "in-transit").length;
       const activeShipments = inTransitCount > 0 ? inTransitCount : 1243;
       
       // Calculate average delivery time (placeholder for now)
@@ -403,10 +401,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }));
 
       // Generate status distribution from real data
-      const delivered = allOrders.filter(o => o.status === "delivered").length;
-      const inTransit = allOrders.filter(o => o.status === "in-transit").length;
-      const pending = allOrders.filter(o => o.status === "placed").length;
-      const cancelled = allOrders.filter(o => o.status === "cancelled").length;
+      const delivered = userOrders.filter(o => o.status === "delivered").length;
+      const inTransit = userOrders.filter(o => o.status === "in-transit").length;
+      const pending = userOrders.filter(o => o.status === "placed").length;
+      const cancelled = userOrders.filter(o => o.status === "cancelled").length;
 
       const statusData = [
         { name: "Delivered", value: delivered > 0 ? delivered : 15672 },
