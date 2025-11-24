@@ -521,20 +521,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const onScheduleRate = activeOrders > 0 ? Math.round((inProgressOrders / activeOrders) * 100) : 0;
       const delayedRate = activeOrders > 0 ? Math.round((pendingOrders / activeOrders) * 100) : 0;
 
-      // Production status breakdown
-      const readyToShip = allOrders.filter(o => 
-        manufacturerOrderIds.has(o.id) && o.status === "delivered"
-      ).length;
-      const qualityCheckOrders = allOrders.filter(o => 
-        manufacturerOrderIds.has(o.id) && o.status === "processing"
-      ).length;
-
-      const totalAllOrders = activeOrders;
-      const productionStatusBreakdown = {
-        inProduction: totalAllOrders > 0 ? Math.round((pendingOrders / totalAllOrders) * 100) : 0,
-        qualityCheck: totalAllOrders > 0 ? Math.round((qualityCheckOrders / totalAllOrders) * 100) : 0,
-        readyToShip: totalAllOrders > 0 ? Math.round((readyToShip / totalAllOrders) * 100) : 0,
+      // Production status breakdown - check if user has saved values
+      let productionStatusBreakdown = {
+        inProduction: 0,
+        qualityCheck: 0,
+        readyToShip: 0,
       };
+
+      // Try to get saved production status from user bio
+      const user = await storage.getUser(req.user.userId);
+      if (user && user.bio) {
+        try {
+          const bioData = JSON.parse(user.bio);
+          if (bioData.productionStatus) {
+            productionStatusBreakdown = bioData.productionStatus;
+          } else {
+            // Calculate from orders if no saved values
+            const readyToShip = allOrders.filter(o => 
+              manufacturerOrderIds.has(o.id) && o.status === "delivered"
+            ).length;
+            const qualityCheckOrders = allOrders.filter(o => 
+              manufacturerOrderIds.has(o.id) && o.status === "processing"
+            ).length;
+
+            const totalAllOrders = activeOrders;
+            productionStatusBreakdown = {
+              inProduction: totalAllOrders > 0 ? Math.round((pendingOrders / totalAllOrders) * 100) : 0,
+              qualityCheck: totalAllOrders > 0 ? Math.round((qualityCheckOrders / totalAllOrders) * 100) : 0,
+              readyToShip: totalAllOrders > 0 ? Math.round((readyToShip / totalAllOrders) * 100) : 0,
+            };
+          }
+        } catch (e) {
+          // If bio is not valid JSON, calculate from orders
+          const readyToShip = allOrders.filter(o => 
+            manufacturerOrderIds.has(o.id) && o.status === "delivered"
+          ).length;
+          const qualityCheckOrders = allOrders.filter(o => 
+            manufacturerOrderIds.has(o.id) && o.status === "processing"
+          ).length;
+
+          const totalAllOrders = activeOrders;
+          productionStatusBreakdown = {
+            inProduction: totalAllOrders > 0 ? Math.round((pendingOrders / totalAllOrders) * 100) : 0,
+            qualityCheck: totalAllOrders > 0 ? Math.round((qualityCheckOrders / totalAllOrders) * 100) : 0,
+            readyToShip: totalAllOrders > 0 ? Math.round((readyToShip / totalAllOrders) * 100) : 0,
+          };
+        }
+      }
 
       // Top products (by stock)
       const topProducts = manufacturerProducts
