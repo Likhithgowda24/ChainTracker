@@ -151,6 +151,11 @@ export default function Suppliers() {
     addSupplierMutation.mutate(newSupplier);
   };
 
+  const handleSendMessage = () => {
+    if (!chatInput.trim()) return;
+    sendMessageMutation.mutate(chatInput);
+  };
+
   const filteredSuppliers = suppliers.filter(
     (supplier) =>
       supplier.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
