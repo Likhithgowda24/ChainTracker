@@ -480,7 +480,7 @@ export class DbStorage implements IStorage {
 
   async getAverageRating(): Promise<number> {
     const allRatings = Array.from(this.ratings.values());
-    if (allRatings.length === 0) return 5;
+    if (allRatings.length === 0) return 0;
     const sum = allRatings.reduce((acc, r) => acc + r.rating, 0);
     return sum / allRatings.length;
   }

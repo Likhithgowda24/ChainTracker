@@ -379,7 +379,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Calculate average delivery time (placeholder for now)
       const avgDeliveryTime = 3.2;
-      const satisfaction = 4.8;
+      const satisfaction = await storage.getAverageRating();
 
       // Generate monthly sales data with variation
       const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
