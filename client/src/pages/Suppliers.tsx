@@ -165,8 +165,8 @@ export default function Suppliers() {
                   <th className="px-4 py-3 text-left font-semibold">Sl No.</th>
                   <th className="px-4 py-3 text-left font-semibold">Name</th>
                   <th className="px-4 py-3 text-left font-semibold">Email</th>
-                  <th className="px-4 py-3 text-left font-semibold">Contact</th>
                   <th className="px-4 py-3 text-left font-semibold">Actions</th>
+                  <th className="px-4 py-3 text-left font-semibold">Contact</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -203,16 +203,6 @@ export default function Suppliers() {
                         </a>
                       </td>
                       <td className="px-4 py-3">
-                        {supplier.phone ? (
-                          <span className="flex items-center gap-2">
-                            <Phone className="w-4 h-4 text-muted-foreground" />
-                            {supplier.phone}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
                         <Button
                           onClick={() => deleteSupplierMutation.mutate(supplier.id)}
                           variant="ghost"
@@ -223,6 +213,16 @@ export default function Suppliers() {
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
+                      </td>
+                      <td className="px-4 py-3">
+                        {supplier.phone ? (
+                          <span className="flex items-center gap-2">
+                            <Phone className="w-4 h-4 text-muted-foreground" />
+                            {supplier.phone}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">—</span>
+                        )}
                       </td>
                     </motion.tr>
                   ))
