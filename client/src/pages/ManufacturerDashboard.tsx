@@ -74,7 +74,13 @@ export default function ManufacturerDashboard() {
     mutationFn: async (data: { inProduction: number; qualityCheck: number; readyToShip: number }) => {
       return await apiRequest("POST", "/api/manufacturer/production-status", data);
     },
-    onSuccess: () => {
+    onSuccess: (response, variables) => {
+      // Update local state immediately with saved values
+      setInProduction(variables.inProduction);
+      setQualityCheck(variables.qualityCheck);
+      setReadyToShip(variables.readyToShip);
+      
+      // Invalidate query for data consistency
       queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/stats"] });
       setProductionEditOpen(false);
       toast({
