@@ -11,7 +11,8 @@ import {
   Box,
   Archive,
   Store,
-  Truck
+  Truck,
+  Factory
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMemo } from "react";

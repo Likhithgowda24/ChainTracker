@@ -1198,6 +1198,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ============ MANUFACTURERS ROUTES (for Suppliers) ============
+
+  // Get all manufacturers for suppliers to view
+  app.get("/api/supplier/manufacturers", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only suppliers can view manufacturers" });
+      }
+
+      // Get all users with manufacturer role
+      const allUsers = await storage.listAllUsers?.() || [];
+      const manufacturers = allUsers
+        .filter((user: any) => user.role === "manufacturer")
+        .map((user: any) => ({
+          id: user.id,
+          username: user.username,
+          email: user.email,
+          phone: user.phone || null,
+          company: user.bio ? (() => {
+            try {
+              const bio = JSON.parse(user.bio);
+              return bio.company || null;
+            } catch {
+              return null;
+            }
+          })() : null,
+        }));
+
+      res.json(manufacturers);
+    } catch (error) {
+      console.error("Manufacturers fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch manufacturers" });
+    }
+  });
+
   // ============ ADDRESSES ROUTES ============
 
   // Get user's addresses
