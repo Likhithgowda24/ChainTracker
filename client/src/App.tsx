@@ -11,6 +11,7 @@ import { TopBar } from "@/components/TopBar";
 import { PrimeAIWidget } from "@/components/PrimeAIWidget";
 import Dashboard from "@/pages/Dashboard";
 import ManufacturerDashboard from "@/pages/ManufacturerDashboard";
+import SupplierDashboard from "@/pages/SupplierDashboard";
 import AddProduct from "@/pages/AddProduct";
 import MyProducts from "@/pages/MyProducts";
 import EditProduct from "@/pages/EditProduct";
@@ -39,6 +40,10 @@ function DashboardRouter() {
   
   if (userRole === "manufacturer") {
     return <ManufacturerDashboard />;
+  }
+  
+  if (userRole === "supplier") {
+    return <SupplierDashboard />;
   }
   
   return <Dashboard />;
