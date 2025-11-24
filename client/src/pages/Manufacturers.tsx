@@ -411,40 +411,45 @@ export default function Manufacturers() {
 
       {/* Chat Dialog */}
       <Dialog open={isChatOpen} onOpenChange={setIsChatOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-md h-96 flex flex-col">
           <DialogHeader>
             <DialogTitle>Chat with {selectedManufacturer?.name}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            {/* Chat Messages */}
-            <div className="h-64 overflow-y-auto bg-muted/20 rounded-md p-4 space-y-3">
-              {messages.length === 0 ? (
-                <p className="text-center text-sm text-muted-foreground">No messages yet. Start a conversation!</p>
-              ) : (
-                messages.map((message, index) => (
+          
+          {/* Messages Area */}
+          <div className="flex-1 overflow-y-auto space-y-4 mb-4 border rounded-md p-4 bg-muted/10">
+            {messages && messages.length > 0 ? (
+              messages.map((message) => {
+                const isCurrentUser = message.senderEmail === localStorage.getItem("userEmail");
+                return (
                   <motion.div
-                    key={index}
+                    key={message.id}
                     initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className={`flex ${message.senderId === localStorage.getItem("userId") ? "justify-end" : "justify-start"}`}
+                    className={`flex ${isCurrentUser ? "justify-end" : "justify-start"}`}
                   >
                     <div
-                      className={`max-w-xs px-3 py-2 rounded-md ${
-                        message.senderId === localStorage.getItem("userId")
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-secondary text-secondary-foreground"
+                      className={`max-w-xs px-4 py-2 rounded-lg ${
+                        isCurrentUser
+                          ? "bg-primary text-primary-foreground rounded-br-none"
+                          : "bg-muted text-muted-foreground rounded-bl-none"
                       }`}
                     >
-                      <p className="text-xs font-semibold mb-1">{message.senderName}</p>
+                      <p className="text-xs font-semibold opacity-75 mb-1">{message.senderName}</p>
                       <p className="text-sm break-words">{message.content}</p>
-                      <p className="text-xs opacity-70 mt-1">
-                        {new Date(message.createdAt).toLocaleTimeString()}
+                      <p className="text-xs opacity-60 mt-1">
+                        {new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
                   </motion.div>
-                ))
-              )}
-            </div>
+                );
+              })
+            ) : (
+              <p className="text-xs text-muted-foreground text-center py-8">
+                No messages yet. Start a conversation!
+              </p>
+            )}
+          </div>
 
             {/* Chat Input */}
             <div className="flex gap-2">
