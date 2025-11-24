@@ -145,11 +145,6 @@ export function AppSidebar() {
                     <Link href={item.url} data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}>
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
-                      {item.title === "Orders" && (userRole === "manufacturer" || userRole === "admin") && pendingOrdersCount > 0 && (
-                        <Badge className="ml-auto h-5 min-w-5 flex items-center justify-center text-xs bg-yellow-500/20 text-yellow-700">
-                          {pendingOrdersCount}
-                        </Badge>
-                      )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
