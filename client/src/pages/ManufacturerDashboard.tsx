@@ -18,9 +18,9 @@ interface ManufacturerStats {
   activeOrders: number;
   pendingOrders: number;
   inProgressOrders: number;
-  totalRetailers: number;
-  activeRetailers: number;
-  inactiveRetailers: number;
+  totalSuppliers: number;
+  activeSuppliers: number;
+  inactiveSuppliers: number;
   productionRate: number;
   onScheduleRate: number;
   delayedRate: number;
@@ -30,7 +30,7 @@ interface ManufacturerStats {
     readyToShip: number;
   };
   topProducts: Array<{ name: string; units: number }>;
-  topRetailers: Array<{ name: string; orders: number }>;
+  topSuppliers: Array<{ name: string; orders: number }>;
 }
 
 export default function ManufacturerDashboard() {
@@ -149,12 +149,12 @@ export default function ManufacturerDashboard() {
       }
     },
     { 
-      title: "Total Retailers", 
-      value: liveStats?.totalRetailers?.toString() || "0", 
+      title: "Total Suppliers", 
+      value: liveStats?.totalSuppliers?.toString() || "0", 
       icon: Users, 
       trend: { value: 5.1, isPositive: true },
       onClick: () => {
-        setSelectedStat("Total Retailers");
+        setSelectedStat("Total Suppliers");
         setDetailsDialogOpen(true);
       }
     },
@@ -254,31 +254,31 @@ export default function ManufacturerDashboard() {
             </div>
           </div>
         );
-      case "Total Retailers":
+      case "Total Suppliers":
         return (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">Active</p>
-                <p className="text-2xl font-bold text-primary">{liveStats?.activeRetailers || 0}</p>
+                <p className="text-2xl font-bold text-primary">{liveStats?.activeSuppliers || 0}</p>
               </div>
               <div className="p-4 bg-secondary/30 rounded-lg">
                 <p className="text-muted-foreground text-sm">Inactive</p>
-                <p className="text-2xl font-bold text-muted-foreground">{liveStats?.inactiveRetailers || 0}</p>
+                <p className="text-2xl font-bold text-muted-foreground">{liveStats?.inactiveSuppliers || 0}</p>
               </div>
             </div>
             <div className="space-y-2">
-              <p className="font-semibold">Top Retailers by Orders:</p>
+              <p className="font-semibold">Top Suppliers by Orders:</p>
               <div className="space-y-2">
-                {liveStats?.topRetailers?.length ? (
-                  liveStats.topRetailers.map((retailer, idx) => (
+                {liveStats?.topSuppliers?.length ? (
+                  liveStats.topSuppliers.map((supplier, idx) => (
                     <div key={idx} className="flex justify-between text-sm p-2 hover:bg-secondary/20 rounded">
-                      <span>{retailer.name}</span>
-                      <span className="font-medium">{retailer.orders} orders</span>
+                      <span>{supplier.name}</span>
+                      <span className="font-medium">{supplier.orders} orders</span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-sm text-muted-foreground">No retailer data available</p>
+                  <p className="text-sm text-muted-foreground">No supplier data available</p>
                 )}
               </div>
             </div>
