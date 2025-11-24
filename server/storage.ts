@@ -642,7 +642,7 @@ export class DbStorage implements IStorage {
     
     const pendingOrdersList = [];
     for (const order of allOrders) {
-      if (productIds.includes(order.productId) && order.status === "placed") {
+      if (productIds.includes(order.productId) && (order.status === "placed" || order.status === "in-transit")) {
         const product = await this.db.select().from(products).where(eq(products.productId, order.productId)).limit(1);
         const user = await this.db.select().from(users).where(eq(users.id, order.customerId || order.userId)).limit(1);
         
