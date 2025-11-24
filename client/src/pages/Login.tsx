@@ -237,16 +237,21 @@ export default function Login() {
 
                 <div className="space-y-1">
                   <Label htmlFor="role" className="text-xs">Role</Label>
-                  <Select value={role} onValueChange={(value: any) => setRole(value)}>
+                  <Select value={role || "customer"} onValueChange={(value) => {
+                    const validRoles = ["customer", "manufacturer", "retailer", "supplier", "admin"];
+                    if (validRoles.includes(value)) {
+                      setRole(value as "customer" | "manufacturer" | "retailer" | "supplier" | "admin");
+                    }
+                  }}>
                     <SelectTrigger className="zoom-pop text-sm h-8" data-testid="select-role">
                       <SelectValue placeholder="Select role" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="customer">Customer</SelectItem>
-                      <SelectItem value="manufacturer">Manufacturer</SelectItem>
-                      <SelectItem value="retailer">Retailer</SelectItem>
-                      <SelectItem value="supplier">Supplier</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="customer" data-testid="select-item-customer">Customer</SelectItem>
+                      <SelectItem value="manufacturer" data-testid="select-item-manufacturer">Manufacturer</SelectItem>
+                      <SelectItem value="retailer" data-testid="select-item-retailer">Retailer</SelectItem>
+                      <SelectItem value="supplier" data-testid="select-item-supplier">Supplier</SelectItem>
+                      <SelectItem value="admin" data-testid="select-item-admin">Admin</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
