@@ -37,6 +37,7 @@ export default function ManufacturerDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStat, setSelectedStat] = useState<string | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [productionDetailsOpen, setProductionDetailsOpen] = useState(false);
   const [productionEditOpen, setProductionEditOpen] = useState(false);
   const [inProduction, setInProduction] = useState(0);
   const [qualityCheck, setQualityCheck] = useState(0);
@@ -282,24 +283,16 @@ export default function ManufacturerDashboard() {
               </div>
             </div>
             <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <p className="font-semibold">Production Status (Live Updates):</p>
-                <Button size="sm" onClick={() => {
-                  setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
-                  setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
-                  setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
-                  setProductionEditOpen(true);
-                }} data-testid="button-edit-production">Edit</Button>
-              </div>
+              <p className="font-semibold">Production Status (Live Updates):</p>
               <div className="space-y-2">
                 <div className="p-2 hover:bg-secondary/20 rounded cursor-pointer" onClick={() => {
                   setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
                   setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
                   setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
-                  setProductionEditOpen(true);
-                }}>
+                  setProductionDetailsOpen(true);
+                }} data-testid="button-production-status">
                   <div className="flex justify-between text-sm mb-1">
-                    <span>Pending</span>
+                    <span>In Production</span>
                     <span className="font-medium text-yellow-600">{liveStats?.productionStatusBreakdown?.inProduction || 0}%</span>
                   </div>
                   <div className="w-full bg-secondary rounded-full h-2">
@@ -310,8 +303,8 @@ export default function ManufacturerDashboard() {
                   setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
                   setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
                   setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
-                  setProductionEditOpen(true);
-                }}>
+                  setProductionDetailsOpen(true);
+                }} data-testid="button-quality-status">
                   <div className="flex justify-between text-sm mb-1">
                     <span>Quality Check</span>
                     <span className="font-medium text-blue-600">{liveStats?.productionStatusBreakdown?.qualityCheck || 0}%</span>
@@ -324,8 +317,8 @@ export default function ManufacturerDashboard() {
                   setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
                   setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
                   setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
-                  setProductionEditOpen(true);
-                }}>
+                  setProductionDetailsOpen(true);
+                }} data-testid="button-ready-status">
                   <div className="flex justify-between text-sm mb-1">
                     <span>Ready to Ship</span>
                     <span className="font-medium text-green-600">{liveStats?.productionStatusBreakdown?.readyToShip || 0}%</span>
@@ -478,6 +471,45 @@ export default function ManufacturerDashboard() {
           </DialogHeader>
           <div className="mt-4">
             {renderStatDetails()}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Production Status Details Dialog */}
+      <Dialog open={productionDetailsOpen} onOpenChange={setProductionDetailsOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Production Status Information</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="p-3 bg-secondary/30 rounded-lg">
+              <p className="text-sm text-muted-foreground mb-1">In Production</p>
+              <p className="text-2xl font-bold text-yellow-600">{inProduction}%</p>
+              <div className="w-full bg-secondary rounded-full h-2 mt-2">
+                <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${inProduction}%`}}></div>
+              </div>
+            </div>
+            <div className="p-3 bg-secondary/30 rounded-lg">
+              <p className="text-sm text-muted-foreground mb-1">Quality Check</p>
+              <p className="text-2xl font-bold text-blue-600">{qualityCheck}%</p>
+              <div className="w-full bg-secondary rounded-full h-2 mt-2">
+                <div className="bg-blue-500 h-2 rounded-full" style={{width: `${qualityCheck}%`}}></div>
+              </div>
+            </div>
+            <div className="p-3 bg-secondary/30 rounded-lg">
+              <p className="text-sm text-muted-foreground mb-1">Ready to Ship</p>
+              <p className="text-2xl font-bold text-green-600">{readyToShip}%</p>
+              <div className="w-full bg-secondary rounded-full h-2 mt-2">
+                <div className="bg-green-500 h-2 rounded-full" style={{width: `${readyToShip}%`}}></div>
+              </div>
+            </div>
+            <div className="flex gap-2 justify-end pt-2">
+              <Button variant="outline" onClick={() => setProductionDetailsOpen(false)} data-testid="button-close-details">Close</Button>
+              <Button onClick={() => {
+                setProductionDetailsOpen(false);
+                setProductionEditOpen(true);
+              }} data-testid="button-edit-from-details">Edit</Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
