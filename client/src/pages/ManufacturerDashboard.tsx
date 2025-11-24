@@ -6,8 +6,10 @@ import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface ManufacturerStats {
   totalProducts: number;
@@ -35,7 +37,12 @@ export default function ManufacturerDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStat, setSelectedStat] = useState<string | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [productionEditOpen, setProductionEditOpen] = useState(false);
+  const [inProduction, setInProduction] = useState(0);
+  const [qualityCheck, setQualityCheck] = useState(0);
+  const [readyToShip, setReadyToShip] = useState(0);
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
 
   // Fetch live stats with aggressive polling for real-time updates
   const { data: liveStats, isLoading: statsLoading } = useQuery<ManufacturerStats>({
@@ -59,6 +66,28 @@ export default function ManufacturerDashboard() {
     refetchOnReconnect: true, // Refetch when reconnecting to network
     retry: 1, // Retry once on failure
     enabled: true, // Always enabled
+  });
+
+  // Update production status mutation
+  const updateProductionStatusMutation = useMutation({
+    mutationFn: async (data: { inProduction: number; qualityCheck: number; readyToShip: number }) => {
+      return await apiRequest("POST", "/api/manufacturer/production-status", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/stats"] });
+      setProductionEditOpen(false);
+      toast({
+        title: "Success",
+        description: "Production status updated successfully!",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update production status",
+        variant: "destructive",
+      });
+    },
   });
 
   const containerVariants = {
@@ -253,9 +282,22 @@ export default function ManufacturerDashboard() {
               </div>
             </div>
             <div className="space-y-2">
-              <p className="font-semibold">Production Status (Live Updates):</p>
+              <div className="flex justify-between items-center">
+                <p className="font-semibold">Production Status (Live Updates):</p>
+                <Button size="sm" onClick={() => {
+                  setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
+                  setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
+                  setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
+                  setProductionEditOpen(true);
+                }} data-testid="button-edit-production">Edit</Button>
+              </div>
               <div className="space-y-2">
-                <div className="p-2 hover:bg-secondary/20 rounded">
+                <div className="p-2 hover:bg-secondary/20 rounded cursor-pointer" onClick={() => {
+                  setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
+                  setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
+                  setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
+                  setProductionEditOpen(true);
+                }}>
                   <div className="flex justify-between text-sm mb-1">
                     <span>Pending</span>
                     <span className="font-medium text-yellow-600">{liveStats?.productionStatusBreakdown?.inProduction || 0}%</span>
@@ -264,7 +306,12 @@ export default function ManufacturerDashboard() {
                     <div className="bg-yellow-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.inProduction || 0}%`}}></div>
                   </div>
                 </div>
-                <div className="p-2 hover:bg-secondary/20 rounded">
+                <div className="p-2 hover:bg-secondary/20 rounded cursor-pointer" onClick={() => {
+                  setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
+                  setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
+                  setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
+                  setProductionEditOpen(true);
+                }}>
                   <div className="flex justify-between text-sm mb-1">
                     <span>Quality Check</span>
                     <span className="font-medium text-blue-600">{liveStats?.productionStatusBreakdown?.qualityCheck || 0}%</span>
@@ -273,7 +320,12 @@ export default function ManufacturerDashboard() {
                     <div className="bg-blue-500 h-2 rounded-full" style={{width: `${liveStats?.productionStatusBreakdown?.qualityCheck || 0}%`}}></div>
                   </div>
                 </div>
-                <div className="p-2 hover:bg-secondary/20 rounded">
+                <div className="p-2 hover:bg-secondary/20 rounded cursor-pointer" onClick={() => {
+                  setInProduction(liveStats?.productionStatusBreakdown?.inProduction || 0);
+                  setQualityCheck(liveStats?.productionStatusBreakdown?.qualityCheck || 0);
+                  setReadyToShip(liveStats?.productionStatusBreakdown?.readyToShip || 0);
+                  setProductionEditOpen(true);
+                }}>
                   <div className="flex justify-between text-sm mb-1">
                     <span>Ready to Ship</span>
                     <span className="font-medium text-green-600">{liveStats?.productionStatusBreakdown?.readyToShip || 0}%</span>
@@ -426,6 +478,57 @@ export default function ManufacturerDashboard() {
           </DialogHeader>
           <div className="mt-4">
             {renderStatDetails()}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Production Status Edit Dialog */}
+      <Dialog open={productionEditOpen} onOpenChange={setProductionEditOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Production Status</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">In Production (%)</label>
+              <input 
+                type="number" 
+                min="0" 
+                max="100" 
+                value={inProduction} 
+                onChange={(e) => setInProduction(Math.min(100, Math.max(0, Number(e.target.value))))}
+                className="w-full mt-1 px-3 py-2 border rounded-md bg-background"
+                data-testid="input-in-production"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Quality Check (%)</label>
+              <input 
+                type="number" 
+                min="0" 
+                max="100" 
+                value={qualityCheck} 
+                onChange={(e) => setQualityCheck(Math.min(100, Math.max(0, Number(e.target.value))))}
+                className="w-full mt-1 px-3 py-2 border rounded-md bg-background"
+                data-testid="input-quality-check"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Ready to Ship (%)</label>
+              <input 
+                type="number" 
+                min="0" 
+                max="100" 
+                value={readyToShip} 
+                onChange={(e) => setReadyToShip(Math.min(100, Math.max(0, Number(e.target.value))))}
+                className="w-full mt-1 px-3 py-2 border rounded-md bg-background"
+                data-testid="input-ready-to-ship"
+              />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setProductionEditOpen(false)} data-testid="button-cancel">Cancel</Button>
+              <Button onClick={() => updateProductionStatusMutation.mutate({ inProduction, qualityCheck, readyToShip })} disabled={updateProductionStatusMutation.isPending} data-testid="button-save-production">Save</Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
