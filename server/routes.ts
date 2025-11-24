@@ -1162,12 +1162,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let messages = [];
 
       if (req.user.role === "manufacturer" || req.user.role === "admin") {
-        // Manufacturer viewing supplier chat
+        // Manufacturer viewing supplier chat - get messages sent AND received
         const manufacturerUser = await storage.getUser(req.user.userId);
         if (manufacturerUser?.bio) {
           try {
             const bio = JSON.parse(manufacturerUser.bio);
-            messages = bio.chat?.[supplierEmail] || [];
+            // Messages sent to supplier
+            const sentMessages = bio.chat?.[supplierEmail] || [];
+            // Messages received from supplier
+            const receivedMessages = bio.supplierChat?.[supplierEmail] || [];
+            // Combine and sort by date
+            messages = [...sentMessages, ...receivedMessages];
+            messages.sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
           } catch {
             messages = [];
           }
