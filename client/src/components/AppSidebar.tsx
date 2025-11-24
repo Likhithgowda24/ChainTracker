@@ -11,7 +11,8 @@ import {
   Box,
   Archive,
   Store,
-  Truck
+  Truck,
+  Boxes
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMemo } from "react";
@@ -84,6 +85,12 @@ const allMenuItems: MenuItem[] = [
     title: "Manufacturers",
     url: "/manufacturers",
     icon: Store,
+    roles: ["supplier", "admin"],
+  },
+  {
+    title: "Inventory",
+    url: "/inventory",
+    icon: Boxes,
     roles: ["supplier", "admin"],
   },
   {
