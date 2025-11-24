@@ -830,7 +830,11 @@ export class DbStorage implements IStorage {
 
   async getAssignedOrdersForSupplier(supplierId: string): Promise<any[]> {
     try {
-      console.log(`🔍 [GET ASSIGNED] Fetching orders for supplier: ${supplierId}`);
+      // Get supplier details to search by email too
+      const supplierUser = await this.getUser(supplierId);
+      const supplierEmail = supplierUser?.email;
+      
+      console.log(`🔍 [GET ASSIGNED] Fetching orders for supplier: ${supplierId} (${supplierEmail})`);
       
       // Get all manufacturers and find orders assigned to this supplier
       const allUsers = await this.db.select().from(users);
@@ -843,16 +847,39 @@ export class DbStorage implements IStorage {
           const bio = JSON.parse(user.bio);
           const assignedOrdersObj = bio.assignedOrders || {};
           
-          // Log what keys exist in assignedOrders for debugging
-          const keys = Object.keys(assignedOrdersObj);
-          if (keys.length > 0) {
-            console.log(`🔍 [GET ASSIGNED] Manufacturer ${user.username} has assigned orders for keys:`, keys);
+          // Search by SUPPLIER ID first
+          let orders = assignedOrdersObj[supplierId] || [];
+          
+          // If no orders found by ID, try searching by email
+          if (orders.length === 0 && supplierEmail) {
+            orders = assignedOrdersObj[supplierEmail] || [];
+            if (orders.length > 0) {
+              console.log(`✅ Found ${orders.length} orders by email for supplier ${supplierEmail}`);
+            }
           }
           
-          const orders = assignedOrdersObj[supplierId] || [];
+          // Also search all keys and match any that contain this supplier
+          if (orders.length === 0) {
+            const keys = Object.keys(assignedOrdersObj);
+            for (const key of keys) {
+              const potentialOrders = assignedOrdersObj[key];
+              if (Array.isArray(potentialOrders) && potentialOrders.length > 0) {
+                // Check if any order has supplier reference matching this supplier
+                const matchingOrders = potentialOrders.filter(o => 
+                  o.supplierId === supplierId || 
+                  o.supplierEmail === supplierEmail ||
+                  o.supplierName === supplierUser?.username
+                );
+                if (matchingOrders.length > 0) {
+                  console.log(`✅ Found ${matchingOrders.length} orders by content match`);
+                  orders = matchingOrders;
+                  break;
+                }
+              }
+            }
+          }
           
           if (orders.length > 0) {
-            console.log(`✅ Found ${orders.length} orders for supplier ${supplierId} from ${user.username}`);
             for (const order of orders) {
               allOrders.push({
                 ...order,
