@@ -237,20 +237,26 @@ export default function Login() {
 
                 <div className="space-y-1">
                   <Label htmlFor="role" className="text-xs">Role</Label>
-                  <select 
-                    id="role"
-                    value={role} 
-                    onChange={(e) => setRole(e.target.value as any)}
-                    disabled={isLoading}
-                    className="w-full px-3 py-1 text-sm border border-input rounded-md bg-background text-foreground zoom-pop h-8 cursor-pointer"
-                    data-testid="select-role"
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
                   >
-                    <option value="customer">Customer</option>
-                    <option value="manufacturer">Manufacturer</option>
-                    <option value="retailer">Retailer</option>
-                    <option value="supplier">Supplier</option>
-                    <option value="admin">Admin</option>
-                  </select>
+                    <select 
+                      id="role"
+                      value={role} 
+                      onChange={(e) => setRole(e.target.value as any)}
+                      disabled={isLoading}
+                      className="w-full px-3 py-1 text-sm border border-input rounded-md bg-background text-foreground h-8 cursor-pointer hover:border-primary/50 transition-colors"
+                      data-testid="select-role"
+                    >
+                      <option value="customer">Customer</option>
+                      <option value="manufacturer">Manufacturer</option>
+                      <option value="retailer">Retailer</option>
+                      <option value="supplier">Supplier</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </motion.div>
                 </div>
               </>
             )}
