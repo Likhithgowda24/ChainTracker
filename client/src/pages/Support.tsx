@@ -14,7 +14,7 @@ import type { ChatMessage, SupportConversation } from "@shared/schema";
 export default function Support() {
   const { toast } = useToast();
   const userRole = localStorage.getItem("role")?.toLowerCase() || "customer";
-  const isCustomer = userRole === "customer";
+  const isCustomer = userRole === "customer" || userRole === "manufacturer";
   const [messageInput, setMessageInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
@@ -88,7 +88,7 @@ export default function Support() {
       >
         <div>
           <h1 className="text-4xl font-bold mb-2">Support Chat</h1>
-          <p className="text-muted-foreground">Need help? Chat with our support team</p>
+          <p className="text-muted-foreground">{userRole === "manufacturer" ? "Contact support for assistance with your business" : "Need help? Chat with our support team"}</p>
         </div>
 
         <Card className="p-0 overflow-hidden">
