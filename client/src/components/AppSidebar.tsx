@@ -97,7 +97,7 @@ const allMenuItems: MenuItem[] = [
     title: "Analytics",
     url: "/analytics",
     icon: BarChart3,
-    roles: ["manufacturer", "retailer", "supplier", "admin"],
+    roles: ["manufacturer", "retailer", "admin"],
   },
   {
     title: "Support",
