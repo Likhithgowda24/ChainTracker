@@ -844,23 +844,36 @@ export class DbStorage implements IStorage {
     };
 
     // Try to find and update in supplierId key
+    let found = false;
     if (bio.assignedOrders[supplierId]) {
       if (updateOrderStatus(bio.assignedOrders[supplierId])) {
-        await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
-        console.log(`✅ Order ${orderId} accepted by supplier ${supplierId}`);
-        return;
+        found = true;
       }
     }
 
     // Try to find and update in supplier email key
     const supplierUser = await this.getUser(supplierId);
     const supplierEmail = supplierUser?.email;
-    if (supplierEmail && bio.assignedOrders[supplierEmail]) {
+    if (!found && supplierEmail && bio.assignedOrders[supplierEmail]) {
       if (updateOrderStatus(bio.assignedOrders[supplierEmail])) {
-        await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
-        console.log(`✅ Order ${orderId} accepted by supplier ${supplierEmail}`);
-        return;
+        found = true;
       }
+    }
+
+    if (found) {
+      // Remove this order from all OTHER suppliers who have it assigned
+      for (const key of Object.keys(bio.assignedOrders)) {
+        // Skip the supplier who just accepted it
+        if (key === supplierId || key === supplierEmail) continue;
+
+        const orders = bio.assignedOrders[key];
+        if (Array.isArray(orders)) {
+          bio.assignedOrders[key] = orders.filter(o => o.orderId !== orderId);
+        }
+      }
+
+      await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+      console.log(`✅ Order ${orderId} accepted by supplier ${supplierId}, removed from all other suppliers`);
     }
   }
 
