@@ -833,6 +833,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const updated = await storage.updateOrderWithCancellation(order.id, cancelReason, cancelDetails);
+      
+      // Sync cancellation to manufacturer's assignedOrders so supplier sees it
+      const allUsers = await storage.db.select().from(users);
+      for (const user of allUsers) {
+        if (user.role !== "manufacturer" || !user.bio) continue;
+        
+        try {
+          const bio = JSON.parse(user.bio);
+          const assignedOrders = bio.assignedOrders || {};
+          
+          // Update order status to "cancelled" in all keys where it appears
+          let updated_flag = false;
+          for (const key of Object.keys(assignedOrders)) {
+            const orders_list = assignedOrders[key];
+            if (Array.isArray(orders_list)) {
+              for (const ord of orders_list) {
+                if (ord.orderId === req.params.orderId) {
+                  ord.status = "cancelled";
+                  updated_flag = true;
+                }
+              }
+            }
+          }
+          
+          if (updated_flag) {
+            await storage.updateUser(user.id, { bio: JSON.stringify(bio) });
+            console.log(`✅ Order ${req.params.orderId} marked as cancelled in manufacturer's bio`);
+            break;
+          }
+        } catch (e) {
+          console.error("Error updating manufacturer bio:", e);
+        }
+      }
+      
       res.json(updated);
     } catch (error) {
       res.status(500).json({ error: "Failed to cancel order" });
