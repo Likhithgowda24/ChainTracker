@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import QuickStatsCard from "@/components/QuickStatsCard";
+import { QuickStatsCard } from "@/components/QuickStatsCard";
 
 interface SupplierStats {
   totalInventory: number;
@@ -134,8 +134,7 @@ export default function SupplierDashboard() {
             title="Total Inventory"
             value={liveStats?.totalInventory || 0}
             icon={Package}
-            trend={5}
-            isLoading={statsLoading}
+            trend={{ value: 5, isPositive: true }}
             onClick={() => setOpenDialog("inventory")}
             data-testid="card-total-inventory"
           />
@@ -146,8 +145,7 @@ export default function SupplierDashboard() {
             title="Assigned Orders"
             value={assignedOrders.length}
             icon={Truck}
-            trend={0}
-            isLoading={false}
+            trend={{ value: 0, isPositive: true }}
             onClick={() => setOpenDialog("assigned")}
             data-testid="card-assigned-orders"
           />
@@ -158,8 +156,7 @@ export default function SupplierDashboard() {
             title="Active Manufacturers"
             value={liveStats?.activeManufacturers || 0}
             icon={Users}
-            trend={3}
-            isLoading={statsLoading}
+            trend={{ value: 3, isPositive: true }}
             onClick={() => setOpenDialog("manufacturers")}
             data-testid="card-active-manufacturers"
           />
@@ -170,8 +167,7 @@ export default function SupplierDashboard() {
             title="Pending Orders"
             value={liveStats?.pendingOrders || 0}
             icon={TrendingUp}
-            trend={2}
-            isLoading={statsLoading}
+            trend={{ value: 2, isPositive: true }}
             onClick={() => setOpenDialog("pending")}
             data-testid="card-pending-orders"
           />
@@ -182,8 +178,7 @@ export default function SupplierDashboard() {
             title="Completed Deliveries"
             value={liveStats?.completedDeliveries || 0}
             icon={Package}
-            trend={12}
-            isLoading={statsLoading}
+            trend={{ value: 12, isPositive: true }}
             onClick={() => setOpenDialog("completed")}
             data-testid="card-completed-deliveries"
           />
