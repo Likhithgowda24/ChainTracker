@@ -21,18 +21,10 @@ export function QuickStatsCard({ title, value, icon: Icon, trend, onClick }: Qui
       className="hover:[animation:menu-zoom-glow_0.5s_ease-in-out]"
     >
       <Card
-        className="p-6 cursor-pointer hover-elevate transition-all duration-300 backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 glowing-border relative overflow-hidden"
+        className="p-6 cursor-pointer hover-elevate transition-all duration-300 backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 glowing-border"
         onClick={onClick}
         data-testid={`card-stat-${title.toLowerCase().replace(/\s+/g, '-')}`}
       >
-        <div 
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%)",
-            backgroundSize: "200px 100%",
-            animation: "moving-shine-vertical 3s infinite"
-          }}
-        />
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <p className="text-sm font-medium text-muted-foreground mb-2">{title}</p>
