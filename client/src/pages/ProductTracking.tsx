@@ -369,7 +369,7 @@ export default function ProductTracking() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Current Location</p>
-                  <p className="font-medium">Mumbai Hub</p>
+                  <p className="font-medium">{getCurrentLocation()}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Quantity</p>
