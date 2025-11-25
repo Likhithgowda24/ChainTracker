@@ -108,7 +108,9 @@ function OrdersTab() {
   });
 
   const handleOrderClick = (order: any) => {
-    setSelectedOrder(order);
+    // Get the fresh order from the orders list to ensure latest status
+    const freshOrder = orders.find((o: any) => o.orderId === order.orderId) || order;
+    setSelectedOrder(freshOrder);
     setModalOpen(true);
     setCancelReason("");
     setCancelDetails("");
