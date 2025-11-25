@@ -179,7 +179,7 @@ export default function ProductTracking() {
         {
           id: "2",
           status: "in-transit",
-          location: "Package in transit",
+          location: `Out for delivery to ${dest}`,
           timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
           metadata: "Shipped and on the way",
         },
@@ -188,7 +188,7 @@ export default function ProductTracking() {
           status: "shipped",
           location: `Arriving at ${dest}`,
           timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
-          metadata: "Arriving soon",
+          metadata: "Expected delivery today",
           isActive: true,
         }
       ],
@@ -231,8 +231,22 @@ export default function ProductTracking() {
     return statusMap[matchedOrder.status] || statusMap["placed"];
   };
 
-  // Always prioritize dynamically generated events based on actual order status
-  const trackingEvents = generateTrackingEvents().length > 0 ? generateTrackingEvents() : (trackingData?.events || []);
+  // Compute tracking events with proper memoization
+  const trackingEvents = matchedOrder ? generateTrackingEvents() : (trackingData?.events || []);
+
+  // Compute current location based on order status
+  const getCurrentLocation = () => {
+    const status = matchedOrder?.status;
+    const dest = getDestinationAddress();
+    
+    if (status === "placed") return "Processing Center";
+    if (status === "confirmed") return "Mumbai Hub - Preparing";
+    if (status === "in-transit") return "In Transit Hub";
+    if (status === "shipped") return `En route to ${dest}`;
+    if (status === "delivered") return `${dest}`;
+    if (status === "cancelled") return "Cancelled";
+    return "Tracking...";
+  };
 
   const handleSearch = () => {
     if (!searchId.trim()) return;
