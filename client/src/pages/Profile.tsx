@@ -107,6 +107,17 @@ function OrdersTab() {
     },
   });
 
+  // Update selectedOrder whenever orders data changes to keep it fresh
+  useEffect(() => {
+    if (selectedOrder && modalOpen && orders.length > 0) {
+      const updatedOrder = orders.find((o: any) => o.orderId === selectedOrder.orderId);
+      if (updatedOrder && updatedOrder.status !== selectedOrder.status) {
+        console.log(`Order ${selectedOrder.orderId} status changed from ${selectedOrder.status} to ${updatedOrder.status}`);
+        setSelectedOrder(updatedOrder);
+      }
+    }
+  }, [orders, selectedOrder, modalOpen]);
+
   const handleOrderClick = (order: any) => {
     // Get the fresh order from the orders list to ensure latest status
     const freshOrder = orders.find((o: any) => o.orderId === order.orderId) || order;
