@@ -220,7 +220,7 @@ export default function SupplierOrders() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold glowing-text">{stats.inTransit}</div>
+            <div className="text-3xl font-bold glowing-text text-cyan-400">{stats.shipped}</div>
           </CardContent>
         </Card>
 
