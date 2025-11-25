@@ -1239,7 +1239,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get assigned orders for a supplier (from supplier's perspective)
+  // Get assigned orders for a supplier (from supplier's perspective) - only ACCEPTED
   app.get("/api/supplier/assigned-orders", authMiddleware, async (req: any, res) => {
     try {
       res.set("Cache-Control", "no-cache, no-store, must-revalidate");
@@ -1250,11 +1250,123 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Only suppliers can view assigned orders" });
       }
 
-      const orders = await storage.getAssignedOrdersForSupplier(req.user.userId);
+      const orders = await storage.getAssignedOrdersForSupplier(req.user.userId, "accepted");
       res.json(orders);
     } catch (error) {
       console.error("Fetch assigned orders error:", error);
       res.status(500).json({ error: "Failed to fetch assigned orders" });
+    }
+  });
+
+  // Get PENDING orders for a supplier - those awaiting acceptance
+  app.get("/api/supplier/pending-orders", authMiddleware, async (req: any, res) => {
+    try {
+      res.set("Cache-Control", "no-cache, no-store, must-revalidate");
+      res.set("Pragma", "no-cache");
+      res.set("Expires", "0");
+
+      if (req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only suppliers can view pending orders" });
+      }
+
+      const orders = await storage.getAssignedOrdersForSupplier(req.user.userId, "pending");
+      res.json(orders);
+    } catch (error) {
+      console.error("Fetch pending orders error:", error);
+      res.status(500).json({ error: "Failed to fetch pending orders" });
+    }
+  });
+
+  // Accept an order as supplier
+  app.post("/api/supplier/accept-order/:orderId", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only suppliers can accept orders" });
+      }
+
+      const orderId = req.params.orderId;
+      const order = await storage.getOrderByOrderId(orderId);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      // Find which manufacturer assigned this order
+      const allUsers = await storage.db.select().from(storage.users);
+      let manufacturerId = null;
+
+      for (const user of allUsers) {
+        if (user.role !== "manufacturer") continue;
+        const bio = user.bio ? JSON.parse(user.bio) : {};
+        const assignedOrders = bio.assignedOrders || {};
+
+        for (const key of Object.keys(assignedOrders)) {
+          const orders = assignedOrders[key];
+          if (Array.isArray(orders) && orders.some((o: any) => o.orderId === orderId)) {
+            manufacturerId = user.id;
+            break;
+          }
+        }
+        if (manufacturerId) break;
+      }
+
+      if (!manufacturerId) {
+        return res.status(404).json({ error: "Order assignment not found" });
+      }
+
+      await storage.acceptOrder(manufacturerId, req.user.userId, orderId);
+      await storage.queryClient.invalidateQueries({ queryKey: ["/api/supplier/pending-orders"] });
+      await storage.queryClient.invalidateQueries({ queryKey: ["/api/supplier/assigned-orders"] });
+
+      res.json({ success: true, message: "Order accepted successfully" });
+    } catch (error) {
+      console.error("Accept order error:", error);
+      res.status(500).json({ error: "Failed to accept order" });
+    }
+  });
+
+  // Decline an order as supplier
+  app.post("/api/supplier/decline-order/:orderId", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only suppliers can decline orders" });
+      }
+
+      const orderId = req.params.orderId;
+      const order = await storage.getOrderByOrderId(orderId);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      // Find which manufacturer assigned this order
+      const allUsers = await storage.db.select().from(storage.users);
+      let manufacturerId = null;
+
+      for (const user of allUsers) {
+        if (user.role !== "manufacturer") continue;
+        const bio = user.bio ? JSON.parse(user.bio) : {};
+        const assignedOrders = bio.assignedOrders || {};
+
+        for (const key of Object.keys(assignedOrders)) {
+          const orders = assignedOrders[key];
+          if (Array.isArray(orders) && orders.some((o: any) => o.orderId === orderId)) {
+            manufacturerId = user.id;
+            break;
+          }
+        }
+        if (manufacturerId) break;
+      }
+
+      if (!manufacturerId) {
+        return res.status(404).json({ error: "Order assignment not found" });
+      }
+
+      await storage.declineOrder(manufacturerId, req.user.userId, orderId);
+      await storage.queryClient.invalidateQueries({ queryKey: ["/api/supplier/pending-orders"] });
+
+      res.json({ success: true, message: "Order declined and removed" });
+    } catch (error) {
+      console.error("Decline order error:", error);
+      res.status(500).json({ error: "Failed to decline order" });
     }
   });
 

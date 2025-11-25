@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Package, User, Mail, DollarSign, MapPin, Factory } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Package, User, Mail, DollarSign, MapPin, Factory, CheckCircle, XCircle } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useState } from "react";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface AssignedOrder {
   orderId: string;
@@ -26,13 +28,61 @@ interface AssignedOrder {
 }
 
 export default function SupplierOrders() {
+  const { toast } = useToast();
   const [selectedOrder, setSelectedOrder] = useState<AssignedOrder | null>(null);
+  const [actionInProgress, setActionInProgress] = useState(false);
 
+  // Fetch accepted orders (displayed in main list)
   const { data: rawOrders = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/supplier/assigned-orders"],
     refetchInterval: 2000,
     staleTime: 0,
     gcTime: 0,
+  });
+
+  // Fetch pending orders (those needing acceptance/decline)
+  const { data: pendingOrders = [] } = useQuery<any[]>({
+    queryKey: ["/api/supplier/pending-orders"],
+    refetchInterval: 2000,
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  // Accept order mutation
+  const acceptMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      setActionInProgress(true);
+      return await apiRequest("POST", `/api/supplier/accept-order/${orderId}`, {});
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Order accepted successfully!" });
+      queryClient.invalidateQueries({ queryKey: ["/api/supplier/pending-orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/supplier/assigned-orders"] });
+      setSelectedOrder(null);
+      setActionInProgress(false);
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to accept order" });
+      setActionInProgress(false);
+    },
+  });
+
+  // Decline order mutation
+  const declineMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      setActionInProgress(true);
+      return await apiRequest("POST", `/api/supplier/decline-order/${orderId}`, {});
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Order declined and removed" });
+      queryClient.invalidateQueries({ queryKey: ["/api/supplier/pending-orders"] });
+      setSelectedOrder(null);
+      setActionInProgress(false);
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to decline order" });
+      setActionInProgress(false);
+    },
   });
 
   const orders = rawOrders.map((order) => ({
@@ -55,6 +105,7 @@ export default function SupplierOrders() {
     totalValue: orders.reduce((sum, o) => sum + o.totalPrice, 0),
     inTransit: orders.filter(o => o.status === "in-transit").length,
     delivered: orders.filter(o => o.status === "delivered").length,
+    pending: pendingOrders.length,
   };
 
   if (isLoading) {
@@ -75,15 +126,26 @@ export default function SupplierOrders() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <Card className="border border-primary/20 bg-background/50">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Orders
+              Accepted
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold glowing-text">{stats.totalOrders}</div>
+          </CardContent>
+        </Card>
+
+        <Card className="border border-primary/20 bg-background/50">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Pending
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold glowing-text text-yellow-400">{stats.pending}</div>
           </CardContent>
         </Card>
 
@@ -120,6 +182,48 @@ export default function SupplierOrders() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Pending Orders Section */}
+      {stats.pending > 0 && (
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-xl font-semibold mb-4 text-yellow-400">Pending Requests</h2>
+            <div className="space-y-3">
+              {pendingOrders.map((order) => (
+                <Card
+                  key={order.orderId}
+                  className="border border-yellow-500/40 bg-yellow-500/5 hover:border-yellow-500/60 cursor-pointer transition-colors hover-elevate"
+                  onClick={() => setSelectedOrder(order)}
+                  data-testid={`card-pending-order-${order.orderId}`}
+                >
+                  <CardContent className="pt-4">
+                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                      <div className="md:col-span-2">
+                        <p className="text-xs font-semibold text-muted-foreground mb-1">Order</p>
+                        <p className="font-medium text-foreground">{order.orderId}</p>
+                        <p className="text-sm text-primary mt-1">{order.productName}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground mb-1">Manufacturer</p>
+                        <p className="font-medium text-foreground text-sm">{order.manufacturerName}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground mb-1">Qty</p>
+                        <p className="font-medium text-foreground">{order.quantity}</p>
+                      </div>
+                      <div className="flex items-end">
+                        <Badge className="bg-yellow-500/30 text-yellow-600 border border-yellow-500/50">
+                          Awaiting Action
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Orders List */}
       <div>
@@ -260,6 +364,30 @@ export default function SupplierOrders() {
                   {selectedOrder.status}
                 </Badge>
               </div>
+
+              {/* Action Buttons for Pending Orders */}
+              {selectedOrder.status === "pending" && (
+                <div className="flex gap-2 pt-4">
+                  <Button
+                    className="flex-1 bg-green-600/80 hover:bg-green-700"
+                    onClick={() => acceptMutation.mutate(selectedOrder.orderId)}
+                    disabled={actionInProgress}
+                    data-testid="button-accept-order"
+                  >
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    Accept Order
+                  </Button>
+                  <Button
+                    className="flex-1 bg-red-600/80 hover:bg-red-700"
+                    onClick={() => declineMutation.mutate(selectedOrder.orderId)}
+                    disabled={actionInProgress}
+                    data-testid="button-decline-order"
+                  >
+                    <XCircle className="w-4 h-4 mr-2" />
+                    Decline
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>

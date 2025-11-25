@@ -813,6 +813,7 @@ export class DbStorage implements IStorage {
       ...orderDetails,
       supplierId,
       supplierEmail,
+      status: "pending",
       assignedAt: new Date().toISOString(),
     };
 
@@ -823,6 +824,71 @@ export class DbStorage implements IStorage {
     console.log(`✅ Order ${orderId} assigned to supplier ${supplierId} (${supplierEmail})`);
 
     return assignment;
+  }
+
+  async acceptOrder(manufacturerId: string, supplierId: string, orderId: string): Promise<void> {
+    const manufacturerUser = await this.getUser(manufacturerId);
+    if (!manufacturerUser) throw new Error("Manufacturer not found");
+
+    const bio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { suppliers: [] };
+    if (!bio.assignedOrders) return;
+
+    const updateOrderStatus = (orders: any[]) => {
+      for (const order of orders) {
+        if (order.orderId === orderId) {
+          order.status = "accepted";
+          return true;
+        }
+      }
+      return false;
+    };
+
+    // Try to find and update in supplierId key
+    if (bio.assignedOrders[supplierId]) {
+      if (updateOrderStatus(bio.assignedOrders[supplierId])) {
+        await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+        console.log(`✅ Order ${orderId} accepted by supplier ${supplierId}`);
+        return;
+      }
+    }
+
+    // Try to find and update in supplier email key
+    const supplierUser = await this.getUser(supplierId);
+    const supplierEmail = supplierUser?.email;
+    if (supplierEmail && bio.assignedOrders[supplierEmail]) {
+      if (updateOrderStatus(bio.assignedOrders[supplierEmail])) {
+        await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+        console.log(`✅ Order ${orderId} accepted by supplier ${supplierEmail}`);
+        return;
+      }
+    }
+  }
+
+  async declineOrder(manufacturerId: string, supplierId: string, orderId: string): Promise<void> {
+    const manufacturerUser = await this.getUser(manufacturerId);
+    if (!manufacturerUser) throw new Error("Manufacturer not found");
+
+    const bio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { suppliers: [] };
+    if (!bio.assignedOrders) return;
+
+    const removeOrder = (orders: any[]) => {
+      return orders.filter(o => o.orderId !== orderId);
+    };
+
+    // Try to find and remove from supplierId key
+    if (bio.assignedOrders[supplierId]) {
+      bio.assignedOrders[supplierId] = removeOrder(bio.assignedOrders[supplierId]);
+    }
+
+    // Try to find and remove from supplier email key
+    const supplierUser = await this.getUser(supplierId);
+    const supplierEmail = supplierUser?.email;
+    if (supplierEmail && bio.assignedOrders[supplierEmail]) {
+      bio.assignedOrders[supplierEmail] = removeOrder(bio.assignedOrders[supplierEmail]);
+    }
+
+    await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+    console.log(`❌ Order ${orderId} declined by supplier ${supplierId}`);
   }
 
   async getSupplierAssignedOrders(manufacturerId: string, supplierId: string): Promise<any[]> {
@@ -837,13 +903,14 @@ export class DbStorage implements IStorage {
     }
   }
 
-  async getAssignedOrdersForSupplier(supplierId: string): Promise<any[]> {
+  async getAssignedOrdersForSupplier(supplierId: string, statusFilter?: string): Promise<any[]> {
     try {
       // Get supplier details to search by email too
       const supplierUser = await this.getUser(supplierId);
       const supplierEmail = supplierUser?.email;
       
-      console.log(`🔍 [GET ASSIGNED] Fetching orders for supplier: ${supplierId} (${supplierEmail})`);
+      const filterStatus = statusFilter || "accepted";
+      console.log(`🔍 [GET ASSIGNED] Fetching ${filterStatus} orders for supplier: ${supplierId} (${supplierEmail})`);
       
       // Get all manufacturers and find orders assigned to this supplier
       const allUsers = await this.db.select().from(users);
@@ -890,11 +957,13 @@ export class DbStorage implements IStorage {
           
           if (orders.length > 0) {
             for (const order of orders) {
-              allOrders.push({
-                ...order,
-                manufacturerName: user.username,
-                manufacturerEmail: user.email,
-              });
+              if (filterStatus === "all" || order.status === filterStatus) {
+                allOrders.push({
+                  ...order,
+                  manufacturerName: user.username,
+                  manufacturerEmail: user.email,
+                });
+              }
             }
           }
         } catch (e) {
@@ -903,7 +972,7 @@ export class DbStorage implements IStorage {
         }
       }
 
-      console.log(`📦 Total: Supplier ${supplierId} has ${allOrders.length} assigned orders`);
+      console.log(`📦 Total: Supplier ${supplierId} has ${allOrders.length} ${filterStatus} orders`);
       return allOrders;
     } catch (error) {
       console.error("Error fetching assigned orders:", error);
