@@ -106,6 +106,24 @@ export default function ProductTracking() {
     return "Loading address...";
   };
 
+  // Get current location based on order status
+  const getCurrentLocation = () => {
+    if (!matchedOrder) return "Processing";
+    
+    const dest = getDestinationAddress();
+    
+    const locationMap: { [key: string]: string } = {
+      "placed": "Order Processing Center",
+      "confirmed": "Warehouse - Ready for Dispatch",
+      "in-transit": `In Transit to ${dest}`,
+      "shipped": `Arriving at ${dest}`,
+      "delivered": `Delivered at ${dest}`,
+      "cancelled": "Order Cancelled",
+    };
+    
+    return locationMap[matchedOrder.status] || "In Transit";
+  };
+
   // Generate tracking events based on actual order status
   const generateTrackingEvents = () => {
     if (!matchedOrder) return [];
@@ -355,7 +373,7 @@ export default function ProductTracking() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Current Location</p>
-                  <p className="font-medium">Mumbai Hub</p>
+                  <p className="font-medium">{getCurrentLocation()}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Quantity</p>
