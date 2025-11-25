@@ -23,7 +23,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState<"customer" | "manufacturer" | "retailer" | "supplier" | "admin">("customer");
+  const [role, setRole] = useState<"customer" | "manufacturer" | "supplier">("customer");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -247,9 +247,7 @@ export default function Login() {
                   >
                     <option value="customer">Customer</option>
                     <option value="manufacturer">Manufacturer</option>
-                    <option value="retailer">Retailer</option>
                     <option value="supplier">Supplier</option>
-                    <option value="admin">Admin</option>
                   </select>
                 </div>
               </>
