@@ -1311,6 +1311,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get supplier stats
+  app.get("/api/supplier/stats", authMiddleware, async (req: any, res) => {
+    try {
+      res.set("Cache-Control", "no-cache, no-store, must-revalidate");
+      res.set("Pragma", "no-cache");
+      res.set("Expires", "0");
+
+      if (req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only suppliers can view stats" });
+      }
+
+      // Get all assigned orders for this supplier
+      const orders = await storage.getAssignedOrdersForSupplier(req.user.userId, "accepted");
+      
+      // Calculate stats
+      const totalInventory = orders.length;
+      const lowStockItems = 0;
+      const activeManufacturers = new Set(orders.map(o => o.manufacturerName)).size;
+      const pendingOrders = orders.filter(o => o.status === "accepted").length;
+      const completedDeliveries = orders.filter(o => o.status === "shipped").length;
+      
+      // Calculate top products by order count (highest first)
+      const productCounts: Record<string, { name: string; units: number }> = {};
+      orders.forEach(order => {
+        if (!productCounts[order.productName]) {
+          productCounts[order.productName] = {
+            name: order.productName,
+            units: 0
+          };
+        }
+        productCounts[order.productName].units += order.quantity;
+      });
+      
+      const topProducts = Object.values(productCounts)
+        .sort((a, b) => b.units - a.units)
+        .slice(0, 5);
+      
+      // Calculate top manufacturers by orders
+      const manufacturerCounts: Record<string, { name: string; orders: number }> = {};
+      orders.forEach(order => {
+        if (!manufacturerCounts[order.manufacturerName]) {
+          manufacturerCounts[order.manufacturerName] = {
+            name: order.manufacturerName,
+            orders: 0
+          };
+        }
+        manufacturerCounts[order.manufacturerName].orders += 1;
+      });
+      
+      const topManufacturers = Object.values(manufacturerCounts)
+        .sort((a, b) => b.orders - a.orders)
+        .slice(0, 5);
+
+      res.json({
+        totalInventory,
+        lowStockItems,
+        activeManufacturers,
+        pendingOrders,
+        completedDeliveries,
+        topProducts,
+        topManufacturers,
+      });
+    } catch (error) {
+      console.error("Supplier stats error:", error);
+      res.status(500).json({ error: "Failed to fetch supplier stats" });
+    }
+  });
+
   // Accept an order as supplier
   app.post("/api/supplier/accept-order/:orderId", authMiddleware, async (req: any, res) => {
     try {
