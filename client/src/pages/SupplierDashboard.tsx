@@ -193,11 +193,18 @@ export default function SupplierDashboard() {
         {/* Top Products */}
         <motion.div variants={itemVariants}>
           <Card 
-            className="p-4 glowing-border cursor-pointer hover-elevate transition-all backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10"
-            style={{ animation: "glowing-shine 3s ease-in-out infinite" }}
+            className="p-4 glowing-border cursor-pointer hover-elevate transition-all backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 relative overflow-hidden"
             onClick={() => setOpenDialog("topProducts")}
             data-testid="card-top-products"
           >
+            <div 
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                backgroundImage: "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%)",
+                backgroundSize: "200px 100%",
+                animation: "moving-shine-vertical 3s infinite"
+              }}
+            />
             <h3 className="font-semibold text-sm glowing-text mb-4 flex items-center gap-2">
               <Package className="w-4 h-4" />
               Top Products
@@ -219,11 +226,18 @@ export default function SupplierDashboard() {
         {/* Top Manufacturers */}
         <motion.div variants={itemVariants}>
           <Card 
-            className="p-4 glowing-border cursor-pointer hover-elevate transition-all backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10"
-            style={{ animation: "glowing-shine 3s ease-in-out infinite" }}
+            className="p-4 glowing-border cursor-pointer hover-elevate transition-all backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 relative overflow-hidden"
             onClick={() => setOpenDialog("topManufacturers")}
             data-testid="card-top-manufacturers"
           >
+            <div 
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                backgroundImage: "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%)",
+                backgroundSize: "200px 100%",
+                animation: "moving-shine-vertical 3s infinite"
+              }}
+            />
             <h3 className="font-semibold text-sm glowing-text mb-4 flex items-center gap-2">
               <Factory className="w-4 h-4" />
               Top Manufacturers
@@ -247,21 +261,35 @@ export default function SupplierDashboard() {
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <Button
           onClick={() => setLocation("/inventory")}
-          className="zoom-pop backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 hover:bg-white/20 dark:hover:bg-white/10 glowing-text"
-          style={{ animation: "glowing-shine 3s ease-in-out infinite" }}
+          className="zoom-pop backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 hover:bg-white/20 dark:hover:bg-white/10 glowing-text relative overflow-hidden"
           size="sm"
           data-testid="button-inventory"
         >
+          <div 
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage: "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%)",
+              backgroundSize: "200px 100%",
+              animation: "moving-shine-vertical 3s infinite"
+            }}
+          />
           <Package className="w-4 h-4 mr-2" />
           Manage Inventory
         </Button>
         <Button
           onClick={() => setLocation("/order")}
-          className="zoom-pop backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 hover:bg-white/20 dark:hover:bg-white/10 glowing-text"
-          style={{ animation: "glowing-shine 3s ease-in-out infinite" }}
+          className="zoom-pop backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 hover:bg-white/20 dark:hover:bg-white/10 glowing-text relative overflow-hidden"
           size="sm"
           data-testid="button-orders"
         >
+          <div 
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage: "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%)",
+              backgroundSize: "200px 100%",
+              animation: "moving-shine-vertical 3s infinite"
+            }}
+          />
           <TrendingUp className="w-4 h-4 mr-2" />
           View Orders
         </Button>
