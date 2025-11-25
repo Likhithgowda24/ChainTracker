@@ -21,7 +21,7 @@ export function QuickStatsCard({ title, value, icon: Icon, trend, onClick }: Qui
       className="hover:[animation:menu-zoom-glow_0.5s_ease-in-out]"
     >
       <Card
-        className="p-6 cursor-pointer hover-elevate transition-all duration-300 backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 glowing-border"
+        className="p-6 cursor-pointer hover-elevate transition-all duration-300 backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 glowing-border hover-zoom-glow-effect"
         onClick={onClick}
         data-testid={`card-stat-${title.toLowerCase().replace(/\s+/g, '-')}`}
       >
