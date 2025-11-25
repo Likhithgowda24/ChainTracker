@@ -827,8 +827,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      // Can only cancel if not already delivered or cancelled
-      if (order.status === "delivered" || order.status === "cancelled") {
+      // Can only cancel if not already shipped, delivered or cancelled
+      if (order.status === "shipped" || order.status === "delivered" || order.status === "cancelled") {
         return res.status(400).json({ error: "Cannot cancel this order" });
       }
 
