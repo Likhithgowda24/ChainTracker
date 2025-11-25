@@ -115,6 +115,19 @@ export default function ProductTracking() {
       : new Date();
     
     const dest = getDestinationAddress();
+    const currentStatus = matchedOrder.status?.toLowerCase();
+    
+    // Map each status to its active stage index
+    const statusToActiveStage: { [key: string]: number } = {
+      "placed": 0,      // ordered
+      "confirmed": 1,   // in-transit
+      "in-transit": 1,  // in-transit
+      "shipped": 2,     // shipped
+      "delivered": 3,   // delivered
+      "cancelled": 0    // ordered
+    };
+    
+    const activeStageIndex = statusToActiveStage[currentStatus] ?? 0;
     
     const statusMap: { [key: string]: any[] } = {
       "placed": [
@@ -124,7 +137,7 @@ export default function ProductTracking() {
           location: "Order placed - Processing",
           timestamp: createdDate.toLocaleString(),
           metadata: "Order received and processing started",
-          isActive: true,
+          isActive: activeStageIndex === 0,
         }
       ],
       "confirmed": [
@@ -134,6 +147,7 @@ export default function ProductTracking() {
           location: "Order placed - Processing",
           timestamp: createdDate.toLocaleString(),
           metadata: "Order confirmed and processing started",
+          isActive: activeStageIndex === 0,
         },
         {
           id: "2",
@@ -141,7 +155,7 @@ export default function ProductTracking() {
           location: "Package dispatched to delivery hub",
           timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
           metadata: "Confirmed and ready for shipping",
-          isActive: true,
+          isActive: activeStageIndex === 1,
         }
       ],
       "in-transit": [
@@ -151,6 +165,7 @@ export default function ProductTracking() {
           location: "Order placed - Processing",
           timestamp: createdDate.toLocaleString(),
           metadata: "Order confirmed and processing started",
+          isActive: activeStageIndex === 0,
         },
         {
           id: "2",
@@ -158,7 +173,7 @@ export default function ProductTracking() {
           location: `Package in transit to ${dest}`,
           timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
           metadata: "Currently in transit",
-          isActive: true,
+          isActive: activeStageIndex === 1,
         },
         {
           id: "3",
@@ -166,6 +181,7 @@ export default function ProductTracking() {
           location: `Arriving at ${dest}`,
           timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
           metadata: "Estimated delivery soon",
+          isActive: activeStageIndex === 2,
         }
       ],
       "shipped": [
@@ -175,6 +191,7 @@ export default function ProductTracking() {
           location: "Order placed - Processing",
           timestamp: createdDate.toLocaleString(),
           metadata: "Order confirmed",
+          isActive: activeStageIndex === 0,
         },
         {
           id: "2",
@@ -182,6 +199,7 @@ export default function ProductTracking() {
           location: `Out for delivery to ${dest}`,
           timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
           metadata: "Shipped and on the way",
+          isActive: activeStageIndex === 1,
         },
         {
           id: "3",
@@ -189,7 +207,7 @@ export default function ProductTracking() {
           location: `Arriving at ${dest}`,
           timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
           metadata: "Expected delivery today",
-          isActive: true,
+          isActive: activeStageIndex === 2,
         }
       ],
       "delivered": [
@@ -199,6 +217,7 @@ export default function ProductTracking() {
           location: "Order placed - Processing",
           timestamp: createdDate.toLocaleString(),
           metadata: "Order confirmed",
+          isActive: activeStageIndex === 0,
         },
         {
           id: "2",
@@ -206,6 +225,7 @@ export default function ProductTracking() {
           location: "Package in transit",
           timestamp: new Date(createdDate.getTime() + 86400000).toLocaleString(),
           metadata: "Shipped and on the way",
+          isActive: activeStageIndex === 1,
         },
         {
           id: "3",
@@ -213,7 +233,7 @@ export default function ProductTracking() {
           location: `Delivered at ${dest}`,
           timestamp: new Date(createdDate.getTime() + 172800000).toLocaleString(),
           metadata: "Successfully delivered",
-          isActive: true,
+          isActive: activeStageIndex === 3,
         }
       ],
       "cancelled": [
@@ -228,7 +248,7 @@ export default function ProductTracking() {
       ]
     };
     
-    return statusMap[matchedOrder.status] || statusMap["placed"];
+    return statusMap[currentStatus] || statusMap["placed"];
   };
 
   // Compute tracking events with proper memoization
