@@ -56,6 +56,9 @@ function OrdersTab() {
       if (!response.ok) throw new Error("Failed to fetch orders");
       return response.json();
     },
+    refetchInterval: 2000,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const { data: products = [] } = useQuery({
@@ -111,8 +114,12 @@ function OrdersTab() {
     setCancelDetails("");
   };
 
-  const canCancel =
-    selectedOrder && selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled" && selectedOrder.status !== "shipped";
+  const canCancel = 
+    selectedOrder && 
+    selectedOrder.status &&
+    selectedOrder.status.toLowerCase().trim() !== "delivered" && 
+    selectedOrder.status.toLowerCase().trim() !== "cancelled" && 
+    selectedOrder.status.toLowerCase().trim() !== "shipped";
 
   if (isLoading) return <div className="text-muted-foreground">Loading orders...</div>;
   if (filteredOrders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
