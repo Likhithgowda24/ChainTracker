@@ -131,6 +131,14 @@ export default function SupplierOrders() {
     order => !acceptedOrderIds.has(order.orderId)
   );
 
+  // Helper function to get display status for badges
+  const getDisplayStatus = (status: string): string => {
+    if (status === "shipped") {
+      return "shipped";
+    }
+    return "accepted";
+  };
+
   const statusColors: Record<string, string> = {
     "pending": "bg-yellow-500/20 text-yellow-700",
     "confirmed": "bg-blue-500/20 text-blue-700",
@@ -324,8 +332,8 @@ export default function SupplierOrders() {
                         <p className="font-bold text-primary">₹{order.totalPrice.toFixed(2)}</p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Badge className={`${statusColors[order.status] || "bg-secondary/50"} text-xs`}>
-                          {order.status}
+                        <Badge className={`${statusColors[getDisplayStatus(order.status)] || "bg-secondary/50"} text-xs`}>
+                          {getDisplayStatus(order.status)}
                         </Badge>
                       </div>
                     </div>
@@ -402,8 +410,8 @@ export default function SupplierOrders() {
               {/* Status */}
               <div>
                 <p className="text-xs font-semibold text-muted-foreground mb-2">Status</p>
-                <Badge className={statusColors[selectedOrder.status] || "bg-secondary/50"}>
-                  {selectedOrder.status}
+                <Badge className={statusColors[getDisplayStatus(selectedOrder.status)] || "bg-secondary/50"}>
+                  {getDisplayStatus(selectedOrder.status)}
                 </Badge>
               </div>
 
