@@ -64,8 +64,8 @@ export default function SupplierDashboard() {
   // Get pending orders
   const pendingOrdersData = assignedOrders.filter(o => o.status === "accepted" || o.status === "pending");
 
-  // Get completed deliveries
-  const completedDeliveries = assignedOrders.filter(o => o.status === "shipped");
+  // Get completed deliveries (delivered status only)
+  const completedDeliveries = assignedOrders.filter(o => o.status === "delivered");
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -413,7 +413,7 @@ export default function SupplierDashboard() {
       <Dialog open={openDialog === "completed"} onOpenChange={(open) => !open && setOpenDialog(null)}>
         <DialogContent className="max-h-[70vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Completed Deliveries - Shipped Orders</DialogTitle>
+            <DialogTitle>Completed Deliveries - Delivered Orders</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             {completedDeliveries.length > 0 ? (
