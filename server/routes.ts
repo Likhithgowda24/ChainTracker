@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { randomUUID } from "crypto";
 import { storage } from "./storage";
 import { generateTokens, verifyToken, generateOTP, hashPassword, verifyPassword, generateOrderId, generateProductId, generateShipmentId } from "./auth";
-import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@shared/schema";
+import { insertUserSchema, insertProductSchema, insertOrderSchema, users } from "@shared/schema";
 import { sendOTPEmail, sendOrderAssignmentEmail } from "./sendgrid";
 import { sendOTPSMS } from "./twilio";
 
@@ -1291,7 +1291,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Find which manufacturer assigned this order
-      const allUsers = await storage.db.select().from(storage.users);
+      const allUsers = await storage.db.select().from(users);
       let manufacturerId = null;
 
       for (const user of allUsers) {
@@ -1338,7 +1338,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Find which manufacturer assigned this order
-      const allUsers = await storage.db.select().from(storage.users);
+      const allUsers = await storage.db.select().from(users);
       let manufacturerId = null;
 
       for (const user of allUsers) {
