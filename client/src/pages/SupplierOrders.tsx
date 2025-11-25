@@ -153,15 +153,12 @@ export default function SupplierOrders() {
     "cancelled": "bg-red-500/20 text-red-700",
   };
 
-  const acceptedCount = orders.filter(o => getDisplayStatus(o.status) === "accepted").length;
-
   const stats = {
     totalOrders: orders.length,
     totalValue: orders.reduce((sum, o) => sum + o.totalPrice, 0),
     shipped: orders.filter(o => o.status === "shipped").length,
     delivered: orders.filter(o => o.status === "delivered").length,
     pending: pendingOrders.length,
-    accepted: acceptedCount,
   };
 
   if (isLoading) {
@@ -243,12 +240,7 @@ export default function SupplierOrders() {
       {stats.pending > 0 && (
         <div className="space-y-4">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold text-yellow-400">Pending Requests</h2>
-              <span className="text-sm font-medium text-muted-foreground">
-                {stats.accepted} accepted
-              </span>
-            </div>
+            <h2 className="text-xl font-semibold mb-4 text-yellow-400">Pending Requests</h2>
             <div className="space-y-3">
               {convertedPendingOrders.map((order) => (
                 <Card
