@@ -1010,7 +1010,12 @@ export class DbStorage implements IStorage {
           
           if (orders.length > 0) {
             for (const order of orders) {
-              if (filterStatus === "all" || order.status === filterStatus) {
+              // If filter is "accepted", also include "shipped" orders
+              const shouldInclude = filterStatus === "all" || 
+                order.status === filterStatus ||
+                (filterStatus === "accepted" && order.status === "shipped");
+              
+              if (shouldInclude) {
                 allOrders.push({
                   ...order,
                   manufacturerName: user.username,

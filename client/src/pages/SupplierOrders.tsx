@@ -134,16 +134,18 @@ export default function SupplierOrders() {
   const statusColors: Record<string, string> = {
     "pending": "bg-yellow-500/20 text-yellow-700",
     "confirmed": "bg-blue-500/20 text-blue-700",
+    "accepted": "bg-green-500/20 text-green-700",
+    "shipped": "bg-cyan-500/20 text-cyan-700",
     "in-transit": "bg-purple-500/20 text-purple-700",
     "processing": "bg-orange-500/20 text-orange-700",
-    "delivered": "bg-green-500/20 text-green-700",
+    "delivered": "bg-emerald-500/20 text-emerald-700",
     "cancelled": "bg-red-500/20 text-red-700",
   };
 
   const stats = {
     totalOrders: orders.length,
     totalValue: orders.reduce((sum, o) => sum + o.totalPrice, 0),
-    inTransit: orders.filter(o => o.status === "in-transit").length,
+    shipped: orders.filter(o => o.status === "shipped").length,
     delivered: orders.filter(o => o.status === "delivered").length,
     pending: pendingOrders.length,
   };
