@@ -85,6 +85,24 @@ export default function SupplierOrders() {
     },
   });
 
+  // Update order status mutation
+  const updateStatusMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      setActionInProgress(true);
+      return await apiRequest("POST", `/api/supplier/update-order-status/${orderId}`, { status: "shipped" });
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Order marked as shipped!" });
+      queryClient.invalidateQueries({ queryKey: ["/api/supplier/assigned-orders"] });
+      setSelectedOrder(null);
+      setActionInProgress(false);
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update order status" });
+      setActionInProgress(false);
+    },
+  });
+
   // Convert all orders (accepted and pending) to ensure numeric prices
   const convertOrder = (order: any) => ({
     ...order,

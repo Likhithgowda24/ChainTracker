@@ -904,6 +904,46 @@ export class DbStorage implements IStorage {
     console.log(`❌ Order ${orderId} declined by supplier ${supplierId}`);
   }
 
+  async updateAssignedOrderStatus(manufacturerId: string, supplierId: string, orderId: string, newStatus: string): Promise<void> {
+    const manufacturerUser = await this.getUser(manufacturerId);
+    if (!manufacturerUser) throw new Error("Manufacturer not found");
+
+    const bio = manufacturerUser.bio ? JSON.parse(manufacturerUser.bio) : { suppliers: [] };
+    if (!bio.assignedOrders) return;
+
+    const updateOrderStatus = (orders: any[]) => {
+      for (const order of orders) {
+        if (order.orderId === orderId) {
+          order.status = newStatus;
+          return true;
+        }
+      }
+      return false;
+    };
+
+    // Try to find and update in supplierId key
+    let found = false;
+    if (bio.assignedOrders[supplierId]) {
+      if (updateOrderStatus(bio.assignedOrders[supplierId])) {
+        found = true;
+      }
+    }
+
+    // Try to find and update in supplier email key
+    const supplierUser = await this.getUser(supplierId);
+    const supplierEmail = supplierUser?.email;
+    if (!found && supplierEmail && bio.assignedOrders[supplierEmail]) {
+      if (updateOrderStatus(bio.assignedOrders[supplierEmail])) {
+        found = true;
+      }
+    }
+
+    if (found) {
+      await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
+      console.log(`✅ Order ${orderId} status updated to ${newStatus}`);
+    }
+  }
+
   async getSupplierAssignedOrders(manufacturerId: string, supplierId: string): Promise<any[]> {
     const manufacturerUser = await this.getUser(manufacturerId);
     if (!manufacturerUser || !manufacturerUser.bio) return [];

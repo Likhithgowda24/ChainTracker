@@ -1322,6 +1322,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update order status as supplier
+  app.post("/api/supplier/update-order-status/:orderId", authMiddleware, async (req: any, res) => {
+    try {
+      if (req.user.role !== "supplier" && req.user.role !== "admin") {
+        return res.status(403).json({ error: "Only suppliers can update order status" });
+      }
+
+      const orderId = req.params.orderId;
+      const { status } = req.body;
+
+      if (!status) {
+        return res.status(400).json({ error: "Status is required" });
+      }
+
+      const order = await storage.getOrderByOrderId(orderId);
+      if (!order) {
+        return res.status(404).json({ error: "Order not found" });
+      }
+
+      // Find which manufacturer assigned this order
+      const allUsers = await storage.db.select().from(users);
+      let manufacturerId = null;
+
+      for (const user of allUsers) {
+        if (user.role !== "manufacturer") continue;
+        const bio = user.bio ? JSON.parse(user.bio) : {};
+        const assignedOrders = bio.assignedOrders || {};
+
+        for (const key of Object.keys(assignedOrders)) {
+          const orders = assignedOrders[key];
+          if (Array.isArray(orders) && orders.some((o: any) => o.orderId === orderId)) {
+            manufacturerId = user.id;
+            break;
+          }
+        }
+        if (manufacturerId) break;
+      }
+
+      if (!manufacturerId) {
+        return res.status(404).json({ error: "Order assignment not found" });
+      }
+
+      await storage.updateAssignedOrderStatus(manufacturerId, req.user.userId, orderId, status);
+
+      res.json({ success: true, message: `Order marked as ${status}` });
+    } catch (error) {
+      console.error("Update order status error:", error);
+      res.status(500).json({ error: "Failed to update order status" });
+    }
+  });
+
   // Decline an order as supplier
   app.post("/api/supplier/decline-order/:orderId", authMiddleware, async (req: any, res) => {
     try {
