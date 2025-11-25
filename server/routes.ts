@@ -1376,22 +1376,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Notify customer
       if (order.customerId) {
-        await storage.createNotification(order.customerId, {
-          title: notificationTitle,
-          message: notificationMessage,
-          type: "order_update",
-          relatedOrderId: orderId,
-        });
+        await storage.createNotification(
+          order.customerId,
+          "order_update",
+          notificationTitle,
+          notificationMessage,
+          { orderId }
+        );
       }
 
       // Notify manufacturer
       if (manufacturer) {
-        await storage.createNotification(manufacturerId, {
-          title: notificationTitle,
-          message: `Supplier ${supplier?.username || "Unknown"} updated order ${orderId} status to ${status}`,
-          type: "order_update",
-          relatedOrderId: orderId,
-        });
+        await storage.createNotification(
+          manufacturerId,
+          "order_update",
+          notificationTitle,
+          `Supplier ${supplier?.username || "Unknown"} updated order ${orderId} status to ${status}`,
+          { orderId }
+        );
       }
 
       res.json({ success: true, message: `Order marked as ${status} and notifications sent` });
