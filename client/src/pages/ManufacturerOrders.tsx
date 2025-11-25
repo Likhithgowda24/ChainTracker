@@ -324,7 +324,7 @@ export default function ManufacturerOrders() {
               </div>
 
               {/* Update Status Section */}
-              {selectedOrder.status !== "in-transit" && selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled" && (
+              {selectedOrder.status === "placed" && (
                 <div className="space-y-3 border-t pt-4">
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground mb-2">Change Status</p>
