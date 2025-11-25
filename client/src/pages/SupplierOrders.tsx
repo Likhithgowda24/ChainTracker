@@ -136,6 +136,9 @@ export default function SupplierOrders() {
     if (status === "shipped") {
       return "shipped";
     }
+    if (status === "cancelled") {
+      return "cancelled";
+    }
     return "accepted";
   };
 
