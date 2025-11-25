@@ -428,6 +428,21 @@ export default function SupplierOrders() {
                   </Button>
                 </div>
               )}
+
+              {/* Action Buttons for Accepted Orders */}
+              {selectedOrder.status === "accepted" && (
+                <div className="pt-4">
+                  <Button
+                    className="w-full bg-blue-600/80 hover:bg-blue-700"
+                    onClick={() => updateStatusMutation.mutate(selectedOrder.orderId)}
+                    disabled={actionInProgress}
+                    data-testid="button-mark-shipped"
+                  >
+                    <Package className="w-4 h-4 mr-2" />
+                    Mark as Shipped
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>
