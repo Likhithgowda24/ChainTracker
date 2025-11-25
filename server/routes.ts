@@ -1330,7 +1330,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const lowStockItems = 0;
       const activeManufacturers = new Set(orders.map(o => o.manufacturerName)).size;
       const pendingOrders = orders.filter(o => o.status === "accepted").length;
-      const completedDeliveries = orders.filter(o => o.status === "shipped").length;
+      const completedDeliveries = orders.filter(o => o.status === "delivered").length;
       
       // Calculate top products by order count (highest first)
       const productCounts: Record<string, { name: string; units: number }> = {};
