@@ -940,7 +940,14 @@ export class DbStorage implements IStorage {
 
     if (found) {
       await this.updateUser(manufacturerId, { bio: JSON.stringify(bio) });
-      console.log(`✅ Order ${orderId} status updated to ${newStatus}`);
+      
+      // Also update the customer's order in the orders table so they see the updated status in tracking
+      const order = await this.getOrderByOrderId(orderId);
+      if (order) {
+        await this.updateOrderStatus(order.id, newStatus);
+      }
+      
+      console.log(`✅ Order ${orderId} status updated to ${newStatus} (synced to customer tracking)`);
     }
   }
 
