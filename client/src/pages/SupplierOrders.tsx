@@ -156,9 +156,9 @@ export default function SupplierOrders() {
   const stats = {
     totalOrders: orders.length,
     totalValue: orders.reduce((sum, o) => sum + o.totalPrice, 0),
-    shipped: orders.filter(o => o.status === "shipped").length,
+    shipped: orders.filter(o => getDisplayStatus(o.status) === "shipped").length,
     delivered: orders.filter(o => o.status === "delivered").length,
-    pending: pendingOrders.length,
+    pending: orders.filter(o => getDisplayStatus(o.status) === "accepted").length,
   };
 
   if (isLoading) {
