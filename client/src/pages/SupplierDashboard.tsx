@@ -193,7 +193,7 @@ export default function SupplierDashboard() {
         {/* Top Products */}
         <motion.div variants={itemVariants}>
           <Card 
-            className="p-4 glowing-border cursor-pointer hover-elevate transition-all"
+            className="p-4 glowing-border cursor-pointer hover-elevate transition-all backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10"
             onClick={() => setOpenDialog("topProducts")}
             data-testid="card-top-products"
           >
@@ -218,7 +218,7 @@ export default function SupplierDashboard() {
         {/* Top Manufacturers */}
         <motion.div variants={itemVariants}>
           <Card 
-            className="p-4 glowing-border cursor-pointer hover-elevate transition-all"
+            className="p-4 glowing-border cursor-pointer hover-elevate transition-all backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10"
             onClick={() => setOpenDialog("topManufacturers")}
             data-testid="card-top-manufacturers"
           >
@@ -245,8 +245,7 @@ export default function SupplierDashboard() {
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <Button
           onClick={() => setLocation("/inventory")}
-          variant="outline"
-          className="zoom-pop"
+          className="zoom-pop backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 hover:bg-white/20 dark:hover:bg-white/10 glowing-text"
           size="sm"
           data-testid="button-inventory"
         >
@@ -255,8 +254,7 @@ export default function SupplierDashboard() {
         </Button>
         <Button
           onClick={() => setLocation("/order")}
-          variant="outline"
-          className="zoom-pop"
+          className="zoom-pop backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10 hover:bg-white/20 dark:hover:bg-white/10 glowing-text"
           size="sm"
           data-testid="button-orders"
         >
