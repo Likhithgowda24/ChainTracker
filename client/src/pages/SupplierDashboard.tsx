@@ -219,7 +219,7 @@ export default function SupplierDashboard() {
       </motion.div>
 
       {/* Quick Actions */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <Button
           onClick={() => setLocation("/my-products")}
           variant="outline"
@@ -239,16 +239,6 @@ export default function SupplierDashboard() {
         >
           <TrendingUp className="w-4 h-4 mr-2" />
           View Orders
-        </Button>
-        <Button
-          onClick={() => setLocation("/analytics")}
-          variant="outline"
-          className="zoom-pop"
-          size="sm"
-          data-testid="button-analytics"
-        >
-          <TrendingUp className="w-4 h-4 mr-2" />
-          Analytics
         </Button>
       </motion.div>
     </motion.div>
