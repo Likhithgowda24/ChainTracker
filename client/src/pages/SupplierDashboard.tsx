@@ -102,15 +102,6 @@ export default function SupplierDashboard() {
             data-testid="input-search"
           />
         </div>
-        <Button
-          onClick={() => setLocation("/add-product")}
-          className="zoom-pop"
-          size="sm"
-          data-testid="button-add-inventory"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Inventory
-        </Button>
       </motion.div>
 
       {/* Key Metrics Grid */}
