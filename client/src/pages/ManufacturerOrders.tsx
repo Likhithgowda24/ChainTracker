@@ -324,7 +324,7 @@ export default function ManufacturerOrders() {
               </div>
 
               {/* Update Status Section */}
-              {selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled" && (
+              {selectedOrder.status !== "in-transit" && selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled" && (
                 <div className="space-y-3 border-t pt-4">
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground mb-2">Change Status</p>
@@ -333,18 +333,7 @@ export default function ManufacturerOrders() {
                         <SelectValue placeholder="Select new status" />
                       </SelectTrigger>
                       <SelectContent>
-                        {selectedOrder.status !== "placed" && (
-                          <SelectItem value="placed">Placed</SelectItem>
-                        )}
-                        {selectedOrder.status !== "in-transit" && (
-                          <SelectItem value="in-transit">In-Transit</SelectItem>
-                        )}
-                        {selectedOrder.status !== "processing" && (
-                          <SelectItem value="processing">Processing</SelectItem>
-                        )}
-                        {selectedOrder.status !== "delivered" && (
-                          <SelectItem value="delivered">Delivered</SelectItem>
-                        )}
+                        <SelectItem value="in-transit">In-Transit</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
