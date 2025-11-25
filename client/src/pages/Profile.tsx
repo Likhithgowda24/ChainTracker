@@ -112,7 +112,7 @@ function OrdersTab() {
   };
 
   const canCancel =
-    selectedOrder && selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled";
+    selectedOrder && selectedOrder.status !== "delivered" && selectedOrder.status !== "cancelled" && selectedOrder.status !== "shipped";
 
   if (isLoading) return <div className="text-muted-foreground">Loading orders...</div>;
   if (filteredOrders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
