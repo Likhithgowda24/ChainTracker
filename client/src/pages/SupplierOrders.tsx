@@ -92,8 +92,20 @@ export default function SupplierOrders() {
     totalPrice: typeof order.totalPrice === 'number' ? order.totalPrice : parseFloat(String(order.totalPrice || 0)),
   });
 
-  const orders = rawOrders.map(convertOrder);
-  const convertedPendingOrders = pendingOrders.map(convertOrder);
+  // Deduplicate orders by orderId (backend stores by both ID and email)
+  const deduplicateOrders = (orderList: any[]) => {
+    const seen = new Set<string>();
+    return orderList.filter(order => {
+      if (seen.has(order.orderId)) {
+        return false;
+      }
+      seen.add(order.orderId);
+      return true;
+    });
+  };
+
+  const orders = deduplicateOrders(rawOrders).map(convertOrder);
+  const convertedPendingOrders = deduplicateOrders(pendingOrders).map(convertOrder);
 
   const statusColors: Record<string, string> = {
     "pending": "bg-yellow-500/20 text-yellow-700",
