@@ -119,9 +119,10 @@ function OrdersTab() {
   const canCancel = 
     selectedOrder && 
     selectedOrder.status &&
-    selectedOrder.status.toLowerCase().trim() !== "delivered" && 
-    selectedOrder.status.toLowerCase().trim() !== "cancelled" && 
-    selectedOrder.status.toLowerCase().trim() !== "shipped";
+    (selectedOrder.status.toLowerCase().trim() === "placed" || 
+     selectedOrder.status.toLowerCase().trim() === "confirmed" || 
+     selectedOrder.status.toLowerCase().trim() === "in-transit" ||
+     selectedOrder.status.toLowerCase().trim() === "processing");
 
   if (isLoading) return <div className="text-muted-foreground">Loading orders...</div>;
   if (filteredOrders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
