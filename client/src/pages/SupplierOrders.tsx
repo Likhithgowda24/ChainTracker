@@ -105,7 +105,13 @@ export default function SupplierOrders() {
   };
 
   const orders = deduplicateOrders(rawOrders).map(convertOrder);
-  const convertedPendingOrders = deduplicateOrders(pendingOrders).map(convertOrder);
+  const dedupedPendingOrders = deduplicateOrders(pendingOrders).map(convertOrder);
+
+  // Remove pending orders that are already in accepted orders
+  const acceptedOrderIds = new Set(orders.map(o => o.orderId));
+  const convertedPendingOrders = dedupedPendingOrders.filter(
+    order => !acceptedOrderIds.has(order.orderId)
+  );
 
   const statusColors: Record<string, string> = {
     "pending": "bg-yellow-500/20 text-yellow-700",
