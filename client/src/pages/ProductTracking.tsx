@@ -74,16 +74,19 @@ export default function ProductTracking() {
   const [showTracking, setShowTracking] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
+  // Trim searchId for proper API queries
+  const trimmedSearchId = searchId.trim();
+
   const { data: trackingData, isLoading } = useQuery({
-    queryKey: ["/api/tracking", searchId],
-    enabled: showTracking && !!searchId,
+    queryKey: ["/api/tracking", trimmedSearchId],
+    enabled: showTracking && !!trimmedSearchId,
     refetchInterval: 2000,
   });
 
   // Fetch order details by order ID to get customer's address and information
   const { data: matchedOrder } = useQuery({
-    queryKey: ["/api/orders", searchId],
-    enabled: showTracking && !!searchId && !searchId.toUpperCase().startsWith("PROD-"),
+    queryKey: ["/api/orders", trimmedSearchId],
+    enabled: showTracking && !!trimmedSearchId && !trimmedSearchId.toUpperCase().startsWith("PROD-"),
     refetchInterval: 2000,
   });
 
@@ -94,8 +97,8 @@ export default function ProductTracking() {
   }, [trackingData, matchedOrder]);
 
   // Check if search ID is a product ID
-  const isProductId = searchId.toUpperCase().startsWith("PROD-");
-  const foundProduct = allProducts.find((p) => p.id === searchId.toUpperCase());
+  const isProductId = trimmedSearchId.toUpperCase().startsWith("PROD-");
+  const foundProduct = allProducts.find((p) => p.id === trimmedSearchId.toUpperCase());
 
   // Format destination address from order
   const getDestinationAddress = () => {
@@ -269,18 +272,19 @@ export default function ProductTracking() {
   };
 
   const handleSearch = () => {
-    if (!searchId.trim()) return;
+    const trimmed = searchId.trim();
+    if (!trimmed) return;
 
     // Check if it's a product ID (PROD-XXX format)
-    if (searchId.toUpperCase().startsWith("PROD-")) {
-      const product = allProducts.find((p) => p.id === searchId.toUpperCase());
+    if (trimmed.toUpperCase().startsWith("PROD-")) {
+      const product = allProducts.find((p) => p.id === trimmed.toUpperCase());
       if (product) {
         // Navigate to shop with product
         setLocation(`/loading?redirect=${encodeURIComponent(`/shop?scroll=${product.id}`)}`);
       } else {
         toast({
           title: "Product Not Found",
-          description: `No product found with ID: ${searchId}`,
+          description: `No product found with ID: ${trimmed}`,
           variant: "destructive",
         });
       }
@@ -374,7 +378,7 @@ export default function ProductTracking() {
                   <Package className="h-5 w-5 text-primary" />
                   <div>
                     <p className="text-xs text-muted-foreground">Order ID</p>
-                    <p className="font-mono font-medium">{matchedOrder?.orderId || searchId}</p>
+                    <p className="font-mono font-medium">{matchedOrder?.orderId || trimmedSearchId}</p>
                   </div>
                 </div>
                 <div>
