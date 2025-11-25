@@ -185,7 +185,7 @@ export default function SupplierOrders() {
         <Card className="border border-primary/20 bg-background/50">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              In-Transit
+              Shipped
             </CardTitle>
           </CardHeader>
           <CardContent>
