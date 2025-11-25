@@ -1314,8 +1314,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       await storage.acceptOrder(manufacturerId, req.user.userId, orderId);
-      await storage.queryClient.invalidateQueries({ queryKey: ["/api/supplier/pending-orders"] });
-      await storage.queryClient.invalidateQueries({ queryKey: ["/api/supplier/assigned-orders"] });
 
       res.json({ success: true, message: "Order accepted successfully" });
     } catch (error) {
@@ -1361,7 +1359,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       await storage.declineOrder(manufacturerId, req.user.userId, orderId);
-      await storage.queryClient.invalidateQueries({ queryKey: ["/api/supplier/pending-orders"] });
 
       res.json({ success: true, message: "Order declined and removed" });
     } catch (error) {
