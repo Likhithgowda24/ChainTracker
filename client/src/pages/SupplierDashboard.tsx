@@ -244,7 +244,7 @@ export default function SupplierDashboard() {
       {/* Quick Actions */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <Button
-          onClick={() => setLocation("/my-products")}
+          onClick={() => setLocation("/inventory")}
           variant="outline"
           className="zoom-pop"
           size="sm"
