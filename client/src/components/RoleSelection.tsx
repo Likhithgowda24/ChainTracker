@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { Package, Building2, Store, Truck } from "lucide-react";
+import { Package, Building2, Truck } from "lucide-react";
 
 interface RoleSelectionProps {
   onRoleSelect: (role: string) => void;
@@ -21,13 +21,6 @@ const roles = [
     icon: Building2,
     description: "Manage products and inventory",
     color: "from-purple-500 to-purple-600",
-  },
-  {
-    id: "retailer",
-    label: "Retailer",
-    icon: Store,
-    description: "Manage retail operations",
-    color: "from-green-500 to-green-600",
   },
   {
     id: "supplier",
