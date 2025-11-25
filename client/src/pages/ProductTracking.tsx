@@ -259,7 +259,7 @@ export default function ProductTracking() {
 
   // Compute current location based on order status
   const getCurrentLocation = () => {
-    const status = matchedOrder?.status;
+    const status = matchedOrder?.status?.toLowerCase();
     const dest = getDestinationAddress();
     
     if (status === "placed") return "Processing Center";
@@ -269,6 +269,19 @@ export default function ProductTracking() {
     if (status === "delivered") return `${dest}`;
     if (status === "cancelled") return "Cancelled";
     return "Tracking...";
+  };
+
+  // Get badge color based on status
+  const getStatusBadgeColor = () => {
+    const status = matchedOrder?.status?.toLowerCase();
+    
+    if (status === "placed") return "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400";
+    if (status === "confirmed") return "bg-blue-500/10 text-blue-700 dark:text-blue-400";
+    if (status === "in-transit") return "bg-purple-500/10 text-purple-700 dark:text-purple-400";
+    if (status === "shipped") return "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400";
+    if (status === "delivered") return "bg-green-500/10 text-green-700 dark:text-green-400";
+    if (status === "cancelled") return "bg-red-500/10 text-red-700 dark:text-red-400";
+    return "bg-gray-500/10 text-gray-700 dark:text-gray-400";
   };
 
   const handleSearch = () => {
@@ -387,7 +400,7 @@ export default function ProductTracking() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Status</p>
-                  <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-400 capitalize">
+                  <Badge className={`${getStatusBadgeColor()} capitalize`} data-testid="badge-order-status">
                     {matchedOrder?.status || "In Transit"}
                   </Badge>
                 </div>
