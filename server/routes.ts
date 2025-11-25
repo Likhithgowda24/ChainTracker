@@ -1366,7 +1366,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       await storage.updateAssignedOrderStatus(manufacturerId, req.user.userId, orderId, status);
 
-      res.json({ success: true, message: `Order marked as ${status}` });
+      // Get supplier and manufacturer details for notifications
+      const supplier = await storage.getUser(req.user.userId);
+      const manufacturer = await storage.getUser(manufacturerId);
+
+      // Create notifications for both customer and manufacturer
+      const notificationTitle = `Order Status Updated: ${status.toUpperCase()}`;
+      const notificationMessage = `Your order ${orderId} has been marked as ${status} by ${supplier?.username || "Supplier"}`;
+
+      // Notify customer
+      if (order.customerId) {
+        await storage.createNotification(order.customerId, {
+          title: notificationTitle,
+          message: notificationMessage,
+          type: "order_update",
+          relatedOrderId: orderId,
+        });
+      }
+
+      // Notify manufacturer
+      if (manufacturer) {
+        await storage.createNotification(manufacturerId, {
+          title: notificationTitle,
+          message: `Supplier ${supplier?.username || "Unknown"} updated order ${orderId} status to ${status}`,
+          type: "order_update",
+          relatedOrderId: orderId,
+        });
+      }
+
+      res.json({ success: true, message: `Order marked as ${status} and notifications sent` });
     } catch (error) {
       console.error("Update order status error:", error);
       res.status(500).json({ error: "Failed to update order status" });
