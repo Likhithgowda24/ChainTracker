@@ -921,18 +921,21 @@ export class DbStorage implements IStorage {
       return false;
     };
 
-    // Try to find and update in supplierId key
+    // UPDATE BOTH keys - don't use "if (!found &&)" check
+    // Orders are duplicated under both supplierId and email keys, so we must update ALL copies
     let found = false;
+    
+    // Update by supplierId key
     if (bio.assignedOrders[supplierId]) {
       if (updateOrderStatus(bio.assignedOrders[supplierId])) {
         found = true;
       }
     }
 
-    // Try to find and update in supplier email key
+    // ALWAYS try to update by supplier email key (not just "if !found")
     const supplierUser = await this.getUser(supplierId);
     const supplierEmail = supplierUser?.email;
-    if (!found && supplierEmail && bio.assignedOrders[supplierEmail]) {
+    if (supplierEmail && bio.assignedOrders[supplierEmail]) {
       if (updateOrderStatus(bio.assignedOrders[supplierEmail])) {
         found = true;
       }
@@ -947,7 +950,9 @@ export class DbStorage implements IStorage {
         await this.updateOrderStatus(order.id, newStatus);
       }
       
-      console.log(`✅ Order ${orderId} status updated to ${newStatus} (synced to customer tracking)`);
+      console.log(`✅ Order ${orderId} status updated to ${newStatus} (synced to BOTH bio keys and customer tracking)`);
+    } else {
+      console.log(`⚠️ Order ${orderId} not found in assigned orders for supplier ${supplierId} / ${supplierEmail}`);
     }
   }
 
