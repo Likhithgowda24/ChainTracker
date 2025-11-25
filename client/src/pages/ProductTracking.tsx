@@ -77,14 +77,14 @@ export default function ProductTracking() {
   const { data: trackingData, isLoading } = useQuery({
     queryKey: ["/api/tracking", searchId],
     enabled: showTracking && !!searchId,
-    refetchInterval: 5000,
+    refetchInterval: 2000,
   });
 
   // Fetch order details by order ID to get customer's address and information
   const { data: matchedOrder } = useQuery({
     queryKey: ["/api/orders", searchId],
     enabled: showTracking && !!searchId && !searchId.toUpperCase().startsWith("PROD-"),
-    refetchInterval: 5000,
+    refetchInterval: 2000,
   });
 
   useEffect(() => {
@@ -369,7 +369,7 @@ export default function ProductTracking() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Current Location</p>
-                  <p className="font-medium">Mumbai Hub</p>
+                  <p className="font-medium">{getCurrentLocation()}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Quantity</p>
