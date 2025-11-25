@@ -413,24 +413,29 @@ export default function SupplierDashboard() {
       <Dialog open={openDialog === "completed"} onOpenChange={(open) => !open && setOpenDialog(null)}>
         <DialogContent className="max-h-[70vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Completed Deliveries</DialogTitle>
+            <DialogTitle>Completed Deliveries - Shipped Orders</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             {completedDeliveries.length > 0 ? (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {completedDeliveries.map((order) => (
-                  <div key={order.orderId} className="p-3 border rounded-md">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="font-semibold text-sm">{order.productName}</p>
+                  <div key={order.orderId} className="p-4 border-2 border-green-200 dark:border-green-900 rounded-md bg-green-50 dark:bg-green-950/20">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <p className="font-semibold text-sm">{order.productName}</p>
+                          <Badge variant="default" className="bg-green-600 hover:bg-green-700">
+                            Shipped
+                          </Badge>
+                        </div>
                         <p className="text-xs text-muted-foreground">Order ID: {order.orderId}</p>
                         <p className="text-xs text-muted-foreground">Manufacturer: {order.manufacturerName}</p>
                         <p className="text-xs text-muted-foreground">Customer: {order.customerName}</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold">{order.quantity} units</p>
-                        <p className="text-xs text-muted-foreground">₹{order.totalPrice}</p>
-                        <Badge className="mt-2" variant="default">Shipped</Badge>
+                        <p className="font-semibold text-lg">{order.quantity}</p>
+                        <p className="text-xs text-muted-foreground">units</p>
+                        <p className="font-semibold text-green-600 dark:text-green-400 mt-2">₹{order.totalPrice}</p>
                       </div>
                     </div>
                   </div>
