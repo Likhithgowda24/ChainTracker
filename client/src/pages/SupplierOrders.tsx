@@ -85,11 +85,15 @@ export default function SupplierOrders() {
     },
   });
 
-  const orders = rawOrders.map((order) => ({
+  // Convert all orders (accepted and pending) to ensure numeric prices
+  const convertOrder = (order: any) => ({
     ...order,
     productPrice: typeof order.productPrice === 'number' ? order.productPrice : parseFloat(String(order.productPrice || 0)),
     totalPrice: typeof order.totalPrice === 'number' ? order.totalPrice : parseFloat(String(order.totalPrice || 0)),
-  }));
+  });
+
+  const orders = rawOrders.map(convertOrder);
+  const convertedPendingOrders = pendingOrders.map(convertOrder);
 
   const statusColors: Record<string, string> = {
     "pending": "bg-yellow-500/20 text-yellow-700",
@@ -189,7 +193,7 @@ export default function SupplierOrders() {
           <div>
             <h2 className="text-xl font-semibold mb-4 text-yellow-400">Pending Requests</h2>
             <div className="space-y-3">
-              {pendingOrders.map((order) => (
+              {convertedPendingOrders.map((order) => (
                 <Card
                   key={order.orderId}
                   className="border border-yellow-500/40 bg-yellow-500/5 hover:border-yellow-500/60 cursor-pointer transition-colors hover-elevate"
