@@ -1,13 +1,14 @@
-import { Package, TrendingUp, Users, Factory, Plus, Search, Truck } from "lucide-react";
-import { QuickStatsCard } from "@/components/QuickStatsCard";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { motion } from "framer-motion";
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { apiRequest } from "@/lib/queryClient";
+import { Package, Truck, Users, TrendingUp, Factory, Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import QuickStatsCard from "@/components/QuickStatsCard";
 
 interface SupplierStats {
   totalInventory: number;
@@ -33,6 +34,7 @@ interface AssignedOrder {
 export default function SupplierDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [, setLocation] = useLocation();
+  const [openDialog, setOpenDialog] = useState<string | null>(null);
 
   // Fetch live stats with aggressive polling for real-time updates
   const { data: liveStats, isLoading: statsLoading } = useQuery<SupplierStats>({
@@ -54,6 +56,17 @@ export default function SupplierDashboard() {
     gcTime: 0,
   });
 
+  // Get unique manufacturers from assigned orders
+  const uniqueManufacturers = Array.from(
+    new Map(assignedOrders.map(order => [order.manufacturerName, order])).values()
+  );
+
+  // Get pending orders
+  const pendingOrdersData = assignedOrders.filter(o => o.status === "accepted" || o.status === "pending");
+
+  // Get completed deliveries
+  const completedDeliveries = assignedOrders.filter(o => o.status === "shipped");
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -73,6 +86,13 @@ export default function SupplierDashboard() {
       y: 0,
       transition: { duration: 0.3, ease: "easeOut" },
     },
+  };
+
+  const getDisplayStatus = (status: string) => {
+    const statusLower = status.toLowerCase();
+    if (statusLower === "shipped") return "shipped";
+    if (statusLower === "cancelled") return "cancelled";
+    return "accepted";
   };
 
   return (
@@ -116,7 +136,7 @@ export default function SupplierDashboard() {
             icon={Package}
             trend={5}
             isLoading={statsLoading}
-            onClick={() => {}}
+            onClick={() => setOpenDialog("inventory")}
             data-testid="card-total-inventory"
           />
         </motion.div>
@@ -128,7 +148,7 @@ export default function SupplierDashboard() {
             icon={Truck}
             trend={0}
             isLoading={false}
-            onClick={() => {}}
+            onClick={() => setOpenDialog("assigned")}
             data-testid="card-assigned-orders"
           />
         </motion.div>
@@ -140,7 +160,7 @@ export default function SupplierDashboard() {
             icon={Users}
             trend={3}
             isLoading={statsLoading}
-            onClick={() => {}}
+            onClick={() => setOpenDialog("manufacturers")}
             data-testid="card-active-manufacturers"
           />
         </motion.div>
@@ -152,7 +172,7 @@ export default function SupplierDashboard() {
             icon={TrendingUp}
             trend={2}
             isLoading={statsLoading}
-            onClick={() => {}}
+            onClick={() => setOpenDialog("pending")}
             data-testid="card-pending-orders"
           />
         </motion.div>
@@ -164,7 +184,7 @@ export default function SupplierDashboard() {
             icon={Package}
             trend={12}
             isLoading={statsLoading}
-            onClick={() => {}}
+            onClick={() => setOpenDialog("completed")}
             data-testid="card-completed-deliveries"
           />
         </motion.div>
@@ -177,7 +197,11 @@ export default function SupplierDashboard() {
       >
         {/* Top Products */}
         <motion.div variants={itemVariants}>
-          <Card className="p-4 glowing-border">
+          <Card 
+            className="p-4 glowing-border cursor-pointer hover-elevate transition-all"
+            onClick={() => setOpenDialog("topProducts")}
+            data-testid="card-top-products"
+          >
             <h3 className="font-semibold text-sm glowing-text mb-4 flex items-center gap-2">
               <Package className="w-4 h-4" />
               Top Products
@@ -198,7 +222,11 @@ export default function SupplierDashboard() {
 
         {/* Top Manufacturers */}
         <motion.div variants={itemVariants}>
-          <Card className="p-4 glowing-border">
+          <Card 
+            className="p-4 glowing-border cursor-pointer hover-elevate transition-all"
+            onClick={() => setOpenDialog("topManufacturers")}
+            data-testid="card-top-manufacturers"
+          >
             <h3 className="font-semibold text-sm glowing-text mb-4 flex items-center gap-2">
               <Factory className="w-4 h-4" />
               Top Manufacturers
@@ -241,6 +269,246 @@ export default function SupplierDashboard() {
           View Orders
         </Button>
       </motion.div>
+
+      {/* Detail Dialogs */}
+
+      {/* Total Inventory Dialog */}
+      <Dialog open={openDialog === "inventory"} onOpenChange={(open) => !open && setOpenDialog(null)}>
+        <DialogContent className="max-h-[70vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Total Inventory</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {assignedOrders.length > 0 ? (
+              <div className="space-y-2">
+                {assignedOrders.map((order) => (
+                  <div key={order.orderId} className="p-3 border rounded-md">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p className="font-semibold text-sm">{order.productName}</p>
+                        <p className="text-xs text-muted-foreground">Order ID: {order.orderId}</p>
+                        <p className="text-xs text-muted-foreground">Customer: {order.customerName}</p>
+                        <p className="text-xs text-muted-foreground">Manufacturer: {order.manufacturerName}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">{order.quantity} units</p>
+                        <p className="text-xs text-muted-foreground">₹{order.totalPrice}</p>
+                        <Badge className="mt-2" variant={getDisplayStatus(order.status) === "shipped" ? "default" : getDisplayStatus(order.status) === "cancelled" ? "destructive" : "secondary"}>
+                          {getDisplayStatus(order.status)}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No inventory items</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Assigned Orders Dialog */}
+      <Dialog open={openDialog === "assigned"} onOpenChange={(open) => !open && setOpenDialog(null)}>
+        <DialogContent className="max-h-[70vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Assigned Orders</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {assignedOrders.length > 0 ? (
+              <div className="space-y-2">
+                {assignedOrders.map((order) => (
+                  <div key={order.orderId} className="p-3 border rounded-md">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p className="font-semibold text-sm">{order.productName}</p>
+                        <p className="text-xs text-muted-foreground">Order ID: {order.orderId}</p>
+                        <p className="text-xs text-muted-foreground">Customer: {order.customerName}</p>
+                        <p className="text-xs text-muted-foreground">Assigned: {new Date(order.assignedAt).toLocaleDateString()}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">{order.quantity} units</p>
+                        <p className="text-xs text-muted-foreground">₹{order.totalPrice}</p>
+                        <Badge className="mt-2" variant={getDisplayStatus(order.status) === "shipped" ? "default" : getDisplayStatus(order.status) === "cancelled" ? "destructive" : "secondary"}>
+                          {getDisplayStatus(order.status)}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No assigned orders</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Active Manufacturers Dialog */}
+      <Dialog open={openDialog === "manufacturers"} onOpenChange={(open) => !open && setOpenDialog(null)}>
+        <DialogContent className="max-h-[70vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Active Manufacturers</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {uniqueManufacturers.length > 0 ? (
+              <div className="space-y-2">
+                {uniqueManufacturers.map((order) => (
+                  <div key={order.manufacturerName} className="p-3 border rounded-md">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-semibold text-sm">{order.manufacturerName}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Orders: {assignedOrders.filter(o => o.manufacturerName === order.manufacturerName).length}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs text-muted-foreground">
+                          Total Units: {assignedOrders
+                            .filter(o => o.manufacturerName === order.manufacturerName)
+                            .reduce((sum, o) => sum + o.quantity, 0)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No active manufacturers</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Pending Orders Dialog */}
+      <Dialog open={openDialog === "pending"} onOpenChange={(open) => !open && setOpenDialog(null)}>
+        <DialogContent className="max-h-[70vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Pending Orders</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {pendingOrdersData.length > 0 ? (
+              <div className="space-y-2">
+                {pendingOrdersData.map((order) => (
+                  <div key={order.orderId} className="p-3 border rounded-md">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p className="font-semibold text-sm">{order.productName}</p>
+                        <p className="text-xs text-muted-foreground">Order ID: {order.orderId}</p>
+                        <p className="text-xs text-muted-foreground">Manufacturer: {order.manufacturerName}</p>
+                        <p className="text-xs text-muted-foreground">Customer: {order.customerName}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">{order.quantity} units</p>
+                        <p className="text-xs text-muted-foreground">₹{order.totalPrice}</p>
+                        <Badge className="mt-2">Pending</Badge>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No pending orders</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Completed Deliveries Dialog */}
+      <Dialog open={openDialog === "completed"} onOpenChange={(open) => !open && setOpenDialog(null)}>
+        <DialogContent className="max-h-[70vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Completed Deliveries</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {completedDeliveries.length > 0 ? (
+              <div className="space-y-2">
+                {completedDeliveries.map((order) => (
+                  <div key={order.orderId} className="p-3 border rounded-md">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p className="font-semibold text-sm">{order.productName}</p>
+                        <p className="text-xs text-muted-foreground">Order ID: {order.orderId}</p>
+                        <p className="text-xs text-muted-foreground">Manufacturer: {order.manufacturerName}</p>
+                        <p className="text-xs text-muted-foreground">Customer: {order.customerName}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">{order.quantity} units</p>
+                        <p className="text-xs text-muted-foreground">₹{order.totalPrice}</p>
+                        <Badge className="mt-2" variant="default">Shipped</Badge>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No completed deliveries</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Top Products Dialog */}
+      <Dialog open={openDialog === "topProducts"} onOpenChange={(open) => !open && setOpenDialog(null)}>
+        <DialogContent className="max-h-[70vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Top Products</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {(liveStats?.topProducts || []).length > 0 ? (
+              <div className="space-y-2">
+                {liveStats?.topProducts?.map((product, idx) => (
+                  <div key={idx} className="p-3 border rounded-md">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-semibold text-sm">{product.name}</p>
+                        <p className="text-xs text-muted-foreground">Rank #{idx + 1}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold text-lg">{product.units}</p>
+                        <p className="text-xs text-muted-foreground">units ordered</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No product data available</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Top Manufacturers Dialog */}
+      <Dialog open={openDialog === "topManufacturers"} onOpenChange={(open) => !open && setOpenDialog(null)}>
+        <DialogContent className="max-h-[70vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Top Manufacturers</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {(liveStats?.topManufacturers || []).length > 0 ? (
+              <div className="space-y-2">
+                {liveStats?.topManufacturers?.map((mfg, idx) => (
+                  <div key={idx} className="p-3 border rounded-md">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-semibold text-sm">{mfg.name}</p>
+                        <p className="text-xs text-muted-foreground">Rank #{idx + 1}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold text-lg">{mfg.orders}</p>
+                        <p className="text-xs text-muted-foreground">orders</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No manufacturer data available</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 }
