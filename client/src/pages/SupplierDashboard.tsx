@@ -65,7 +65,7 @@ export default function SupplierDashboard() {
   const pendingOrdersData = assignedOrders.filter(o => o.status === "accepted" || o.status === "pending");
 
   // Get completed deliveries
-  const completedDeliveries = assignedOrders.filter(o => o.status === "delivered");
+  const completedDeliveries = assignedOrders.filter(o => o.status === "shipped");
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -430,7 +430,7 @@ export default function SupplierDashboard() {
                       <div className="text-right">
                         <p className="font-semibold">{order.quantity} units</p>
                         <p className="text-xs text-muted-foreground">₹{order.totalPrice}</p>
-                        <Badge className="mt-2" variant="default">Delivered</Badge>
+                        <Badge className="mt-2" variant="default">Shipped</Badge>
                       </div>
                     </div>
                   </div>
