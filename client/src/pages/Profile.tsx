@@ -107,6 +107,31 @@ function OrdersTab() {
     },
   });
 
+  const markDeliveredMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("PATCH", `/api/orders/${selectedOrder.orderId}`, {
+        status: "delivered",
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Order Marked as Delivered",
+        description: "Your order has been marked as delivered",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/metrics"] });
+      setModalOpen(false);
+      setSelectedOrder(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update Failed",
+        description: error.message || "Failed to mark order as delivered",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Update selectedOrder whenever orders data changes to keep it fresh
   useEffect(() => {
     if (selectedOrder && modalOpen && orders.length > 0) {
@@ -134,6 +159,11 @@ function OrdersTab() {
      selectedOrder.status.toLowerCase().trim() === "confirmed" || 
      selectedOrder.status.toLowerCase().trim() === "in-transit" ||
      selectedOrder.status.toLowerCase().trim() === "processing");
+
+  const canMarkDelivered =
+    selectedOrder &&
+    selectedOrder.status &&
+    selectedOrder.status.toLowerCase().trim() === "shipped";
 
   if (isLoading) return <div className="text-muted-foreground">Loading orders...</div>;
   if (filteredOrders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
@@ -227,6 +257,13 @@ function OrdersTab() {
                       </p>
                     </div>
 
+                    {canMarkDelivered && (
+                      <div className="border-t pt-4 space-y-3">
+                        <h3 className="font-semibold text-green-600">Order Delivered</h3>
+                        <p className="text-sm text-muted-foreground">Click below to confirm that you have received this order</p>
+                      </div>
+                    )}
+
                     {canCancel && (
                       <div className="border-t pt-4 space-y-3">
                         <h3 className="font-semibold">Cancel Order</h3>
@@ -271,6 +308,16 @@ function OrdersTab() {
             >
               Close
             </Button>
+            {canMarkDelivered && (
+              <Button
+                onClick={() => markDeliveredMutation.mutate()}
+                disabled={markDeliveredMutation.isPending}
+                data-testid="button-mark-delivered"
+                className="bg-green-600 hover:bg-green-700"
+              >
+                {markDeliveredMutation.isPending ? "Marking as Delivered..." : "Mark as Delivered"}
+              </Button>
+            )}
             {canCancel && (
               <Button
                 variant="destructive"
