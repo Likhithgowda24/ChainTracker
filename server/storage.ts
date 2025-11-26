@@ -1026,10 +1026,10 @@ export class DbStorage implements IStorage {
               const orderStatus = order.status?.toLowerCase() || "";
               const filterLower = filterStatus.toLowerCase();
               
-              // If filter is "accepted", also include "shipped" orders
+              // If filter is "accepted", also include "shipped" and "delivered" orders
               const shouldInclude = filterLower === "all" || 
                 orderStatus === filterLower ||
-                (filterLower === "accepted" && orderStatus === "shipped");
+                (filterLower === "accepted" && (orderStatus === "shipped" || orderStatus === "delivered"));
               
               if (shouldInclude) {
                 console.log(`✅ Including order ${order.orderId} with status ${order.status} for filter ${filterStatus}`);

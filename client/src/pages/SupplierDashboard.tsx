@@ -91,6 +91,7 @@ export default function SupplierDashboard() {
   const getDisplayStatus = (status: string) => {
     const statusLower = status.toLowerCase();
     if (statusLower === "shipped") return "shipped";
+    if (statusLower === "delivered") return "delivered";
     if (statusLower === "cancelled") return "cancelled";
     return "accepted";
   };
