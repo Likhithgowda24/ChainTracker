@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useWalletConnection } from "@/hooks/useWalletConnection";
 import { Wallet, LogOut } from "lucide-react";
-import { useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,19 +9,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function WalletConnectButton() {
-  const { isConnected, address, balance, connectWallet, disconnectWallet } = useWalletConnection();
-  const [isConnecting, setIsConnecting] = useState(false);
-
-  const handleConnect = async () => {
-    setIsConnecting(true);
-    await connectWallet();
-    setIsConnecting(false);
-  };
+  const { isConnected, address, balance, connectWallet, disconnectWallet, isConnecting } = useWalletConnection();
 
   if (!isConnected) {
     return (
       <Button
-        onClick={handleConnect}
+        onClick={connectWallet}
         disabled={isConnecting}
         variant="outline"
         size="sm"
@@ -36,6 +28,7 @@ export function WalletConnectButton() {
   }
 
   const shortAddress = address ? `${address.slice(0, 6)}...${address.slice(-4)}` : "";
+  const displayBalance = balance ? parseFloat(balance).toFixed(3) : "0.000";
 
   return (
     <DropdownMenu>
@@ -48,7 +41,7 @@ export function WalletConnectButton() {
         >
           <Wallet className="w-4 h-4" />
           <span className="text-xs">{shortAddress}</span>
-          {balance && <span className="text-xs text-muted-foreground">{parseFloat(balance).toFixed(3)} ETH</span>}
+          <span className="text-xs text-muted-foreground">{displayBalance} ETH</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
