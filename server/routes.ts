@@ -1545,6 +1545,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       await storage.updateAssignedOrderStatus(manufacturerId, req.user.userId, orderId, status);
 
+      // Sync status to manufacturer's assignedOrders bio
+      for (const user of allUsers) {
+        if (user.role !== "manufacturer" || !user.bio) continue;
+        
+        try {
+          const bio = JSON.parse(user.bio);
+          const assignedOrders = bio.assignedOrders || {};
+          
+          let updated_flag = false;
+          for (const key of Object.keys(assignedOrders)) {
+            const orders_list = assignedOrders[key];
+            if (Array.isArray(orders_list)) {
+              for (const ord of orders_list) {
+                if (ord.orderId === orderId) {
+                  ord.status = status;
+                  updated_flag = true;
+                }
+              }
+            }
+          }
+          
+          if (updated_flag) {
+            await storage.updateUser(user.id, { bio: JSON.stringify(bio) });
+            console.log(`✅ Order ${orderId} status synced to ${status} in manufacturer's bio`);
+          }
+        } catch (e) {
+          console.error("Error updating manufacturer bio:", e);
+        }
+      }
+
       // Get supplier and manufacturer details for notifications
       const supplier = await storage.getUser(req.user.userId);
       const manufacturer = await storage.getUser(manufacturerId);
@@ -1571,6 +1601,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
           "order_update",
           notificationTitle,
           `Supplier ${supplier?.username || "Unknown"} updated order ${orderId} status to ${status}`,
+          { orderId }
+        );
+      }
+
+      // Notify supplier
+      if (supplier) {
+        await storage.createNotification(
+          req.user.userId,
+          "order_update",
+          notificationTitle,
+          `Order ${orderId} has been marked as ${status}`,
           { orderId }
         );
       }
