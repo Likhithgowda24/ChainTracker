@@ -7,6 +7,7 @@ import { insertUserSchema, insertProductSchema, insertOrderSchema, users, orders
 import { eq } from "drizzle-orm";
 import { sendOTPEmail, sendOrderAssignmentEmail } from "./sendgrid";
 import { sendOTPSMS } from "./twilio";
+import { registerBlockchainRoutes } from "./blockchain.routes";
 
 const OTP_EXPIRY_MINUTES = 5;
 const MAX_OTP_ATTEMPTS = 3;
@@ -24,8 +25,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(401).json({ error: "Invalid token" });
     }
     req.user = payload;
+    req.userId = payload.userId;
     next();
   };
+
+  // Register blockchain routes
+  registerBlockchainRoutes(app, authMiddleware);
 
   // ============ AUTH ROUTES ============
   

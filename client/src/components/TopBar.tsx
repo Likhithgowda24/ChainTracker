@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "./ThemeToggle";
 import { BackgroundToggle } from "./BackgroundToggle";
 import { NotificationBell } from "./NotificationBell";
+import { WalletConnectButton } from "./WalletConnectButton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -66,6 +67,9 @@ export function TopBar({ user, notifications, onSearch, onLogout, onNotification
       </div>
 
       <div className="flex items-center gap-2">
+        <div className="nav-item">
+          <WalletConnectButton />
+        </div>
         <div className="nav-item">
           <BackgroundToggle isAnimated={isAnimatedBg} onToggle={setIsAnimatedBg} />
         </div>

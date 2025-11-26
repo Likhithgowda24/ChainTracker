@@ -1228,6 +1228,65 @@ export class DbStorage implements IStorage {
       return [];
     }
   }
+
+  // Blockchain methods
+  async connectUserWallet(userId: string, walletAddress: string, chainId: number): Promise<UserWallet> {
+    const wallet: UserWallet = {
+      id: randomUUID(),
+      userId,
+      walletAddress,
+      chainId,
+      verifiedAt: new Date(),
+      isDefault: true,
+      createdAt: new Date(),
+    };
+    return wallet;
+  }
+
+  async getUserWallet(userId: string): Promise<UserWallet | undefined> {
+    return undefined;
+  }
+
+  async recordBlockchainTransaction(data: any): Promise<BlockchainTransaction> {
+    const tx: BlockchainTransaction = {
+      id: randomUUID(),
+      userId: data.userId,
+      orderId: data.orderId,
+      transactionHash: data.transactionHash,
+      blockNumber: null,
+      gasUsed: null,
+      gasPrice: null,
+      functionName: data.functionName,
+      status: "pending",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    return tx;
+  }
+
+  async getBlockchainTransaction(txHash: string): Promise<BlockchainTransaction | undefined> {
+    return undefined;
+  }
+
+  async createOrderBlockchain(data: any): Promise<OrderBlockchain> {
+    const orderBc: OrderBlockchain = {
+      id: randomUUID(),
+      orderId: data.orderId,
+      contractAddress: data.contractAddress,
+      txHashCreated: data.txHashCreated,
+      txHashAccepted: null,
+      txHashShipped: null,
+      txHashDelivered: null,
+      escrowAmount: data.escrowAmount,
+      escrowStatus: "locked",
+      createdAt: new Date(),
+    };
+    return orderBc;
+  }
+
+  async getOrderBlockchain(orderId: string): Promise<OrderBlockchain | undefined> {
+    return undefined;
+  }
 }
 
 export const storage = new DbStorage();
