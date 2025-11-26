@@ -73,10 +73,8 @@ function OrdersTab() {
     retry: false,
   });
 
-  // Filter orders to only include those with products that have images (Shop products)
-  const filteredOrders = orders.filter((order) =>
-    products.some((product) => product.productId === order.productId)
-  );
+  // Display all orders (not just shop products with images)
+  const filteredOrders = orders;
 
   const cancelOrderMutation = useMutation({
     mutationFn: async () => {
