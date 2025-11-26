@@ -152,18 +152,24 @@ function OrdersTab() {
     setCancelDetails("");
   };
 
+  const getStatusLower = (status: string): string => {
+    return (status || "").toLowerCase().trim();
+  };
+
   const canCancel = 
     selectedOrder && 
     selectedOrder.status &&
-    (selectedOrder.status.toLowerCase().trim() === "placed" || 
-     selectedOrder.status.toLowerCase().trim() === "confirmed" || 
-     selectedOrder.status.toLowerCase().trim() === "in-transit" ||
-     selectedOrder.status.toLowerCase().trim() === "processing");
+    (getStatusLower(selectedOrder.status) === "placed" || 
+     getStatusLower(selectedOrder.status) === "confirmed" || 
+     getStatusLower(selectedOrder.status) === "in-transit" ||
+     getStatusLower(selectedOrder.status) === "processing");
 
   const canMarkDelivered =
     selectedOrder &&
     selectedOrder.status &&
-    selectedOrder.status.toLowerCase().trim() === "shipped";
+    getStatusLower(selectedOrder.status) === "shipped";
+
+  console.log("Order status:", selectedOrder?.status, "Can mark delivered:", canMarkDelivered);
 
   if (isLoading) return <div className="text-muted-foreground">Loading orders...</div>;
   if (filteredOrders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
@@ -258,9 +264,9 @@ function OrdersTab() {
                     </div>
 
                     {canMarkDelivered && (
-                      <div className="border-t pt-4 space-y-3">
-                        <h3 className="font-semibold text-green-600">Order Delivered</h3>
-                        <p className="text-sm text-muted-foreground">Click below to confirm that you have received this order</p>
+                      <div className="border-t pt-4 space-y-3 p-4 bg-green-500/10 rounded-lg border border-green-500/30">
+                        <h3 className="font-semibold text-green-600">✓ Order Shipped & Ready</h3>
+                        <p className="text-sm text-muted-foreground">Your order has been shipped! Click the button below to confirm delivery once you receive it.</p>
                       </div>
                     )}
 
