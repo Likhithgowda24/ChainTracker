@@ -3,7 +3,8 @@ import { createServer, type Server } from "http";
 import { randomUUID } from "crypto";
 import { storage } from "./storage";
 import { generateTokens, verifyToken, generateOTP, hashPassword, verifyPassword, generateOrderId, generateProductId, generateShipmentId } from "./auth";
-import { insertUserSchema, insertProductSchema, insertOrderSchema, users } from "@shared/schema";
+import { insertUserSchema, insertProductSchema, insertOrderSchema, users, orders } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import { sendOTPEmail, sendOrderAssignmentEmail } from "./sendgrid";
 import { sendOTPSMS } from "./twilio";
 
