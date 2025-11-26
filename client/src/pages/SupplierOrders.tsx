@@ -158,7 +158,7 @@ export default function SupplierOrders() {
     totalValue: orders.reduce((sum, o) => sum + o.totalPrice, 0),
     shipped: orders.filter(o => getDisplayStatus(o.status) === "shipped").length,
     delivered: orders.filter(o => o.status === "delivered").length,
-    pending: orders.filter(o => getDisplayStatus(o.status) === "accepted").length,
+    pending: convertedPendingOrders.length,
   };
 
   if (isLoading) {
