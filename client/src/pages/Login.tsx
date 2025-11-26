@@ -35,12 +35,15 @@ export default function Login() {
   const [error, setError] = useState("");
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
-  const [forgotStep, setForgotStep] = useState<"email" | "otp" | "password">("email");
-  const [forgotOtp, setForgotOtp] = useState("");
+  const [forgotStep, setForgotStep] = useState<"email" | "question" | "password">("email");
+  const [forgotQuestion, setForgotQuestion] = useState("");
+  const [forgotAnswer, setForgotAnswer] = useState("");
   const [forgotNewPassword, setForgotNewPassword] = useState("");
   const [forgotConfirmPassword, setForgotConfirmPassword] = useState("");
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotError, setForgotError] = useState("");
+  const [securityQuestion, setSecurityQuestion] = useState("");
+  const [securityAnswer, setSecurityAnswer] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,7 +149,7 @@ export default function Login() {
     setForgotLoading(true);
     setForgotError("");
     try {
-      const response = await fetch("/api/auth/forgot-password", {
+      const response = await fetch("/api/auth/get-security-question", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: forgotEmail }),
@@ -155,45 +158,55 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
-        toast({ title: "Success", description: "OTP sent to your email address" });
-        setForgotStep("otp");
+        setForgotQuestion(data.question);
+        setForgotStep("question");
       } else {
-        setForgotError(data.error || "Failed to send OTP");
+        setForgotError(data.error || "Failed to retrieve security question");
       }
     } catch (err) {
       console.error("Forgot password error:", err);
-      setForgotError("Error sending OTP");
+      setForgotError("Error retrieving security question");
     } finally {
       setForgotLoading(false);
     }
   };
 
-  const handleForgotPasswordOTP = async () => {
-    if (!forgotOtp) {
-      setForgotError("Please enter OTP");
+  const handleAnswerSecurityQuestion = async () => {
+    if (!forgotAnswer) {
+      setForgotError("Please enter your answer");
       return;
     }
 
     setForgotLoading(true);
     setForgotError("");
     try {
-      const response = await fetch("/api/auth/verify-reset-otp", {
+      const response = await fetch("/api/auth/reset-password-with-security", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: forgotEmail, otp: forgotOtp }),
+        body: JSON.stringify({ email: forgotEmail, answer: forgotAnswer, newPassword: forgotNewPassword || "" }),
       });
 
-      const data = await response.json();
+      if (!response.ok && forgotNewPassword) {
+        const data = await response.json();
+        setForgotError(data.error || "Failed to verify answer");
+        return;
+      }
 
-      if (response.ok) {
-        toast({ title: "Success", description: "OTP verified" });
-        setForgotStep("password");
+      if (response.ok && forgotNewPassword) {
+        toast({ title: "Success", description: "Password reset successfully!" });
+        setShowForgotPassword(false);
+        setForgotStep("email");
+        setForgotEmail("");
+        setForgotQuestion("");
+        setForgotAnswer("");
+        setForgotNewPassword("");
+        setForgotConfirmPassword("");
       } else {
-        setForgotError(data.error || "Invalid OTP");
+        setForgotStep("password");
       }
     } catch (err) {
-      console.error("OTP verification error:", err);
-      setForgotError("Error verifying OTP");
+      console.error("Security answer error:", err);
+      setForgotError("Error verifying answer");
     } finally {
       setForgotLoading(false);
     }
@@ -218,10 +231,10 @@ export default function Login() {
     setForgotLoading(true);
     setForgotError("");
     try {
-      const response = await fetch("/api/auth/reset-password", {
+      const response = await fetch("/api/auth/reset-password-with-security", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: forgotEmail, otp: forgotOtp, newPassword: forgotNewPassword }),
+        body: JSON.stringify({ email: forgotEmail, answer: forgotAnswer, newPassword: forgotNewPassword }),
       });
 
       const data = await response.json();
@@ -231,7 +244,8 @@ export default function Login() {
         setShowForgotPassword(false);
         setForgotStep("email");
         setForgotEmail("");
-        setForgotOtp("");
+        setForgotQuestion("");
+        setForgotAnswer("");
         setForgotNewPassword("");
         setForgotConfirmPassword("");
       } else {

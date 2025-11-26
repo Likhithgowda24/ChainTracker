@@ -386,6 +386,16 @@ export class DbStorage implements IStorage {
     await this.db.delete(otps).where(eq(otps.email, email));
   }
 
+  async verifySecurityAnswer(userId: string, answer: string): Promise<boolean> {
+    const user = await this.getUser(userId);
+    if (!user || !user.securityAnswer) return false;
+    return user.securityAnswer.toLowerCase() === answer.toLowerCase();
+  }
+
+  async updateSecurityQuestion(userId: string, question: string, answer: string): Promise<void> {
+    await this.updateUser(userId, { securityQuestion: question, securityAnswer: answer });
+  }
+
   // Products
   async getProduct(id: string): Promise<Product | undefined> {
     const result = await this.db.select().from(products).where(eq(products.id, id)).limit(1);
