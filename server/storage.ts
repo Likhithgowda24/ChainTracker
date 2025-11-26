@@ -20,6 +20,10 @@ export interface IStorage {
   incrementOTPAttempts(key: string): Promise<void>;
   clearOTP(key: string): Promise<void>;
   
+  // Security Questions
+  verifySecurityAnswer(userId: string, answer: string): Promise<boolean>;
+  updateSecurityQuestion(userId: string, question: string, answer: string): Promise<void>;
+  
   // Products
   getProduct(id: string): Promise<Product | undefined>;
   getProductByProductId(productId: string): Promise<Product | undefined>;

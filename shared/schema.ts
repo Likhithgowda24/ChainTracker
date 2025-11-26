@@ -21,6 +21,8 @@ export const users = pgTable("users", {
   bio: text("bio"),
   phone: text("phone"),
   verified: boolean("verified").default(false),
+  securityQuestion: text("security_question"),
+  securityAnswer: text("security_answer"),
   createdAt: timestamp("created_at").default(sql`now()`),
 });
 
