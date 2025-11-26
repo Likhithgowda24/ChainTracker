@@ -60,19 +60,28 @@ export default function Login() {
       const response = await apiRequest("POST", "/api/auth/login", { email, password });
       const data = await response.json();
 
-      localStorage.setItem("accessToken", data.accessToken);
-      localStorage.setItem("userId", data.user.id);
-      localStorage.setItem("role", data.user.role);
-      localStorage.setItem("username", data.user.username);
-      localStorage.setItem("email", data.user.email);
-      toast({ title: "Success", description: "Login successful!" });
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 800);
+      if (data && data.accessToken) {
+        localStorage.setItem("accessToken", data.accessToken);
+        localStorage.setItem("userId", data.user.id);
+        localStorage.setItem("role", data.user.role);
+        localStorage.setItem("username", data.user.username);
+        localStorage.setItem("email", data.user.email);
+        toast({ title: "Success", description: "Login successful!" });
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 800);
+      }
     } catch (err: any) {
       console.error("Login error:", err);
-      // Extract error message from the response
-      const errorMsg = err?.message?.split(":")?.pop()?.trim() || "Invalid credentials. Please try again.";
+      // Extract clean error message
+      let errorMsg = "Invalid credentials. Please try again.";
+      if (err?.message) {
+        // Message format is like "401: Invalid credentials"
+        const parts = err.message.split(": ");
+        if (parts.length > 1) {
+          errorMsg = parts[1];
+        }
+      }
       setError(errorMsg);
     } finally {
       setIsLoading(false);
@@ -105,19 +114,28 @@ export default function Login() {
       });
       const data = await response.json();
 
-      localStorage.setItem("accessToken", data.accessToken);
-      localStorage.setItem("userId", data.user.id);
-      localStorage.setItem("role", data.user.role);
-      localStorage.setItem("username", data.user.username);
-      localStorage.setItem("email", data.user.email);
-      toast({ title: "Success", description: "Account created successfully!" });
-      setTimeout(() => {
-        window.location.href = "/";
-      }, 800);
+      if (data && data.accessToken) {
+        localStorage.setItem("accessToken", data.accessToken);
+        localStorage.setItem("userId", data.user.id);
+        localStorage.setItem("role", data.user.role);
+        localStorage.setItem("username", data.user.username);
+        localStorage.setItem("email", data.user.email);
+        toast({ title: "Success", description: "Account created successfully!" });
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 800);
+      }
     } catch (err: any) {
       console.error("Signup error:", err);
-      // Extract error message from the response
-      const errorMsg = err?.message?.split(":")?.pop()?.trim() || "Signup failed. Please try again.";
+      // Extract clean error message
+      let errorMsg = "Signup failed. Please try again.";
+      if (err?.message) {
+        // Message format is like "400: Email already registered"
+        const parts = err.message.split(": ");
+        if (parts.length > 1) {
+          errorMsg = parts[1];
+        }
+      }
       setError(errorMsg);
     } finally {
       setIsLoading(false);
@@ -141,11 +159,19 @@ export default function Login() {
       const response = await apiRequest("POST", "/api/auth/get-security-question", { email: forgotEmail });
       const data = await response.json();
 
-      setForgotQuestion(data.question);
-      setForgotStep("question");
+      if (data && data.question) {
+        setForgotQuestion(data.question);
+        setForgotStep("question");
+      }
     } catch (err: any) {
       console.error("Forgot password error:", err);
-      const errorMsg = err?.message?.split(":")?.pop()?.trim() || "Error retrieving security question";
+      let errorMsg = "Error retrieving security question";
+      if (err?.message) {
+        const parts = err.message.split(": ");
+        if (parts.length > 1) {
+          errorMsg = parts[1];
+        }
+      }
       setForgotError(errorMsg);
     } finally {
       setForgotLoading(false);
@@ -181,7 +207,13 @@ export default function Login() {
       }
     } catch (err: any) {
       console.error("Security answer error:", err);
-      const errorMsg = err?.message?.split(":")?.pop()?.trim() || "Error verifying answer";
+      let errorMsg = "Error verifying answer";
+      if (err?.message) {
+        const parts = err.message.split(": ");
+        if (parts.length > 1) {
+          errorMsg = parts[1];
+        }
+      }
       setForgotError(errorMsg);
     } finally {
       setForgotLoading(false);
@@ -214,17 +246,25 @@ export default function Login() {
       });
       const data = await response.json();
 
-      toast({ title: "Success", description: "Password reset successfully!" });
-      setShowForgotPassword(false);
-      setForgotStep("email");
-      setForgotEmail("");
-      setForgotQuestion("");
-      setForgotAnswer("");
-      setForgotNewPassword("");
-      setForgotConfirmPassword("");
+      if (data && data.success) {
+        toast({ title: "Success", description: "Password reset successfully!" });
+        setShowForgotPassword(false);
+        setForgotStep("email");
+        setForgotEmail("");
+        setForgotQuestion("");
+        setForgotAnswer("");
+        setForgotNewPassword("");
+        setForgotConfirmPassword("");
+      }
     } catch (err: any) {
       console.error("Password reset error:", err);
-      const errorMsg = err?.message?.split(":")?.pop()?.trim() || "Error resetting password";
+      let errorMsg = "Error resetting password";
+      if (err?.message) {
+        const parts = err.message.split(": ");
+        if (parts.length > 1) {
+          errorMsg = parts[1];
+        }
+      }
       setForgotError(errorMsg);
     } finally {
       setForgotLoading(false);
