@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useToast } from "./use-toast";
 
 export interface WalletState {
@@ -19,26 +19,40 @@ export function useWalletConnection() {
     isConnecting: false,
     error: null,
   });
+  
   const { toast } = useToast();
 
   const connectWallet = useCallback(async () => {
-    if (typeof window === "undefined" || !(window as any).ethereum) {
-      toast({ title: "Error", description: "MetaMask not installed", variant: "destructive" });
-      return false;
-    }
-
-    setWallet((prev) => ({ ...prev, isConnecting: true, error: null }));
-
     try {
+      if (typeof window === "undefined") {
+        toast({ title: "Error", description: "Window not available", variant: "destructive" });
+        return false;
+      }
+
+      if (!(window as any).ethereum) {
+        toast({ title: "Error", description: "MetaMask not installed", variant: "destructive" });
+        setWallet(prev => ({ ...prev, error: "MetaMask not installed" }));
+        return false;
+      }
+
+      setWallet(prev => ({ ...prev, isConnecting: true }));
+
       const ethereum = (window as any).ethereum;
       const accounts = await ethereum.request({ method: "eth_requestAccounts" });
-      const address = accounts[0];
+      
+      if (!accounts || accounts.length === 0) {
+        throw new Error("No accounts returned");
+      }
 
+      const address = accounts[0];
+      
       const balanceHex = await ethereum.request({
         method: "eth_getBalance",
         params: [address, "latest"],
       });
-      const balanceEth = (Number(BigInt(balanceHex)) / 1e18).toFixed(4);
+
+      const balanceWei = BigInt(balanceHex);
+      const balanceEth = (Number(balanceWei) / 1e18).toFixed(4);
 
       const chainIdHex = await ethereum.request({ method: "eth_chainId" });
       const chainId = parseInt(chainIdHex, 16);
@@ -55,9 +69,13 @@ export function useWalletConnection() {
       toast({ title: "Success", description: "Wallet connected!" });
       return true;
     } catch (err: any) {
-      const error = err?.message || "Failed to connect";
-      setWallet((prev) => ({ ...prev, isConnecting: false, error }));
-      toast({ title: "Error", description: error, variant: "destructive" });
+      const errorMsg = err?.message || "Failed to connect wallet";
+      setWallet(prev => ({ 
+        ...prev, 
+        isConnecting: false, 
+        error: errorMsg 
+      }));
+      toast({ title: "Error", description: errorMsg, variant: "destructive" });
       return false;
     }
   }, [toast]);
@@ -74,13 +92,15 @@ export function useWalletConnection() {
   }, []);
 
   const switchToSepolia = useCallback(async () => {
-    if (typeof window === "undefined" || !(window as any).ethereum) return false;
-
     try {
-      await (window as any).ethereum.request({
+      if (typeof window === "undefined" || !(window as any).ethereum) return false;
+
+      const ethereum = (window as any).ethereum;
+      await ethereum.request({
         method: "wallet_switchEthereumChain",
         params: [{ chainId: "0xaa36a7" }],
       });
+      
       toast({ title: "Success", description: "Switched to Sepolia" });
       return true;
     } catch (err: any) {
@@ -96,7 +116,7 @@ export function useWalletConnection() {
               blockExplorerUrls: ["https://sepolia.etherscan.io"],
             }],
           });
-          toast({ title: "Success", description: "Sepolia added and switched" });
+          toast({ title: "Success", description: "Sepolia added" });
           return true;
         } catch {
           return false;
@@ -107,7 +127,12 @@ export function useWalletConnection() {
   }, [toast]);
 
   return {
-    ...wallet,
+    isConnected: wallet.isConnected,
+    address: wallet.address,
+    balance: wallet.balance,
+    chainId: wallet.chainId,
+    isConnecting: wallet.isConnecting,
+    error: wallet.error,
     connectWallet,
     disconnectWallet,
     switchToSepolia,
