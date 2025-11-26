@@ -176,7 +176,7 @@ export default function SupplierDashboard() {
 
         <motion.div variants={itemVariants}>
           <QuickStatsCard
-            title="Completed Deliveries"
+            title="Completed Shipped"
             value={liveStats?.completedDeliveries || 0}
             icon={Package}
             trend={{ value: 12, isPositive: true }}
@@ -408,11 +408,11 @@ export default function SupplierDashboard() {
         </DialogContent>
       </Dialog>
 
-      {/* Completed Deliveries Dialog */}
+      {/* Completed Shipped Dialog */}
       <Dialog open={openDialog === "completed"} onOpenChange={(open) => !open && setOpenDialog(null)}>
         <DialogContent className="max-h-[70vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Completed Deliveries - Delivered Orders</DialogTitle>
+            <DialogTitle>Completed Shipped Orders</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             {completedDeliveries.length > 0 ? (
