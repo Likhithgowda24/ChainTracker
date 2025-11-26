@@ -20,6 +20,8 @@ import {
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useBlockchainTransaction } from "@/hooks/useBlockchainTransaction";
+import { TransactionDialog } from "@/components/TransactionDialog";
 
 interface ManufacturerOrder {
   id: string;
@@ -51,6 +53,8 @@ export default function ManufacturerOrders() {
   const [selectedOrder, setSelectedOrder] = useState<ManufacturerOrder | null>(null);
   const [selectedStatus, setSelectedStatus] = useState<string>("");
   const { toast } = useToast();
+  const { isProcessing, steps, submitBlockchainTransaction, isConnected } = useBlockchainTransaction();
+  const [showTxDialog, setShowTxDialog] = useState(false);
 
   const { data: rawOrders = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/manufacturer/all-orders"],
@@ -73,7 +77,19 @@ export default function ManufacturerOrders() {
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ orderId, status }: { orderId: string; status: string }) => {
-      return await apiRequest("PATCH", `/api/orders/${orderId}/status`, { status });
+      if (!isConnected) {
+        throw new Error("Wallet not connected. Please connect MetaMask first.");
+      }
+      
+      // Show blockchain transaction dialog
+      setShowTxDialog(true);
+      const result = await submitBlockchainTransaction("shipOrder", orderId, { status });
+      
+      if (!result.success) {
+        throw new Error(result.error || "Blockchain transaction failed");
+      }
+
+      return await apiRequest("PATCH", `/api/orders/${orderId}/status`, { status, txHash: result.txHash });
     },
     onSuccess: (_, { status }) => {
       const statusLabels: Record<string, string> = {
@@ -90,6 +106,7 @@ export default function ManufacturerOrders() {
       queryClient.invalidateQueries({ queryKey: ["/api/manufacturer/stats"] });
       setSelectedStatus("");
       setSelectedOrder(null);
+      setShowTxDialog(false);
     },
     onError: (error: any) => {
       toast({
@@ -97,6 +114,7 @@ export default function ManufacturerOrders() {
         description: error.message || "Failed to update order status",
         variant: "destructive",
       });
+      setShowTxDialog(false);
     },
   });
 
@@ -252,9 +270,27 @@ export default function ManufacturerOrders() {
         )}
       </div>
 
+      {/* Blockchain Transaction Dialog */}
+      <TransactionDialog
+        open={showTxDialog}
+        isProcessing={isProcessing}
+        steps={steps}
+        title="Order Update Transaction"
+        description="Recording order status update on blockchain..."
+        onConfirm={() => {}}
+        onCancel={() => setShowTxDialog(false)}
+        confirmText="Processing"
+        cancelText="Close"
+        details={{
+          "Order": selectedOrder?.orderId || "N/A",
+          "Status": selectedStatus || "N/A",
+          "Amount": `₹${selectedOrder?.totalPrice.toFixed(2) || "0.00"}`,
+        }}
+      />
+
       {/* Order Details Dialog */}
       <Dialog
-        open={selectedOrder !== null}
+        open={selectedOrder !== null && !showTxDialog}
         onOpenChange={(open) => !open && setSelectedOrder(null)}
       >
         <DialogContent className="max-w-md">
@@ -337,18 +373,21 @@ export default function ManufacturerOrders() {
                       </SelectContent>
                     </Select>
                   </div>
+                  {!isConnected && (
+                    <p className="text-xs text-red-500">⚠️ Connect wallet to update order status</p>
+                  )}
                   <Button
                     onClick={() => {
                       if (selectedStatus && selectedOrder) {
                         updateStatusMutation.mutate({ orderId: selectedOrder.orderId, status: selectedStatus });
                       }
                     }}
-                    disabled={updateStatusMutation.isPending || !selectedStatus}
+                    disabled={updateStatusMutation.isPending || !selectedStatus || !isConnected}
                     className="w-full gap-2"
                     data-testid="button-update-status"
                   >
                     <Truck className="w-4 h-4" />
-                    {updateStatusMutation.isPending ? "Updating..." : "Update Status"}
+                    {updateStatusMutation.isPending ? "Processing..." : "Update Status & Record on Blockchain"}
                   </Button>
                 </div>
               )}

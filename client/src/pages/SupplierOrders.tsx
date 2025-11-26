@@ -13,6 +13,8 @@ import {
 import { useState } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useBlockchainTransaction } from "@/hooks/useBlockchainTransaction";
+import { TransactionDialog } from "@/components/TransactionDialog";
 
 interface AssignedOrder {
   orderId: string;
@@ -29,8 +31,11 @@ interface AssignedOrder {
 
 export default function SupplierOrders() {
   const { toast } = useToast();
+  const { isProcessing, steps, submitBlockchainTransaction, isConnected } = useBlockchainTransaction();
   const [selectedOrder, setSelectedOrder] = useState<AssignedOrder | null>(null);
   const [actionInProgress, setActionInProgress] = useState(false);
+  const [showTxDialog, setShowTxDialog] = useState(false);
+  const [txType, setTxType] = useState<"accept" | "ship">("accept");
 
   // Fetch accepted orders (displayed in main list)
   const { data: rawOrders = [], isLoading } = useQuery<any[]>({
@@ -51,8 +56,20 @@ export default function SupplierOrders() {
   // Accept order mutation
   const acceptMutation = useMutation({
     mutationFn: async (orderId: string) => {
+      if (!isConnected) {
+        throw new Error("Wallet not connected. Please connect MetaMask first.");
+      }
+      
+      setTxType("accept");
+      setShowTxDialog(true);
+      const result = await submitBlockchainTransaction("acceptOrder", orderId, {});
+      
+      if (!result.success) {
+        throw new Error(result.error || "Blockchain transaction failed");
+      }
+
       setActionInProgress(true);
-      return await apiRequest("POST", `/api/supplier/accept-order/${orderId}`, {});
+      return await apiRequest("POST", `/api/supplier/accept-order/${orderId}`, { txHash: result.txHash });
     },
     onSuccess: () => {
       toast({ title: "Success", description: "Order accepted successfully!" });
@@ -60,10 +77,12 @@ export default function SupplierOrders() {
       queryClient.invalidateQueries({ queryKey: ["/api/supplier/assigned-orders"] });
       setSelectedOrder(null);
       setActionInProgress(false);
+      setShowTxDialog(false);
     },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to accept order" });
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to accept order" });
       setActionInProgress(false);
+      setShowTxDialog(false);
     },
   });
 
@@ -88,18 +107,32 @@ export default function SupplierOrders() {
   // Update order status mutation
   const updateStatusMutation = useMutation({
     mutationFn: async (orderId: string) => {
+      if (!isConnected) {
+        throw new Error("Wallet not connected. Please connect MetaMask first.");
+      }
+      
+      setTxType("ship");
+      setShowTxDialog(true);
+      const result = await submitBlockchainTransaction("shipOrder", orderId, { status: "shipped" });
+      
+      if (!result.success) {
+        throw new Error(result.error || "Blockchain transaction failed");
+      }
+
       setActionInProgress(true);
-      return await apiRequest("POST", `/api/supplier/update-order-status/${orderId}`, { status: "shipped" });
+      return await apiRequest("POST", `/api/supplier/update-order-status/${orderId}`, { status: "shipped", txHash: result.txHash });
     },
     onSuccess: () => {
       toast({ title: "Success", description: "Order marked as shipped!" });
       queryClient.invalidateQueries({ queryKey: ["/api/supplier/assigned-orders"] });
       setSelectedOrder(null);
       setActionInProgress(false);
+      setShowTxDialog(false);
     },
-    onError: () => {
-      toast({ title: "Error", description: "Failed to update order status" });
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to update order status" });
       setActionInProgress(false);
+      setShowTxDialog(false);
     },
   });
 
@@ -351,9 +384,27 @@ export default function SupplierOrders() {
         )}
       </div>
 
+      {/* Blockchain Transaction Dialog */}
+      <TransactionDialog
+        open={showTxDialog}
+        isProcessing={isProcessing}
+        steps={steps}
+        title={txType === "accept" ? "Order Acceptance Transaction" : "Shipment Transaction"}
+        description={txType === "accept" ? "Recording order acceptance on blockchain..." : "Recording shipment on blockchain..."}
+        onConfirm={() => {}}
+        onCancel={() => setShowTxDialog(false)}
+        confirmText="Processing"
+        cancelText="Close"
+        details={{
+          "Order": selectedOrder?.orderId || "N/A",
+          "Action": txType === "accept" ? "Accept" : "Mark as Shipped",
+          "Amount": `₹${selectedOrder?.totalPrice.toFixed(2) || "0.00"}`,
+        }}
+      />
+
       {/* Order Details Dialog */}
       <Dialog
-        open={selectedOrder !== null}
+        open={selectedOrder !== null && !showTxDialog}
         onOpenChange={(open) => !open && setSelectedOrder(null)}
       >
         <DialogContent className="max-w-md">
@@ -423,39 +474,47 @@ export default function SupplierOrders() {
 
               {/* Action Buttons for Pending Orders */}
               {selectedOrder.status === "pending" && (
-                <div className="flex gap-2 pt-4">
-                  <Button
-                    className="flex-1 bg-green-600/80 hover:bg-green-700"
-                    onClick={() => acceptMutation.mutate(selectedOrder.orderId)}
-                    disabled={actionInProgress}
-                    data-testid="button-accept-order"
-                  >
-                    <CheckCircle className="w-4 h-4 mr-2" />
-                    Accept Order
-                  </Button>
-                  <Button
-                    className="flex-1 bg-red-600/80 hover:bg-red-700"
-                    onClick={() => declineMutation.mutate(selectedOrder.orderId)}
-                    disabled={actionInProgress}
-                    data-testid="button-decline-order"
-                  >
-                    <XCircle className="w-4 h-4 mr-2" />
-                    Decline
-                  </Button>
+                <div className="space-y-2 pt-4">
+                  {!isConnected && (
+                    <p className="text-xs text-red-500">⚠️ Connect wallet to accept/decline orders</p>
+                  )}
+                  <div className="flex gap-2">
+                    <Button
+                      className="flex-1 bg-green-600/80 hover:bg-green-700"
+                      onClick={() => acceptMutation.mutate(selectedOrder.orderId)}
+                      disabled={actionInProgress || !isConnected}
+                      data-testid="button-accept-order"
+                    >
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      Accept & Lock on Blockchain
+                    </Button>
+                    <Button
+                      className="flex-1 bg-red-600/80 hover:bg-red-700"
+                      onClick={() => declineMutation.mutate(selectedOrder.orderId)}
+                      disabled={actionInProgress}
+                      data-testid="button-decline-order"
+                    >
+                      <XCircle className="w-4 h-4 mr-2" />
+                      Decline
+                    </Button>
+                  </div>
                 </div>
               )}
 
               {/* Action Buttons for Accepted Orders */}
               {selectedOrder.status === "accepted" && (
-                <div className="pt-4">
+                <div className="space-y-2 pt-4">
+                  {!isConnected && (
+                    <p className="text-xs text-red-500">⚠️ Connect wallet to mark as shipped</p>
+                  )}
                   <Button
                     className="w-full bg-blue-600/80 hover:bg-blue-700"
                     onClick={() => updateStatusMutation.mutate(selectedOrder.orderId)}
-                    disabled={actionInProgress}
+                    disabled={actionInProgress || !isConnected}
                     data-testid="button-mark-shipped"
                   >
                     <Package className="w-4 h-4 mr-2" />
-                    Mark as Shipped
+                    Mark as Shipped & Record on Blockchain
                   </Button>
                 </div>
               )}
