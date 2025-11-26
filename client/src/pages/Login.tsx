@@ -155,21 +155,10 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
-        if (data.otp) {
-          // Development mode: show OTP to user
-          toast({ 
-            title: "OTP Generated", 
-            description: `OTP: ${data.otp} (Development Mode)` 
-          });
-          setForgotOtp(data.otp);
-          setForgotStep("otp");
-        } else {
-          // Production mode: email sent
-          toast({ title: "Success", description: "OTP sent to your email" });
-          setForgotStep("otp");
-        }
+        toast({ title: "Success", description: "OTP sent to your email address" });
+        setForgotStep("otp");
       } else {
-        setForgotError(data.error || "Email not found");
+        setForgotError(data.error || "Failed to send OTP");
       }
     } catch (err) {
       console.error("Forgot password error:", err);
