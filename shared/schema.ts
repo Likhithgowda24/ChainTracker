@@ -9,6 +9,8 @@ export const orderStatusEnum = pgEnum("order_status", ["placed", "confirmed", "s
 export const shipmentStatusEnum = pgEnum("shipment_status", ["pending", "in-transit", "delivered", "delayed"]);
 export const paymentMethodEnum = pgEnum("payment_method", ["cod", "online"]);
 export const paymentStatusEnum = pgEnum("payment_status", ["pending", "completed", "failed"]);
+export const transactionStatusEnum = pgEnum("transaction_status", ["pending", "confirmed", "failed"]);
+export const escrowStatusEnum = pgEnum("escrow_status", ["locked", "released", "refunded"]);
 
 // Users table
 export const users = pgTable("users", {
@@ -161,6 +163,46 @@ export const ratings = pgTable("ratings", {
   createdAt: timestamp("created_at").default(sql`now()`),
 });
 
+// User wallets table
+export const userWallets = pgTable("user_wallets", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().unique(),
+  walletAddress: text("wallet_address").notNull().unique(),
+  chainId: integer("chain_id").default(11155111), // Sepolia testnet
+  verifiedAt: timestamp("verified_at"),
+  isDefault: boolean("is_default").default(true),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
+// Blockchain transactions table
+export const blockchainTransactions = pgTable("blockchain_transactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  orderId: varchar("order_id"),
+  transactionHash: text("transaction_hash").notNull().unique(),
+  blockNumber: integer("block_number"),
+  gasUsed: text("gas_used"),
+  gasPrice: text("gas_price"),
+  functionName: text("function_name"), // createOrder, acceptOrder, etc
+  status: transactionStatusEnum("status").default("pending"),
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
+});
+
+// Order blockchain mapping
+export const orderBlockchain = pgTable("order_blockchain", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orderId: varchar("order_id").notNull().unique(),
+  contractAddress: text("contract_address"),
+  txHashCreated: text("tx_hash_created"),
+  txHashAccepted: text("tx_hash_accepted"),
+  txHashShipped: text("tx_hash_shipped"),
+  txHashDelivered: text("tx_hash_delivered"),
+  escrowAmount: decimal("escrow_amount", { precision: 20, scale: 8 }),
+  escrowStatus: escrowStatusEnum("escrow_status").default("locked"),
+  createdAt: timestamp("created_at").default(sql`now()`),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -218,6 +260,26 @@ export const insertRatingSchema = createInsertSchema(ratings).pick({
   review: true,
 });
 
+export const insertUserWalletSchema = createInsertSchema(userWallets).pick({
+  userId: true,
+  walletAddress: true,
+  chainId: true,
+});
+
+export const insertBlockchainTransactionSchema = createInsertSchema(blockchainTransactions).pick({
+  userId: true,
+  orderId: true,
+  transactionHash: true,
+  functionName: true,
+});
+
+export const insertOrderBlockchainSchema = createInsertSchema(orderBlockchain).pick({
+  orderId: true,
+  contractAddress: true,
+  txHashCreated: true,
+  escrowAmount: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -233,3 +295,9 @@ export type InsertWishlist = z.infer<typeof insertWishlistSchema>;
 export type InsertAddress = z.infer<typeof insertAddressSchema>;
 export type Rating = typeof ratings.$inferSelect;
 export type InsertRating = z.infer<typeof insertRatingSchema>;
+export type UserWallet = typeof userWallets.$inferSelect;
+export type InsertUserWallet = z.infer<typeof insertUserWalletSchema>;
+export type BlockchainTransaction = typeof blockchainTransactions.$inferSelect;
+export type InsertBlockchainTransaction = z.infer<typeof insertBlockchainTransactionSchema>;
+export type OrderBlockchain = typeof orderBlockchain.$inferSelect;
+export type InsertOrderBlockchain = z.infer<typeof insertOrderBlockchainSchema>;
