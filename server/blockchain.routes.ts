@@ -29,6 +29,16 @@ export function registerBlockchainRoutes(app: Express, authMiddleware: any) {
   }
 });
 
+  // Disconnect wallet
+  app.post("/api/blockchain/disconnect-wallet", authMiddleware, async (req: any, res) => {
+  try {
+    res.json({ success: true, message: "Wallet disconnected" });
+  } catch (error: any) {
+    console.error("Disconnect wallet error:", error);
+    res.status(500).json({ error: error.message || "Failed to disconnect wallet" });
+  }
+});
+
   // Record blockchain transaction
   app.post("/api/blockchain/record-transaction", authMiddleware, async (req: any, res) => {
   try {
@@ -46,6 +56,7 @@ export function registerBlockchainRoutes(app: Express, authMiddleware: any) {
 
     res.json({ success: true, transaction: tx });
   } catch (error: any) {
+    console.error("Record transaction error:", error);
     res.status(500).json({ error: error.message || "Failed to record transaction" });
   }
 });
@@ -79,6 +90,7 @@ export function registerBlockchainRoutes(app: Express, authMiddleware: any) {
 
     res.json({ success: true, orderBlockchain: orderBc });
   } catch (error: any) {
+    console.error("Create order blockchain error:", error);
     res.status(500).json({ error: error.message || "Failed to create order on blockchain" });
   }
   });

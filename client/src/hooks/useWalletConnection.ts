@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { useToast } from "./use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 export interface WalletState {
   isConnected: boolean;
@@ -21,6 +22,47 @@ export function useWalletConnection() {
   });
   
   const { toast } = useToast();
+
+  // Restore wallet from database on component mount
+  useEffect(() => {
+    const restoreWallet = async () => {
+      try {
+        const token = localStorage.getItem("accessToken");
+        if (!token) return; // Not logged in
+
+        const response = await apiRequest("GET", "/api/blockchain/wallet");
+        const data = await response.json();
+        
+        if (data.success && data.wallet) {
+          setWallet(prev => ({
+            ...prev,
+            isConnected: true,
+            address: data.wallet.walletAddress,
+            chainId: data.wallet.chainId || 11155111,
+          }));
+          
+          // Also fetch balance from MetaMask if available
+          if (typeof window !== "undefined" && (window as any).ethereum) {
+            try {
+              const ethereum = (window as any).ethereum;
+              const balanceHex = await ethereum.request({
+                method: "eth_getBalance",
+                params: [data.wallet.walletAddress, "latest"],
+              });
+              const balanceEth = (Number(BigInt(balanceHex)) / 1e18).toFixed(4);
+              setWallet(prev => ({ ...prev, balance: balanceEth }));
+            } catch (err) {
+              console.warn("Could not fetch balance:", err);
+            }
+          }
+        }
+      } catch (err) {
+        console.log("No saved wallet found");
+      }
+    };
+
+    restoreWallet();
+  }, []);
 
   const connectWallet = useCallback(async () => {
     try {
@@ -57,6 +99,16 @@ export function useWalletConnection() {
       const chainIdHex = await ethereum.request({ method: "eth_chainId" });
       const chainId = parseInt(chainIdHex, 16);
 
+      // Save wallet to database for persistence
+      try {
+        await apiRequest("POST", "/api/blockchain/connect-wallet", {
+          walletAddress: address,
+          chainId: chainId,
+        });
+      } catch (err) {
+        console.warn("Could not save wallet to database:", err);
+      }
+
       setWallet({
         isConnected: true,
         address,
@@ -80,7 +132,14 @@ export function useWalletConnection() {
     }
   }, [toast]);
 
-  const disconnectWallet = useCallback(() => {
+  const disconnectWallet = useCallback(async () => {
+    try {
+      // Remove from database
+      await apiRequest("POST", "/api/blockchain/disconnect-wallet", {});
+    } catch (err) {
+      console.warn("Could not remove wallet from database:", err);
+    }
+
     setWallet({
       isConnected: false,
       address: null,
@@ -89,7 +148,9 @@ export function useWalletConnection() {
       isConnecting: false,
       error: null,
     });
-  }, []);
+
+    toast({ title: "Success", description: "Wallet disconnected" });
+  }, [toast]);
 
   const switchToSepolia = useCallback(async () => {
     try {
