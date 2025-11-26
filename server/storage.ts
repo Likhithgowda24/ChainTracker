@@ -1,9 +1,9 @@
-import { type User, type InsertUser, type Product, type Order, type Address, type ChatMessage, type SupportConversation, type Wishlist } from "@shared/schema";
+import { type User, type InsertUser, type Product, type Order, type Address, type ChatMessage, type SupportConversation, type Wishlist, type UserWallet, type BlockchainTransaction, type OrderBlockchain } from "@shared/schema";
 import { randomUUID } from "crypto";
 import bcrypt from "bcrypt";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { users, otps, products, orders, addresses, wishlist, supportConversations, chatMessages, notifications, ratings } from "@shared/schema";
+import { users, otps, products, orders, addresses, wishlist, supportConversations, chatMessages, notifications, ratings, userWallets, blockchainTransactions, orderBlockchain } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
@@ -91,6 +91,14 @@ export interface IStorage {
   // Manufacturer Chat (supplier to manufacturer)
   sendManufacturerMessage(supplierId: string, manufacturerId: string, senderName: string, content: string): Promise<any>;
   getManufacturerChatMessages(supplierId: string, manufacturerId: string): Promise<any[]>;
+
+  // Blockchain
+  connectUserWallet(userId: string, walletAddress: string, chainId: number): Promise<UserWallet>;
+  getUserWallet(userId: string): Promise<UserWallet | undefined>;
+  recordBlockchainTransaction(data: any): Promise<BlockchainTransaction>;
+  getBlockchainTransaction(txHash: string): Promise<BlockchainTransaction | undefined>;
+  createOrderBlockchain(data: any): Promise<OrderBlockchain>;
+  getOrderBlockchain(orderId: string): Promise<OrderBlockchain | undefined>;
 }
 
 export class MemStorage implements IStorage {

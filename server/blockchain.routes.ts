@@ -1,11 +1,9 @@
-import { Router } from "express";
-import { authMiddleware } from "./middleware";
+import type { Express } from "express";
 import { storage } from "./storage";
 
-const router = Router();
-
-// Connect wallet
-router.post("/api/blockchain/connect-wallet", authMiddleware, async (req: any, res) => {
+export function registerBlockchainRoutes(app: Express, authMiddleware: any) {
+  // Connect wallet
+  app.post("/api/blockchain/connect-wallet", authMiddleware, async (req: any, res) => {
   try {
     const { walletAddress, chainId } = req.body;
     if (!walletAddress) return res.status(400).json({ error: "Wallet address required" });
@@ -19,8 +17,8 @@ router.post("/api/blockchain/connect-wallet", authMiddleware, async (req: any, r
   }
 });
 
-// Get user wallet
-router.get("/api/blockchain/wallet", authMiddleware, async (req: any, res) => {
+  // Get user wallet
+  app.get("/api/blockchain/wallet", authMiddleware, async (req: any, res) => {
   try {
     const wallet = await storage.getUserWallet(req.userId);
     if (!wallet) return res.status(404).json({ error: "Wallet not found" });
@@ -31,8 +29,8 @@ router.get("/api/blockchain/wallet", authMiddleware, async (req: any, res) => {
   }
 });
 
-// Record blockchain transaction
-router.post("/api/blockchain/record-transaction", authMiddleware, async (req: any, res) => {
+  // Record blockchain transaction
+  app.post("/api/blockchain/record-transaction", authMiddleware, async (req: any, res) => {
   try {
     const { orderId, transactionHash, functionName } = req.body;
     if (!transactionHash || !functionName) {
@@ -52,8 +50,8 @@ router.post("/api/blockchain/record-transaction", authMiddleware, async (req: an
   }
 });
 
-// Get transaction status
-router.get("/api/blockchain/transaction/:txHash", authMiddleware, async (req: any, res) => {
+  // Get transaction status
+  app.get("/api/blockchain/transaction/:txHash", authMiddleware, async (req: any, res) => {
   try {
     const tx = await storage.getBlockchainTransaction(req.params.txHash);
     if (!tx) return res.status(404).json({ error: "Transaction not found" });
@@ -64,8 +62,8 @@ router.get("/api/blockchain/transaction/:txHash", authMiddleware, async (req: an
   }
 });
 
-// Create order on blockchain
-router.post("/api/blockchain/create-order", authMiddleware, async (req: any, res) => {
+  // Create order on blockchain
+  app.post("/api/blockchain/create-order", authMiddleware, async (req: any, res) => {
   try {
     const { orderId, contractAddress, txHashCreated, escrowAmount } = req.body;
     if (!orderId || !contractAddress || !txHashCreated) {
@@ -83,6 +81,5 @@ router.post("/api/blockchain/create-order", authMiddleware, async (req: any, res
   } catch (error: any) {
     res.status(500).json({ error: error.message || "Failed to create order on blockchain" });
   }
-});
-
-export default router;
+  });
+}
