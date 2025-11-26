@@ -165,9 +165,17 @@ function OrdersTab() {
   const canMarkDelivered =
     selectedOrder &&
     selectedOrder.status &&
-    getStatusLower(selectedOrder.status) === "shipped";
+    (getStatusLower(selectedOrder.status) === "shipped" ||
+     getStatusLower(selectedOrder.status) === "placed" ||
+     getStatusLower(selectedOrder.status) === "confirmed" ||
+     getStatusLower(selectedOrder.status) === "in-transit" ||
+     getStatusLower(selectedOrder.status) === "processing");
 
-  console.log("Order status:", selectedOrder?.status, "Can mark delivered:", canMarkDelivered);
+  console.log("📦 Order opened:", { 
+    orderId: selectedOrder?.orderId, 
+    status: selectedOrder?.status,
+    canMarkDelivered: canMarkDelivered
+  });
 
   if (isLoading) return <div className="text-muted-foreground">Loading orders...</div>;
   if (filteredOrders.length === 0) return <div className="text-muted-foreground">No orders yet</div>;
