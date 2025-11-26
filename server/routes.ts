@@ -810,66 +810,142 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Cancel order (customer only)
+  // Cancel/Update order (customer only)
   app.patch("/api/orders/:orderId", authMiddleware, async (req: any, res) => {
     try {
       const { status, cancelReason, cancelDetails } = req.body;
       
-      if (status !== "cancelled") {
-        return res.status(400).json({ error: "Only cancellation allowed" });
+      if (status !== "cancelled" && status !== "delivered") {
+        return res.status(400).json({ error: "Invalid status" });
       }
 
       const order = await storage.getOrderByOrderId(req.params.orderId);
       if (!order) return res.status(404).json({ error: "Order not found" });
 
-      // Only the customer who placed the order can cancel
+      // Only the customer who placed the order can update
       if (order.customerId !== req.user.userId) {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      // Can only cancel if not already shipped, delivered or cancelled
-      if (order.status === "shipped" || order.status === "delivered" || order.status === "cancelled") {
-        return res.status(400).json({ error: "Cannot cancel this order" });
-      }
+      // Handle cancellation
+      if (status === "cancelled") {
+        // Can only cancel if not already shipped, delivered or cancelled
+        if (order.status === "shipped" || order.status === "delivered" || order.status === "cancelled") {
+          return res.status(400).json({ error: "Cannot cancel this order" });
+        }
 
-      const updated = await storage.updateOrderWithCancellation(order.id, cancelReason, cancelDetails);
-      
-      // Sync cancellation to manufacturer's assignedOrders so supplier sees it
-      const allUsers = await storage.db.select().from(users);
-      for (const user of allUsers) {
-        if (user.role !== "manufacturer" || !user.bio) continue;
+        const updated = await storage.updateOrderWithCancellation(order.id, cancelReason, cancelDetails);
         
-        try {
-          const bio = JSON.parse(user.bio);
-          const assignedOrders = bio.assignedOrders || {};
+        // Sync cancellation to manufacturer's assignedOrders so supplier sees it
+        const allUsers = await storage.db.select().from(users);
+        for (const user of allUsers) {
+          if (user.role !== "manufacturer" || !user.bio) continue;
           
-          // Update order status to "cancelled" in all keys where it appears
-          let updated_flag = false;
-          for (const key of Object.keys(assignedOrders)) {
-            const orders_list = assignedOrders[key];
-            if (Array.isArray(orders_list)) {
-              for (const ord of orders_list) {
-                if (ord.orderId === req.params.orderId) {
-                  ord.status = "cancelled";
-                  updated_flag = true;
+          try {
+            const bio = JSON.parse(user.bio);
+            const assignedOrders = bio.assignedOrders || {};
+            
+            // Update order status to "cancelled" in all keys where it appears
+            let updated_flag = false;
+            for (const key of Object.keys(assignedOrders)) {
+              const orders_list = assignedOrders[key];
+              if (Array.isArray(orders_list)) {
+                for (const ord of orders_list) {
+                  if (ord.orderId === req.params.orderId) {
+                    ord.status = "cancelled";
+                    updated_flag = true;
+                  }
                 }
               }
             }
+            
+            if (updated_flag) {
+              await storage.updateUser(user.id, { bio: JSON.stringify(bio) });
+              console.log(`✅ Order ${req.params.orderId} marked as cancelled in manufacturer's bio`);
+              break;
+            }
+          } catch (e) {
+            console.error("Error updating manufacturer bio:", e);
           }
-          
-          if (updated_flag) {
-            await storage.updateUser(user.id, { bio: JSON.stringify(bio) });
-            console.log(`✅ Order ${req.params.orderId} marked as cancelled in manufacturer's bio`);
-            break;
-          }
-        } catch (e) {
-          console.error("Error updating manufacturer bio:", e);
         }
+        
+        res.json(updated);
+        return;
       }
-      
-      res.json(updated);
+
+      // Handle marking as delivered
+      if (status === "delivered") {
+        // Can only mark as delivered if currently shipped
+        if (order.status !== "shipped") {
+          return res.status(400).json({ error: "Order must be shipped to mark as delivered" });
+        }
+
+        const updated = await storage.db.update(orders).set({ status: "delivered" }).where(eq(orders.id, order.id)).returning();
+
+        // Sync delivered status to manufacturer's assignedOrders
+        const allUsers = await storage.db.select().from(users);
+        const manufacturerId = order.manufacturerId;
+        const supplierId = order.supplierId;
+
+        for (const user of allUsers) {
+          if (user.role !== "manufacturer" || !user.bio) continue;
+          
+          try {
+            const bio = JSON.parse(user.bio);
+            const assignedOrders = bio.assignedOrders || {};
+            
+            let updated_flag = false;
+            for (const key of Object.keys(assignedOrders)) {
+              const orders_list = assignedOrders[key];
+              if (Array.isArray(orders_list)) {
+                for (const ord of orders_list) {
+                  if (ord.orderId === req.params.orderId) {
+                    ord.status = "delivered";
+                    updated_flag = true;
+                  }
+                }
+              }
+            }
+            
+            if (updated_flag) {
+              await storage.updateUser(user.id, { bio: JSON.stringify(bio) });
+              console.log(`✅ Order ${req.params.orderId} marked as delivered in manufacturer's bio`);
+            }
+          } catch (e) {
+            console.error("Error updating manufacturer bio:", e);
+          }
+        }
+
+        // Create notification for manufacturer
+        if (manufacturerId) {
+          await storage.createNotification(
+            manufacturerId,
+            "order",
+            `Order ${order.orderId} - Delivered`,
+            `Customer has confirmed delivery of order ${order.orderId}`,
+            { orderId: order.orderId, status: "delivered" }
+          );
+          console.log(`✅ Delivery notification sent to manufacturer ${manufacturerId}`);
+        }
+
+        // Create notification for supplier
+        if (supplierId) {
+          await storage.createNotification(
+            supplierId,
+            "order",
+            `Order ${order.orderId} - Delivered`,
+            `Order ${order.orderId} has been delivered to customer`,
+            { orderId: order.orderId, status: "delivered" }
+          );
+          console.log(`✅ Delivery notification sent to supplier ${supplierId}`);
+        }
+
+        res.json(updated[0]);
+        return;
+      }
     } catch (error) {
-      res.status(500).json({ error: "Failed to cancel order" });
+      console.error("Order update error:", error);
+      res.status(500).json({ error: "Failed to update order" });
     }
   });
 
