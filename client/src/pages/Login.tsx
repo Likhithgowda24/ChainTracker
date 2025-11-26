@@ -88,8 +88,8 @@ export default function Login() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!username || !email || !password || !confirmPassword) {
-      setError("Please fill in all fields");
+    if (!username || !email || !password || !confirmPassword || !securityQuestion || !securityAnswer) {
+      setError("Please fill in all fields including security question");
       return;
     }
 
@@ -109,7 +109,7 @@ export default function Login() {
       const response = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password, role }),
+        body: JSON.stringify({ username, email, password, role, securityQuestion, securityAnswer }),
       });
 
       const data = await response.json();
@@ -397,6 +397,34 @@ export default function Login() {
                     <option value="supplier">Supplier</option>
                   </select>
                 </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="securityQuestion" className="text-xs">Security Question</Label>
+                  <Input
+                    id="securityQuestion"
+                    placeholder="e.g., What is your pet's name?"
+                    value={securityQuestion}
+                    onChange={(e) => setSecurityQuestion(e.target.value)}
+                    disabled={isLoading}
+                    className="zoom-pop text-sm h-8"
+                    data-testid="input-security-question"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="securityAnswer" className="text-xs">Security Answer</Label>
+                  <Input
+                    id="securityAnswer"
+                    placeholder="Your answer"
+                    value={securityAnswer}
+                    onChange={(e) => setSecurityAnswer(e.target.value)}
+                    disabled={isLoading}
+                    className="zoom-pop text-sm h-8"
+                    data-testid="input-security-answer"
+                    required
+                  />
+                </div>
               </>
             )}
 
@@ -434,7 +462,7 @@ export default function Login() {
             <DialogTitle>Reset Password</DialogTitle>
             <DialogDescription>
               {forgotStep === "email" && "Enter your email address"}
-              {forgotStep === "otp" && "Enter the OTP sent to your email"}
+              {forgotStep === "question" && "Answer your security question"}
               {forgotStep === "password" && "Create your new password"}
             </DialogDescription>
           </DialogHeader>
@@ -461,36 +489,40 @@ export default function Login() {
                   disabled={forgotLoading}
                   className="w-full text-sm"
                   size="sm"
-                  data-testid="button-send-otp"
+                  data-testid="button-get-security-question"
                 >
-                  {forgotLoading ? "Sending..." : "Send OTP"}
+                  {forgotLoading ? "Loading..." : "Continue"}
                 </Button>
               </>
             )}
 
-            {forgotStep === "otp" && (
+            {forgotStep === "question" && (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="forgot-otp" className="text-xs">OTP</Label>
+                  <Label className="text-xs font-semibold">Security Question</Label>
+                  <p className="text-sm text-muted-foreground">{forgotQuestion}</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="forgot-answer" className="text-xs">Your Answer</Label>
                   <Input
-                    id="forgot-otp"
-                    placeholder="Enter 6-digit OTP"
-                    value={forgotOtp}
-                    onChange={(e) => setForgotOtp(e.target.value)}
+                    id="forgot-answer"
+                    placeholder="Enter your answer"
+                    value={forgotAnswer}
+                    onChange={(e) => setForgotAnswer(e.target.value)}
                     disabled={forgotLoading}
                     className="text-sm h-8"
-                    data-testid="input-otp"
+                    data-testid="input-security-answer"
                   />
                 </div>
                 {forgotError && <p className="text-xs text-destructive">{forgotError}</p>}
                 <Button
-                  onClick={handleForgotPasswordOTP}
+                  onClick={handleAnswerSecurityQuestion}
                   disabled={forgotLoading}
                   className="w-full text-sm"
                   size="sm"
-                  data-testid="button-verify-otp"
+                  data-testid="button-verify-answer"
                 >
-                  {forgotLoading ? "Verifying..." : "Verify OTP"}
+                  {forgotLoading ? "Verifying..." : "Verify & Continue"}
                 </Button>
               </>
             )}
