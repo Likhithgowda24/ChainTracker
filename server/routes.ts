@@ -230,24 +230,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) return res.status(404).json({ error: "Email not found" });
 
       // Generate OTP
-      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      const otp = generateOTP();
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
       // Store OTP
       await storage.storeOTP(email, otp, expiresAt);
 
-      // Send OTP via email (using SendGrid)
+      // Send OTP via email (using SendGrid helper)
       try {
-        const sgMail = require("@sendgrid/mail");
-        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-        await sgMail.send({
-          to: email,
-          from: process.env.SENDGRID_FROM_EMAIL || "noreply@supplychaintracker.com",
-          subject: "Password Reset OTP",
-          html: `<p>Your OTP for password reset is: <strong>${otp}</strong></p><p>This OTP expires in 10 minutes.</p>`,
-        });
+        await sendOTPEmail(email, otp, user.username || "User");
+        console.log(`✅ Password reset OTP sent to ${email}`);
       } catch (emailError) {
         console.error("Email sending error:", emailError);
+        console.log(`📧 FALLBACK - Password Reset OTP for ${email}: ${otp}`);
       }
 
       res.json({ success: true, message: "OTP sent to email" });
