@@ -13,6 +13,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 type AuthMode = "login" | "signup";
 
@@ -26,6 +33,14 @@ export default function Login() {
   const [role, setRole] = useState<"customer" | "manufacturer" | "supplier">("customer");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotStep, setForgotStep] = useState<"email" | "otp" | "password">("email");
+  const [forgotOtp, setForgotOtp] = useState("");
+  const [forgotNewPassword, setForgotNewPassword] = useState("");
+  const [forgotConfirmPassword, setForgotConfirmPassword] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotError, setForgotError] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,6 +137,114 @@ export default function Login() {
     await handleSignup(e);
   };
 
+  const handleForgotPasswordRequest = async () => {
+    if (!forgotEmail) {
+      setForgotError("Please enter your email");
+      return;
+    }
+
+    setForgotLoading(true);
+    setForgotError("");
+    try {
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        toast({ title: "Success", description: "OTP sent to your email" });
+        setForgotStep("otp");
+      } else {
+        setForgotError(data.error || "Email not found");
+      }
+    } catch (err) {
+      console.error("Forgot password error:", err);
+      setForgotError("Error sending OTP");
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  const handleForgotPasswordOTP = async () => {
+    if (!forgotOtp) {
+      setForgotError("Please enter OTP");
+      return;
+    }
+
+    setForgotLoading(true);
+    setForgotError("");
+    try {
+      const response = await fetch("/api/auth/verify-reset-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail, otp: forgotOtp }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        toast({ title: "Success", description: "OTP verified" });
+        setForgotStep("password");
+      } else {
+        setForgotError(data.error || "Invalid OTP");
+      }
+    } catch (err) {
+      console.error("OTP verification error:", err);
+      setForgotError("Error verifying OTP");
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!forgotNewPassword || !forgotConfirmPassword) {
+      setForgotError("Please fill in all fields");
+      return;
+    }
+
+    if (forgotNewPassword !== forgotConfirmPassword) {
+      setForgotError("Passwords do not match");
+      return;
+    }
+
+    if (forgotNewPassword.length < 6) {
+      setForgotError("Password must be at least 6 characters");
+      return;
+    }
+
+    setForgotLoading(true);
+    setForgotError("");
+    try {
+      const response = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: forgotEmail, otp: forgotOtp, newPassword: forgotNewPassword }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        toast({ title: "Success", description: "Password reset successfully!" });
+        setShowForgotPassword(false);
+        setForgotStep("email");
+        setForgotEmail("");
+        setForgotOtp("");
+        setForgotNewPassword("");
+        setForgotConfirmPassword("");
+      } else {
+        setForgotError(data.error || "Password reset failed");
+      }
+    } catch (err) {
+      console.error("Password reset error:", err);
+      setForgotError("Error resetting password");
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
 
   return (
     <div className="min-h-screen flex items-center justify-center glowing-bg p-4">
@@ -216,6 +339,16 @@ export default function Login() {
                 data-testid="input-password"
                 required
               />
+              {mode === "login" && (
+                <button
+                  type="button"
+                  onClick={() => setShowForgotPassword(true)}
+                  className="text-xs text-primary hover:underline mt-1"
+                  data-testid="button-forgot-password"
+                >
+                  Forgot password?
+                </button>
+              )}
             </div>
 
             {mode === "signup" && (
@@ -279,6 +412,118 @@ export default function Login() {
           </div>
         </Card>
       </motion.div>
+
+      {/* Forgot Password Dialog */}
+      <Dialog open={showForgotPassword} onOpenChange={setShowForgotPassword}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Reset Password</DialogTitle>
+            <DialogDescription>
+              {forgotStep === "email" && "Enter your email address"}
+              {forgotStep === "otp" && "Enter the OTP sent to your email"}
+              {forgotStep === "password" && "Create your new password"}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {forgotStep === "email" && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="forgot-email" className="text-xs">Email</Label>
+                  <Input
+                    id="forgot-email"
+                    type="email"
+                    placeholder="example@gmail.com"
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    disabled={forgotLoading}
+                    className="text-sm h-8"
+                    data-testid="input-forgot-email"
+                  />
+                </div>
+                {forgotError && <p className="text-xs text-destructive">{forgotError}</p>}
+                <Button
+                  onClick={handleForgotPasswordRequest}
+                  disabled={forgotLoading}
+                  className="w-full text-sm"
+                  size="sm"
+                  data-testid="button-send-otp"
+                >
+                  {forgotLoading ? "Sending..." : "Send OTP"}
+                </Button>
+              </>
+            )}
+
+            {forgotStep === "otp" && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="forgot-otp" className="text-xs">OTP</Label>
+                  <Input
+                    id="forgot-otp"
+                    placeholder="Enter 6-digit OTP"
+                    value={forgotOtp}
+                    onChange={(e) => setForgotOtp(e.target.value)}
+                    disabled={forgotLoading}
+                    className="text-sm h-8"
+                    data-testid="input-otp"
+                  />
+                </div>
+                {forgotError && <p className="text-xs text-destructive">{forgotError}</p>}
+                <Button
+                  onClick={handleForgotPasswordOTP}
+                  disabled={forgotLoading}
+                  className="w-full text-sm"
+                  size="sm"
+                  data-testid="button-verify-otp"
+                >
+                  {forgotLoading ? "Verifying..." : "Verify OTP"}
+                </Button>
+              </>
+            )}
+
+            {forgotStep === "password" && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="forgot-new-password" className="text-xs">New Password</Label>
+                  <Input
+                    id="forgot-new-password"
+                    type="password"
+                    placeholder="Enter new password"
+                    value={forgotNewPassword}
+                    onChange={(e) => setForgotNewPassword(e.target.value)}
+                    disabled={forgotLoading}
+                    className="text-sm h-8"
+                    data-testid="input-new-password"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="forgot-confirm-password" className="text-xs">Confirm Password</Label>
+                  <Input
+                    id="forgot-confirm-password"
+                    type="password"
+                    placeholder="Confirm password"
+                    value={forgotConfirmPassword}
+                    onChange={(e) => setForgotConfirmPassword(e.target.value)}
+                    disabled={forgotLoading}
+                    className="text-sm h-8"
+                    data-testid="input-confirm-new-password"
+                  />
+                </div>
+                {forgotError && <p className="text-xs text-destructive">{forgotError}</p>}
+                <Button
+                  onClick={handleResetPassword}
+                  disabled={forgotLoading}
+                  className="w-full text-sm"
+                  size="sm"
+                  data-testid="button-reset-password"
+                >
+                  {forgotLoading ? "Resetting..." : "Reset Password"}
+                </Button>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
