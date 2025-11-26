@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { ethers } from "ethers";
+import { useState, useEffect, useCallback } from "react";
 import { useToast } from "./use-toast";
 
 export interface WalletState {
@@ -23,12 +22,13 @@ export function useWalletConnection() {
   const { toast } = useToast();
 
   // Check if MetaMask is installed
-  const isMetaMaskInstalled = () => {
-    return typeof window !== "undefined" && !!(window as any).ethereum;
-  };
+  const isMetaMaskInstalled = useCallback(() => {
+    if (typeof window === "undefined") return false;
+    return !!(window as any).ethereum;
+  }, []);
 
   // Connect wallet
-  const connectWallet = async () => {
+  const connectWallet = useCallback(async () => {
     if (!isMetaMaskInstalled()) {
       const error = "MetaMask is not installed. Please install it to continue.";
       setWallet((prev) => ({ ...prev, error }));
@@ -39,17 +39,29 @@ export function useWalletConnection() {
     setWallet((prev) => ({ ...prev, isConnecting: true, error: null }));
 
     try {
-      const provider = new ethers.BrowserProvider((window as any).ethereum);
-      const signer = await provider.getSigner();
-      const address = await signer.getAddress();
-      const balance = await provider.getBalance(address);
-      const network = await provider.getNetwork();
+      const ethereum = (window as any).ethereum;
+      
+      // Request account access
+      const accounts = await ethereum.request({ method: "eth_requestAccounts" });
+      const address = accounts[0];
+
+      // Get balance (simple fetch, no provider needed yet)
+      const balanceHex = await ethereum.request({
+        method: "eth_getBalance",
+        params: [address, "latest"],
+      });
+      const balanceWei = BigInt(balanceHex);
+      const balanceEth = (Number(balanceWei) / 1e18).toFixed(4);
+
+      // Get chain ID
+      const chainIdHex = await ethereum.request({ method: "eth_chainId" });
+      const chainId = parseInt(chainIdHex, 16);
 
       setWallet({
         isConnected: true,
         address,
-        balance: ethers.formatEther(balance),
-        chainId: Number(network.chainId),
+        balance: balanceEth,
+        chainId,
         isConnecting: false,
         error: null,
       });
@@ -62,10 +74,10 @@ export function useWalletConnection() {
       toast({ title: "Error", description: error, variant: "destructive" });
       return false;
     }
-  };
+  }, [isMetaMaskInstalled, toast]);
 
   // Disconnect wallet
-  const disconnectWallet = () => {
+  const disconnectWallet = useCallback(() => {
     setWallet({
       isConnected: false,
       address: null,
@@ -75,14 +87,15 @@ export function useWalletConnection() {
       error: null,
     });
     toast({ title: "Disconnected", description: "Wallet disconnected" });
-  };
+  }, [toast]);
 
   // Switch network
-  const switchToSepolia = async () => {
+  const switchToSepolia = useCallback(async () => {
     if (!isMetaMaskInstalled()) return false;
 
     try {
-      await (window as any).ethereum.request({
+      const ethereum = (window as any).ethereum;
+      await ethereum.request({
         method: "wallet_switchEthereumChain",
         params: [{ chainId: "0xaa36a7" }], // Sepolia chainId
       });
@@ -90,15 +103,15 @@ export function useWalletConnection() {
       return true;
     } catch (err: any) {
       if (err.code === 4902) {
-        // Network not added, add it
         try {
-          await (window as any).ethereum.request({
+          const ethereum = (window as any).ethereum;
+          await ethereum.request({
             method: "wallet_addEthereumChain",
             params: [
               {
                 chainId: "0xaa36a7",
                 chainName: "Sepolia",
-                rpcUrls: ["https://sepolia.infura.io/v3/YOUR-KEY"],
+                rpcUrls: ["https://sepolia.infura.io/v3/"],
                 nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
                 blockExplorerUrls: ["https://sepolia.etherscan.io"],
               },
@@ -114,12 +127,14 @@ export function useWalletConnection() {
       toast({ title: "Error", description: "Failed to switch network", variant: "destructive" });
       return false;
     }
-  };
+  }, [isMetaMaskInstalled, toast]);
 
   // Listen for wallet changes
   useEffect(() => {
     if (!isMetaMaskInstalled()) return;
 
+    const ethereum = (window as any).ethereum;
+    
     const handleAccountChange = (accounts: string[]) => {
       if (accounts.length === 0) {
         disconnectWallet();
@@ -132,15 +147,16 @@ export function useWalletConnection() {
       connectWallet();
     };
 
-    const ethereum = (window as any).ethereum;
-    ethereum.on("accountsChanged", handleAccountChange);
-    ethereum.on("chainChanged", handleChainChange);
+    if (ethereum) {
+      ethereum.on("accountsChanged", handleAccountChange);
+      ethereum.on("chainChanged", handleChainChange);
 
-    return () => {
-      ethereum.removeListener("accountsChanged", handleAccountChange);
-      ethereum.removeListener("chainChanged", handleChainChange);
-    };
-  }, []);
+      return () => {
+        ethereum.removeListener("accountsChanged", handleAccountChange);
+        ethereum.removeListener("chainChanged", handleChainChange);
+      };
+    }
+  }, [isMetaMaskInstalled, connectWallet, disconnectWallet]);
 
   return {
     ...wallet,
