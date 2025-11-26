@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import {
   Select,
   SelectContent,
@@ -56,12 +57,7 @@ export default function Login() {
     setIsLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
+      const response = await apiRequest("POST", "/api/auth/login", { email, password });
       const data = await response.json();
 
       if (response.ok) {
@@ -77,9 +73,9 @@ export default function Login() {
       } else {
         setError(data.error || "Invalid credentials");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Login error:", err);
-      setError("Error logging in. Please try again.");
+      setError(err?.message || "Error logging in. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -106,12 +102,9 @@ export default function Login() {
     setIsLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password, role, securityQuestion, securityAnswer }),
+      const response = await apiRequest("POST", "/api/auth/signup", { 
+        username, email, password, role, securityQuestion, securityAnswer 
       });
-
       const data = await response.json();
 
       if (response.ok) {
@@ -127,9 +120,9 @@ export default function Login() {
       } else {
         setError(data.error || "Signup failed");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Signup error:", err);
-      setError("Error signing up. Please try again.");
+      setError(err?.message || "Error signing up. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -149,12 +142,7 @@ export default function Login() {
     setForgotLoading(true);
     setForgotError("");
     try {
-      const response = await fetch("/api/auth/get-security-question", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: forgotEmail }),
-      });
-
+      const response = await apiRequest("POST", "/api/auth/get-security-question", { email: forgotEmail });
       const data = await response.json();
 
       if (response.ok) {
@@ -163,9 +151,9 @@ export default function Login() {
       } else {
         setForgotError(data.error || "Failed to retrieve security question");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Forgot password error:", err);
-      setForgotError("Error retrieving security question");
+      setForgotError(err?.message || "Error retrieving security question");
     } finally {
       setForgotLoading(false);
     }
@@ -180,10 +168,10 @@ export default function Login() {
     setForgotLoading(true);
     setForgotError("");
     try {
-      const response = await fetch("/api/auth/reset-password-with-security", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: forgotEmail, answer: forgotAnswer, newPassword: forgotNewPassword || "" }),
+      const response = await apiRequest("POST", "/api/auth/reset-password-with-security", { 
+        email: forgotEmail, 
+        answer: forgotAnswer, 
+        newPassword: forgotNewPassword || "" 
       });
 
       if (!response.ok && forgotNewPassword) {
@@ -204,9 +192,9 @@ export default function Login() {
       } else {
         setForgotStep("password");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Security answer error:", err);
-      setForgotError("Error verifying answer");
+      setForgotError(err?.message || "Error verifying answer");
     } finally {
       setForgotLoading(false);
     }
@@ -231,12 +219,11 @@ export default function Login() {
     setForgotLoading(true);
     setForgotError("");
     try {
-      const response = await fetch("/api/auth/reset-password-with-security", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: forgotEmail, answer: forgotAnswer, newPassword: forgotNewPassword }),
+      const response = await apiRequest("POST", "/api/auth/reset-password-with-security", { 
+        email: forgotEmail, 
+        answer: forgotAnswer, 
+        newPassword: forgotNewPassword 
       });
-
       const data = await response.json();
 
       if (response.ok) {
@@ -251,9 +238,9 @@ export default function Login() {
       } else {
         setForgotError(data.error || "Password reset failed");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Password reset error:", err);
-      setForgotError("Error resetting password");
+      setForgotError(err?.message || "Error resetting password");
     } finally {
       setForgotLoading(false);
     }
