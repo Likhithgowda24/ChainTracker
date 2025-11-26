@@ -220,6 +220,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Forgot password - send OTP
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) return res.status(400).json({ error: "Email required" });
+
+      const user = await storage.getUserByEmail(email);
+      if (!user) return res.status(404).json({ error: "Email not found" });
+
+      // Generate OTP
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+      // Store OTP
+      await storage.storeOTP(email, otp, expiresAt);
+
+      // Send OTP via email (using SendGrid)
+      try {
+        const sgMail = require("@sendgrid/mail");
+        sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+        await sgMail.send({
+          to: email,
+          from: process.env.SENDGRID_FROM_EMAIL || "noreply@supplychaintracker.com",
+          subject: "Password Reset OTP",
+          html: `<p>Your OTP for password reset is: <strong>${otp}</strong></p><p>This OTP expires in 10 minutes.</p>`,
+        });
+      } catch (emailError) {
+        console.error("Email sending error:", emailError);
+      }
+
+      res.json({ success: true, message: "OTP sent to email" });
+    } catch (error) {
+      console.error("Forgot password error:", error);
+      res.status(500).json({ error: "Failed to send OTP" });
+    }
+  });
+
+  // Verify reset OTP
+  app.post("/api/auth/verify-reset-otp", async (req, res) => {
+    try {
+      const { email, otp } = req.body;
+      if (!email || !otp) return res.status(400).json({ error: "Email and OTP required" });
+
+      const storedOtp = await storage.getOTP(email);
+      if (!storedOtp) return res.status(400).json({ error: "OTP expired or not found" });
+
+      if (storedOtp.code !== otp) {
+        await storage.incrementOTPAttempts(email);
+        return res.status(400).json({ error: "Invalid OTP" });
+      }
+
+      if (new Date() > storedOtp.expiresAt) {
+        return res.status(400).json({ error: "OTP expired" });
+      }
+
+      res.json({ success: true, message: "OTP verified" });
+    } catch (error) {
+      console.error("OTP verification error:", error);
+      res.status(500).json({ error: "OTP verification failed" });
+    }
+  });
+
+  // Reset password
+  app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+      const { email, otp, newPassword } = req.body;
+      if (!email || !otp || !newPassword) {
+        return res.status(400).json({ error: "Email, OTP, and new password required" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      const storedOtp = await storage.getOTP(email);
+      if (!storedOtp || storedOtp.code !== otp) {
+        return res.status(400).json({ error: "Invalid OTP" });
+      }
+
+      if (new Date() > storedOtp.expiresAt) {
+        return res.status(400).json({ error: "OTP expired" });
+      }
+
+      // Hash new password and update user
+      const hashedPassword = await hashPassword(newPassword);
+      await storage.updateUser(user.id, { passwordHash: hashedPassword });
+
+      // Clear OTP
+      await storage.clearOTP(email);
+
+      res.json({ success: true, message: "Password reset successfully" });
+    } catch (error) {
+      console.error("Password reset error:", error);
+      res.status(500).json({ error: "Password reset failed" });
+    }
+  });
+
   // Get current user
   app.get("/api/auth/me", authMiddleware, async (req: any, res) => {
     try {
