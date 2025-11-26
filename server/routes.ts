@@ -883,10 +883,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         const updated = await storage.db.update(orders).set({ status: "delivered" }).where(eq(orders.id, order.id)).returning();
 
-        // Sync delivered status to manufacturer's assignedOrders
+        // Sync delivered status to manufacturer's assignedOrders and find supplierId
         const allUsers = await storage.db.select().from(users);
         const manufacturerId = order.manufacturerId;
-        const supplierId = order.supplierId;
+        let supplierId = null;
 
         for (const user of allUsers) {
           if (user.role !== "manufacturer" || !user.bio) continue;
@@ -903,6 +903,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   if (ord.orderId === req.params.orderId) {
                     ord.status = "delivered";
                     updated_flag = true;
+                    // Capture the supplier ID from the key (supplier ID or email)
+                    if (!supplierId) {
+                      supplierId = key;
+                    }
                   }
                 }
               }
