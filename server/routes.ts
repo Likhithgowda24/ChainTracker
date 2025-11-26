@@ -237,12 +237,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.storeOTP(email, otp, expiresAt);
 
       // Send OTP via email (using SendGrid helper)
+      let emailSent = false;
       try {
         await sendOTPEmail(email, otp, user.username || "User");
         console.log(`✅ Password reset OTP sent to ${email}`);
+        emailSent = true;
       } catch (emailError) {
         console.error("Email sending error:", emailError);
-        console.log(`📧 FALLBACK - Password Reset OTP for ${email}: ${otp}`);
+        console.log(`📧 FALLBACK MODE - Password Reset OTP for ${email}: ${otp}`);
+      }
+
+      // In development/fallback mode, return the OTP so user can test
+      const isDevelopment = process.env.NODE_ENV !== "production";
+      if (!emailSent && isDevelopment) {
+        return res.json({ 
+          success: true, 
+          message: "OTP sent to email", 
+          otp: otp,
+          note: "Development mode: OTP displayed above for testing"
+        });
       }
 
       res.json({ success: true, message: "OTP sent to email" });
